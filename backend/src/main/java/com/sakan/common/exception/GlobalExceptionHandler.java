@@ -153,6 +153,11 @@ public class GlobalExceptionHandler {
         return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "active-offer-conflict", request);
     }
 
+    @ExceptionHandler(RoommateProfileConflictException.class)
+    public ProblemDetail handleRoommateProfileConflict(RoommateProfileConflictException ex, HttpServletRequest request) {
+        return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "conflict", request);
+    }
+
     @ExceptionHandler(DuplicateUsernameException.class)
     public ProblemDetail handleDuplicateUsername(DuplicateUsernameException ex, HttpServletRequest request) {
         return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "duplicate-username", request);

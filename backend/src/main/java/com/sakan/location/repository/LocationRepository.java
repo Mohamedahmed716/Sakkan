@@ -1,6 +1,7 @@
 package com.sakan.location.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -26,6 +27,14 @@ public class LocationRepository {
 
     public LocationRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    public Optional<LocationRecord> findById(long id) {
+        return jdbc.query("""
+                SELECT id, parent_id, location_type, name_en, name_ar
+                FROM location
+                WHERE id = ?
+                """, LOCATION_ROW_MAPPER, id).stream().findFirst();
     }
 
     public List<LocationRecord> findGovernorates() {

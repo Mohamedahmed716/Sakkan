@@ -1,6 +1,7 @@
 package com.sakan.location.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -35,14 +36,24 @@ public class LocationService {
         return localize(locations.findChildren(districtId, LocationType.DISTRICT, LocationType.COMPOUND), acceptLanguage);
     }
 
+    public Optional<LocationResponse> findCityById(long cityId, String acceptLanguage) {
+        return locations.findById(cityId)
+                .filter(location -> location.type() == LocationType.CITY)
+                .map(location -> toResponse(location, AcceptLanguageResolver.prefersArabic(acceptLanguage)));
+    }
+
     private static List<LocationResponse> localize(List<LocationRecord> rows, String acceptLanguage) {
         boolean arabic = AcceptLanguageResolver.prefersArabic(acceptLanguage);
         return rows.stream()
-                .map(location -> new LocationResponse(
-                        location.id(),
-                        location.parentId(),
-                        location.type(),
-                        AcceptLanguageResolver.pick(location.nameEn(), location.nameAr(), arabic)))
+                .map(location -> toResponse(location, arabic))
                 .toList();
+    }
+
+    private static LocationResponse toResponse(LocationRecord location, boolean arabic) {
+        return new LocationResponse(
+                location.id(),
+                location.parentId(),
+                location.type(),
+                AcceptLanguageResolver.pick(location.nameEn(), location.nameAr(), arabic));
     }
 }
