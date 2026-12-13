@@ -722,9 +722,7 @@
     },
     "SECTIONS": {
       "LOCATION": "Preferred Location",
-      "BUDGET_AND_TIMING": "Budget & Move-in Date",
-      "LIFESTYLE": "Lifestyle Preferences",
-      "BIO": "About You"
+      "BUDGET_AND_TIMING": "Budget & Move-in Date"
     },
     "VIEW": {
       "CITY_LABEL": "Preferred City",
