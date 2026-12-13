@@ -980,6 +980,53 @@
         }
       }
     },
+    "/api/offers": {
+      "post": {
+        "tags": ["Offers"],
+        "summary": "Submit an offer on a published listing",
+        "description": "Creates a PENDING offer. A scheduled job transitions unarchived PENDING or COUNTERED offers to EXPIRED when expiresAt is at or before the current UTC time.",
+        "operationId": "createOffer",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateOfferRequest" } } } },
+        "responses": {
+          "201": { "description": "Offer created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OfferResponse" } } } },
+          "400": { "description": "Invalid offer fields" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Only buyers/tenants may submit offers" },
+          "404": { "description": "Listing not found" },
+          "409": { "description": "Listing is not published or an active offer already exists" }
+        }
+      }
+    },
+    "/api/offers/my": {
+      "get": {
+        "tags": ["Offers"],
+        "summary": "List the authenticated user's sent and received offers",
+        "operationId": "myOffers",
+        "responses": { "200": { "description": "Offers", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/OfferResponse" } } } } }, "401": { "description": "Authentication required" }, "403": { "description": "Buyer, owner, or agent role required" } }
+      }
+    },
+    "/api/offers/{id}/counter": {
+      "patch": {
+        "tags": ["Offers"], "summary": "Counter a pending offer",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OfferActionRequest" } } } },
+        "responses": { "200": { "description": "Counter offer saved", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OfferResponse" } } } }, "400": { "description": "Invalid counter amount, currency, or expiry" }, "403": { "description": "Caller does not manage this listing" }, "404": { "description": "Offer not found" }, "409": { "description": "Offer is expired or cannot be countered" } }
+      }
+    },
+    "/api/offers/{id}/accept": {
+      "patch": {
+        "tags": ["Offers"], "summary": "Accept an offer as its authorized responding party",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }],
+        "responses": { "200": { "description": "Offer accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OfferResponse" } } } }, "403": { "description": "Caller is not authorized to respond" }, "404": { "description": "Offer not found" }, "409": { "description": "Offer is expired or already resolved" } }
+      }
+    },
+    "/api/offers/{id}/reject": {
+      "patch": {
+        "tags": ["Offers"], "summary": "Reject an offer as its authorized responding party",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }],
+        "responses": { "200": { "description": "Offer rejected", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OfferResponse" } } } }, "403": { "description": "Caller is not authorized to respond" }, "404": { "description": "Offer not found" }, "409": { "description": "Offer is expired or already resolved" } }
+      }
+    },
     "/api/contracts": {
       "post": {
         "tags": ["Contracts"],
@@ -1257,6 +1304,42 @@
       }
     },
     "schemas": {
+      "CreateOfferRequest": {
+        "type": "object", "required": ["propertyId", "amount", "currency"],
+        "properties": {
+          "propertyId": { "type": "integer", "format": "int64", "minimum": 1 },
+          "amount": { "type": "number", "minimum": 0.01, "multipleOf": 0.01 },
+          "currency": { "type": "string", "enum": ["EGP", "USD"] },
+          "message": { "type": "string", "maxLength": 1000 },
+          "expiresAt": { "type": "string", "format": "date-time", "description": "Optional future expiry instant; defaults to seven days. Due offers are expired by the scheduled job." }
+        }
+      },
+      "OfferActionRequest": {
+        "type": "object", "required": ["amount", "currency"],
+        "properties": {
+          "amount": { "type": "number", "minimum": 0.01, "multipleOf": 0.01 },
+          "currency": { "type": "string", "enum": ["EGP", "USD"] },
+          "message": { "type": "string", "maxLength": 1000 },
+          "expiresAt": { "type": "string", "format": "date-time", "description": "Optional future expiry instant." }
+        }
+      },
+      "OfferResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "propertyId": { "type": "integer", "format": "int64" },
+          "buyerId": { "type": "integer", "format": "int64" },
+          "amount": { "type": "number" },
+          "currency": { "type": "string", "enum": ["EGP", "USD"] },
+          "message": { "type": "string", "nullable": true },
+          "status": { "type": "string", "enum": ["PENDING", "COUNTERED", "ACCEPTED", "REJECTED", "EXPIRED"] },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "locationName": { "type": "string", "nullable": true },
+          "amenityNames": { "type": "array", "items": { "type": "string" } }
+        }
+      },
       "LoginResponse": {
         "type": "object",
         "properties": {

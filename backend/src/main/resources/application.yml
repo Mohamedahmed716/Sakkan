@@ -51,6 +51,7 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   offer:
     default-expiration: ${OFFER_DEFAULT_EXPIRATION:P7D}
+    expiration-check-interval: ${OFFER_EXPIRATION_CHECK_INTERVAL:60000}
   images:
     root: ${IMAGE_STORAGE_ROOT:./uploads}
   admin:

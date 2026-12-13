@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -58,7 +59,7 @@ class OfferServiceTest {
     @BeforeEach
     void setUp() {
         service = new OfferService(offerRepository, propertyRepository, Duration.ofDays(7),
-                new StatusTransitionService(event -> { }));
+                new StatusTransitionService(event -> { }), Clock.systemUTC());
         // The entity id is generated in persistence; service uses the requested property id.
         property = new Property() {
             @Override

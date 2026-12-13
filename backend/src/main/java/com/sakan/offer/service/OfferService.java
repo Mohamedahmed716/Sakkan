@@ -1,6 +1,7 @@
 package com.sakan.offer.service;
 
 import java.time.Duration;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -9,7 +10,6 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sakan.common.exception.ForbiddenOperationException;
@@ -45,6 +45,7 @@ public class OfferService {
     private final PropertyRepository propertyRepository;
     private final Duration defaultExpiration;
     private final StatusTransitionService statusTransitionService;
+    private final Clock clock;
     private LocalisedCatalogLookup catalogLookup;
 
     @Autowired(required = false)
@@ -52,8 +53,9 @@ public class OfferService {
         this.catalogLookup = catalogLookup;
     }
 
+    @Autowired
     public OfferService(OfferRepository offerRepository, PropertyRepository propertyRepository,
-                        Duration defaultExpiration, StatusTransitionService statusTransitionService) {
+                        Duration defaultExpiration, StatusTransitionService statusTransitionService, Clock clock) {
         if (defaultExpiration == null || defaultExpiration.isZero() || defaultExpiration.isNegative()) {
             throw new IllegalArgumentException("Default offer expiration must be positive");
         }
@@ -61,6 +63,7 @@ public class OfferService {
         this.propertyRepository = propertyRepository;
         this.defaultExpiration = defaultExpiration;
         this.statusTransitionService = statusTransitionService;
+        this.clock = clock;
     }
 
     public OfferResponse createOffer(CreateOfferRequest request, AuthenticatedUser actor) {
@@ -75,7 +78,7 @@ public class OfferService {
             throw new InvalidStatusTransitionException("Offers can only be submitted for published listings");
         }
 
-        Instant now = Instant.now();
+        Instant now = clock.instant();
         Instant expiresAt = request.expiresAt() == null ? now.plus(defaultExpiration) : request.expiresAt();
         if (!expiresAt.isAfter(now)) {
             throw new IllegalArgumentException("Offer expiry must be in the future");
@@ -122,12 +125,13 @@ public class OfferService {
         Offer offer = requireOffer(offerId);
         requireManagerForProperty(offer, actor);
         requireStatus(offer, OfferStatus.PENDING);
-        if (offer.getExpiresAt() != null && !offer.getExpiresAt().isAfter(Instant.now())) {
+        if (offer.getExpiresAt() != null && !offer.getExpiresAt().isAfter(clock.instant())) {
             transition(offer, OfferStatus.EXPIRED, actor);
             return toOfferActionResponse(offerRepository.saveAndFlush(offer));
         }
-        Instant expiresAt = request.expiresAt() == null ? Instant.now().plus(defaultExpiration) : request.expiresAt();
-        if (!expiresAt.isAfter(Instant.now())) throw new IllegalArgumentException("Offer expiry must be in the future");
+        Instant now = clock.instant();
+        Instant expiresAt = request.expiresAt() == null ? now.plus(defaultExpiration) : request.expiresAt();
+        if (!expiresAt.isAfter(now)) throw new IllegalArgumentException("Offer expiry must be in the future");
         offer.setAmount(request.amount());
         offer.setCurrency(request.currency());
         offer.setMessage(normalizeMessage(request.message()));
@@ -155,9 +159,15 @@ public class OfferService {
         return toOfferActionResponse(requireOffer(offerId));
     }
 
-    @Scheduled(fixedDelayString = "${app.offer.expiration-check-interval:60000}")
-    public void expireOffers() {
-        offerRepository.expireOffers(Instant.now());
+    /** Expires every due active offer and publishes one status event per successful transition. */
+    public int expireOffers() {
+        Instant now = clock.instant();
+        List<Offer> expired = offerRepository.findExpiredOffersForUpdate(now);
+        for (Offer offer : expired) {
+            transition(offer, OfferStatus.EXPIRED, null, now);
+        }
+        offerRepository.saveAllAndFlush(expired);
+        return expired.size();
     }
 
     private OfferResponse decideOffer(Long offerId, AuthenticatedUser actor, OfferStatus decision) {
@@ -169,7 +179,7 @@ public class OfferService {
                 || !actor.hasRole(AuthenticatedUser.BUYER_TENANT)) {
             throw new ForbiddenOperationException("Only the buyer can respond to a counter offer");
         }
-        if (offer.getExpiresAt() != null && !offer.getExpiresAt().isAfter(Instant.now())) {
+        if (offer.getExpiresAt() != null && !offer.getExpiresAt().isAfter(clock.instant())) {
             transition(offer, OfferStatus.EXPIRED, actor);
             offerRepository.saveAndFlush(offer);
             return toOfferActionResponse(offer);
@@ -179,8 +189,12 @@ public class OfferService {
     }
 
     private void transition(Offer offer, OfferStatus target, AuthenticatedUser actor) {
-        statusTransitionService.transition("Offer", offer.getId(), offer.getStatus(), target,
-                actor == null ? "system" : "user:" + actor.id(), OFFER_TRANSITIONS, offer::setStatus);
+        transition(offer, target, actor, clock.instant());
+    }
+
+    private void transition(Offer offer, OfferStatus target, AuthenticatedUser actor, Instant occurredAt) {
+        statusTransitionService.transitionAt("Offer", offer.getId(), offer.getStatus(), target,
+                actor == null ? "system" : "user:" + actor.id(), OFFER_TRANSITIONS, occurredAt, offer::setStatus);
     }
 
     private Offer requireOffer(Long id) {

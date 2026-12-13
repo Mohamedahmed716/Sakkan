@@ -42,7 +42,7 @@ public class OfferController {
     @PreAuthorize("hasRole('BUYER_TENANT')")
     @Operation(
             summary = "Submit an offer on a published listing",
-            description = "Creates a PENDING offer for the authenticated buyer/tenant. A buyer may have only one active offer per listing. If expiresAt is omitted, the configured default expiration is used.",
+            description = "Creates a PENDING offer for the authenticated buyer/tenant. A buyer may have only one active offer per listing. If expiresAt is omitted, the configured default expiration is used. A scheduled job moves due PENDING or COUNTERED offers to EXPIRED when expiresAt is at or before the job's UTC clock time.",
             responses = {
                     @ApiResponse(responseCode = "201", description = "Offer created",
                             content = @Content(schema = @Schema(implementation = OfferResponse.class))),

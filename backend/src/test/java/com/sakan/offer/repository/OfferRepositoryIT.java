@@ -97,8 +97,60 @@ class OfferRepositoryIT extends AbstractIntegrationTest {
                 Integer.class, buyerId, propertyId));
     }
 
+    @Test
+    void expiryQueryIncludesTheExactBoundaryAndOnlyUnarchivedActiveOffers() {
+        Instant boundary = Instant.parse("2026-12-13T10:00:00Z");
+        Offer atBoundary = offerRepository.saveAndFlush(newOffer(OfferStatus.PENDING, boundary));
+        Offer overdueCounter = offerRepository.saveAndFlush(
+                newOffer(createPublishedProperty(), OfferStatus.COUNTERED, boundary.minusSeconds(1)));
+        offerRepository.saveAndFlush(newOffer(createPublishedProperty(), OfferStatus.PENDING,
+                boundary.plusSeconds(1)));
+        offerRepository.saveAndFlush(newOffer(OfferStatus.REJECTED, boundary.minusSeconds(1)));
+        Offer archived = newOffer(OfferStatus.PENDING, boundary.minusSeconds(1));
+        archived.setArchived(true);
+        offerRepository.saveAndFlush(archived);
+
+        var due = offerRepository.findExpiredOffersForUpdate(boundary);
+
+        assertEquals(java.util.Set.of(atBoundary.getId(), overdueCounter.getId()),
+                due.stream().map(Offer::getId).collect(java.util.stream.Collectors.toSet()));
+    }
+
     private Offer newOffer() {
-        return new Offer(propertyId, buyerId, new BigDecimal("125000.00"), Currency.EGP,
-                "Integration test", Instant.now().plusSeconds(604800));
+        return newOffer(OfferStatus.PENDING, Instant.now().plusSeconds(604800));
+    }
+
+    private Offer newOffer(OfferStatus status, Instant expiresAt) {
+        return newOffer(propertyId, status, expiresAt);
+    }
+
+    private Offer newOffer(Long offerPropertyId, OfferStatus status, Instant expiresAt) {
+        Offer offer = new Offer(offerPropertyId, buyerId, new BigDecimal("125000.00"), Currency.EGP,
+                "Integration test", expiresAt);
+        offer.setStatus(status);
+        return offer;
+    }
+
+    private Long createPublishedProperty() {
+        String suffix = UUID.randomUUID().toString().replace("-", "");
+        Long typeId = jdbc.queryForObject(
+                "INSERT INTO property_type (name_en, name_ar) VALUES (?, ?) RETURNING id",
+                Long.class, "Offer type " + suffix, "Ù†ÙˆØ¹ " + suffix);
+        Long locationId = jdbc.queryForObject(
+                "INSERT INTO location (location_type, name_en, name_ar) VALUES ('GOVERNORATE', ?, ?) RETURNING id",
+                Long.class, "Offer location " + suffix, "Ù…ÙˆÙ‚Ø¹ " + suffix);
+        Property property = new Property();
+        property.setOwnerId(buyerId);
+        property.setTitle("Offer expiry property");
+        property.setPurpose(PropertyPurpose.SALE);
+        property.setPropertyTypeId(typeId);
+        property.setLocationId(locationId);
+        property.setPrice(new BigDecimal("500000.00"));
+        property.setCurrency(Currency.EGP);
+        property.setBedrooms(2);
+        property.setBathrooms(1);
+        property.setAreaSqm(new BigDecimal("90.00"));
+        property.setStatus(PropertyStatus.PUBLISHED);
+        return propertyRepository.saveAndFlush(property).getId();
     }
 }
