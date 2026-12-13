@@ -85,6 +85,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/maintenance/tickets/*/start", "/api/maintenance/tickets/*/resolve").hasRole("MAINTENANCE_STAFF")
                 .requestMatchers(HttpMethod.GET, "/api/leads").hasAnyRole("OWNER", "AGENT")
                 .requestMatchers(HttpMethod.PATCH, "/api/leads/*/status").hasAnyRole("OWNER", "AGENT")
+                .requestMatchers(HttpMethod.POST, "/api/roommates/profile").hasRole("BUYER_TENANT")
+                .requestMatchers(HttpMethod.GET, "/api/roommates/profile/me").hasRole("BUYER_TENANT")
+                .requestMatchers(HttpMethod.PUT, "/api/roommates/profile/me").hasRole("BUYER_TENANT")
 
                 // --- public reads: exact patterns instead of GET /api/properties/** ---
                 .requestMatchers(HttpMethod.GET, "/api/properties", "/api/properties/*", "/api/properties/*/images").permitAll()
