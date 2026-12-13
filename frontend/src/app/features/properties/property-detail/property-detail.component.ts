@@ -521,7 +521,7 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
                       <input type="number" name="offerAmount" min="0.01" step="0.01" required [ngModel]="offerAmount()" (ngModelChange)="offerAmount.set($event)" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
                     </label>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'OFFERS.CURRENCY' | transloco }}
-                      <select name="offerCurrency" [ngModel]="offerCurrency()" (ngModelChange)="offerCurrency.set($event)" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+                      <select name="offerCurrency" [ngModel]="offerCurrency()" (ngModelChange)="offerCurrency.set($event)" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                         <option value="EGP">EGP</option><option value="USD">USD</option>
                       </select>
                     </label>

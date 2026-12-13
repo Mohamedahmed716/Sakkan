@@ -46,7 +46,7 @@ import { LocalizedCurrencyPipe } from '../../shared/pipes/localized-currency.pip
                     <input type="number" min="0.01" step="0.01" required [(ngModel)]="counterAmounts[offer.id]" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
                   </label>
                   <label class="text-xs font-semibold">{{ 'OFFERS.CURRENCY' | transloco }}
-                    <select [(ngModel)]="counterCurrencies[offer.id]" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+                    <select [(ngModel)]="counterCurrencies[offer.id]" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                       <option value="EGP">EGP</option><option value="USD">USD</option>
                     </select>
                   </label>

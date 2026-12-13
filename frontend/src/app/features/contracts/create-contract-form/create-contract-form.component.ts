@@ -184,7 +184,7 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
                 formControlName="startDate"
                 [min]="minStartDate"
                 data-testid="start-date-input"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               />
               @if (showStartError()) {
                 <p
@@ -214,7 +214,7 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
                 formControlName="endDate"
                 [min]="form.controls.startDate.value || minStartDate"
                 data-testid="end-date-input"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               />
               @if (showEndError()) {
                 <p

@@ -15,12 +15,12 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
       class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-2xs backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/90"
     >
       <nav
-        class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 ps-4 pe-4 py-3 sm:ps-6 sm:pe-6 lg:ps-8 lg:pe-8"
+        class="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-2 ps-4 pe-4 py-2.5 sm:ps-5 sm:pe-5 lg:ps-6 lg:pe-6 xl:flex-nowrap xl:gap-3"
         [attr.aria-label]="'NAV.MAIN' | transloco"
       >
         <a
           routerLink="/listings"
-          class="me-3 inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+          class="me-1 inline-flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
         >
           <span
             aria-hidden="true"
@@ -31,12 +31,12 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
           <span>{{ 'APP.TITLE' | transloco }}</span>
         </a>
 
-        <ul class="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+        <ul class="flex min-w-0 flex-wrap items-center gap-1 text-sm font-medium xl:flex-nowrap">
           <li>
             <a
               routerLink="/listings"
               routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-              class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
               data-testid="nav-listings"
               >{{ 'NAV.LISTINGS' | transloco }}</a
             >
@@ -46,7 +46,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/viewings"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-viewings"
                 >{{ 'NAV.VIEWINGS' | transloco }}</a
               >
@@ -54,7 +54,13 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
           }
           @if (isAuthenticated() && tokenStorage.hasRole('BUYER_TENANT', 'OWNER', 'AGENT')) {
             <li>
-              <a routerLink="/offers" routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80" class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" data-testid="nav-offers">{{ 'NAV.OFFERS' | transloco }}</a>
+              <a
+                routerLink="/offers"
+                routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                data-testid="nav-offers"
+                >{{ 'NAV.OFFERS' | transloco }}</a
+              >
             </li>
           }
           @if (canAccessContractsAndPayments()) {
@@ -62,7 +68,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/contracts"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-contracts"
                 >{{ 'NAV.CONTRACTS' | transloco }}</a
               >
@@ -71,7 +77,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/payments"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-payments"
                 >{{ 'NAV.PAYMENTS' | transloco }}</a
               >
@@ -82,7 +88,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/properties/mine"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-my-properties"
                 >{{ 'NAV.MY_PROPERTIES' | transloco }}</a
               >
@@ -91,7 +97,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/leads"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-leads"
                 >{{ 'NAV.LEADS' | transloco }}</a
               >
@@ -102,7 +108,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/maintenance"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-maintenance"
                 >{{ 'NAV.MAINTENANCE' | transloco }}</a
               >
@@ -113,7 +119,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/roommates/profile"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-roommates"
                 >{{ 'NAV.ROOMMATES' | transloco }}</a
               >
@@ -124,7 +130,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               <a
                 routerLink="/admin"
                 routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
-                class="inline-flex items-center gap-1.5 rounded-lg ps-3 pe-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 data-testid="nav-admin"
                 >{{ 'NAV.ADMIN' | transloco }}</a
               >
@@ -132,17 +138,19 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
           }
         </ul>
 
-        <div class="ms-auto flex flex-wrap items-center gap-2">
+        <div class="ms-auto flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2 xl:flex-nowrap">
           @if (isAuthenticated() && (currentUsername() || currentRole())) {
             <div
-              class="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 ps-3 pe-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              class="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 ps-2.5 pe-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               @if (currentUsername()) {
-                <span class="font-semibold text-slate-900 dark:text-white">{{ currentUsername() }}</span>
+                <span class="max-w-28 truncate font-semibold text-slate-900 dark:text-white">{{
+                  currentUsername()
+                }}</span>
               }
               @if (currentRole()) {
                 <span
-                  class="rounded-full bg-emerald-100 ps-2 pe-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                  class="whitespace-nowrap rounded-full bg-emerald-100 ps-2 pe-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                 >
                   {{ currentRole() }}
                 </span>
@@ -157,7 +165,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
             (clicked)="theme.toggleTheme()"
           >
             <span aria-hidden="true">{{ theme.isDark() ? '☀' : '☾' }}</span>
-            <span class="hidden md:inline">{{
+            <span class="hidden 2xl:inline">{{
               (theme.isDark() ? 'NAV.TOGGLE_THEME_LIGHT' : 'NAV.TOGGLE_THEME_DARK') | transloco
             }}</span>
           </app-ui-button>
@@ -167,17 +175,17 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
             data-testid="lang-toggle"
             [ariaLabel]="'NAV.TOGGLE_LANG_LABEL' | transloco"
             (clicked)="language.toggleLanguage()"
-            >{{ 'NAV.TOGGLE_LANG' | transloco }}</app-ui-button
+            ><span class="whitespace-nowrap">{{ 'NAV.TOGGLE_LANG' | transloco }}</span></app-ui-button
           >
 
           @if (isAuthenticated()) {
             <app-ui-button variant="secondary" data-testid="nav-logout" (clicked)="logout()">
-              {{ 'NAV.LOGOUT' | transloco }}
+              <span class="whitespace-nowrap">{{ 'NAV.LOGOUT' | transloco }}</span>
             </app-ui-button>
           } @else {
             <a
               routerLink="/auth"
-              class="inline-flex items-center justify-center rounded-lg bg-emerald-600 ps-4 pe-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-emerald-700 dark:hover:bg-emerald-500"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-emerald-600 ps-4 pe-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-emerald-700 dark:hover:bg-emerald-500"
               data-testid="nav-login"
               >{{ 'NAV.LOGIN' | transloco }}</a
             >

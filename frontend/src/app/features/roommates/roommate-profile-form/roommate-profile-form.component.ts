@@ -153,7 +153,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
                 formControlName="governorateId"
                 data-testid="roommate-governorate"
                 (change)="onGovernorateChange()"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               >
                 <option value="">{{ 'ROOMMATES.FORM.GOVERNORATE_PLACEHOLDER' | transloco }}</option>
                 @for (gov of governorates(); track gov.id) {
@@ -180,7 +180,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
                 id="roommateCity"
                 formControlName="cityId"
                 data-testid="roommate-city"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               >
                 <option value="">{{ cityPlaceholderKey() | transloco }}</option>
                 @for (city of cities(); track city.id) {
@@ -215,7 +215,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
                 id="roommateCurrency"
                 formControlName="budgetCurrency"
                 data-testid="roommate-currency"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               >
                 <option value="EGP">{{ 'ROOMMATES.FORM.CURRENCY_EGP' | transloco }}</option>
                 <option value="USD">{{ 'ROOMMATES.FORM.CURRENCY_USD' | transloco }}</option>
@@ -236,7 +236,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
                 step="0.01"
                 formControlName="budgetMin"
                 data-testid="roommate-budget-min"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               />
               @if (budgetMinErrorKey(); as minErr) {
                 <p class="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
@@ -259,7 +259,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
                 step="0.01"
                 formControlName="budgetMax"
                 data-testid="roommate-budget-max"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               />
               @if (budgetMaxErrorKey(); as maxErr) {
                 <p class="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
@@ -281,7 +281,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
                 [min]="todayIso"
                 formControlName="moveInDate"
                 data-testid="roommate-move-in-date"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               />
               @if (moveInErrorKey(); as dateErr) {
                 <p class="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
@@ -360,7 +360,7 @@ function budgetRangeValidator(group: AbstractControl): ValidationErrors | null {
             formControlName="bio"
             data-testid="roommate-bio"
             [placeholder]="'ROOMMATES.FORM.BIO_PLACEHOLDER' | transloco"
-            class="block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            class="block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3.5 pe-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
           ></textarea>
           @if (showControlError('bio')) {
             <p class="text-xs font-medium text-rose-700 dark:text-rose-300">
