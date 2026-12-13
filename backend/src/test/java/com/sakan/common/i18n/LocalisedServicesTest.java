@@ -94,7 +94,7 @@ class LocalisedServicesTest {
     void offerService_createOffer_localisesPerAcceptLanguage() {
         setAcceptLanguage("fr");
         OfferService service = new OfferService(offerRepository, propertyRepository, Duration.ofDays(7),
-                new StatusTransitionService(event -> { }));
+                new StatusTransitionService(event -> { }), Clock.systemUTC());
         service.setCatalogLookup(catalogLookup);
 
         Property property = publishedProperty(10L, 5L, Set.of(1L));

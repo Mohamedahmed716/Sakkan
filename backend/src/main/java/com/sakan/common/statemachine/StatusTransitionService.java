@@ -26,18 +26,32 @@ public class StatusTransitionService {
             String actor,
             StatusTransitions<S> transitions,
             Consumer<S> applyStatus) {
+        transitionAt(entityType, entityId, previous, target, actor, transitions, Instant.now(), applyStatus);
+    }
+
+    /** Transition and publish using a caller-supplied timestamp, typically from the shared Clock. */
+    public <S extends Enum<S>> void transitionAt(
+            String entityType,
+            Object entityId,
+            S previous,
+            S target,
+            String actor,
+            StatusTransitions<S> transitions,
+            Instant occurredAt,
+            Consumer<S> applyStatus) {
         Objects.requireNonNull(transitions, "transitions must not be null").assertAllowed(previous, target);
         Objects.requireNonNull(applyStatus, "applyStatus must not be null").accept(target);
-        publish(entityType, entityId, previous, target, actor);
+        publish(entityType, entityId, previous, target, actor, occurredAt);
     }
 
     /** Publish the first status once a newly created entity has been persisted and has an identifier. */
     public <S extends Enum<S>> void publishInitialStatus(String entityType, Object entityId, S target, String actor) {
         Objects.requireNonNull(target, "target status must not be null");
-        publish(entityType, entityId, null, target, actor);
+        publish(entityType, entityId, null, target, actor, Instant.now());
     }
 
-    private void publish(String entityType, Object entityId, Enum<?> previous, Enum<?> target, String actor) {
+    private void publish(String entityType, Object entityId, Enum<?> previous, Enum<?> target, String actor,
+                         Instant occurredAt) {
         Objects.requireNonNull(entityType, "entityType must not be null");
         Objects.requireNonNull(entityId, "entityId must not be null");
         events.publishEvent(new StatusChangedEvent(
@@ -46,6 +60,6 @@ public class StatusTransitionService {
                 previous == null ? null : previous.name(),
                 target.name(),
                 actor == null || actor.isBlank() ? "system" : actor,
-                Instant.now()));
+                Objects.requireNonNull(occurredAt, "occurredAt must not be null")));
     }
 }
