@@ -55,6 +55,20 @@ export const routes: Routes = [
       import('./features/maintenance/maintenance.routes').then((m) => m.MAINTENANCE_ROUTES),
   },
   {
+    path: 'roommates',
+    canMatch: [roleGuard('BUYER_TENANT')],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'profile' },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./features/roommates/roommate-profile-page/roommate-profile-page.component').then(
+            (m) => m.RoommateProfilePageComponent,
+          ),
+      },
+    ],
+  },
+  {
     path: 'admin',
     canMatch: [roleGuard('ADMIN')],
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),

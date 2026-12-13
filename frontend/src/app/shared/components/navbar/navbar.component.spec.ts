@@ -29,6 +29,7 @@ describe('NavbarComponent', () => {
                 CONTRACTS: 'Contracts',
                 PAYMENTS: 'Payments',
                 MAINTENANCE: 'Maintenance',
+                ROOMMATES: 'Roommates',
                 ADMIN: 'Admin',
                 LOGIN: 'Sign In',
                 LOGOUT: 'Sign Out',
@@ -47,6 +48,7 @@ describe('NavbarComponent', () => {
                 CONTRACTS: 'العقود',
                 PAYMENTS: 'الدفعات',
                 MAINTENANCE: 'الصيانة',
+                ROOMMATES: 'شركاء السكن',
                 ADMIN: 'الإدارة',
                 LOGIN: 'تسجيل الدخول',
                 LOGOUT: 'تسجيل الخروج',
@@ -176,6 +178,26 @@ describe('NavbarComponent', () => {
       expect(paymentsLink, role).toBeTruthy();
       expect(paymentsLink.getAttribute('href'), role).toBe('/payments');
     }
+  });
+
+  it('should show roommates link only for BUYER_TENANT and hide for anonymous and non-tenant roles', () => {
+    expect(fixture.nativeElement.querySelector('[data-testid="nav-roommates"]')).toBeNull();
+
+    tokenStorage.saveToken('user-jwt');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="nav-roommates"]')).toBeNull();
+
+    for (const role of ['OWNER', 'AGENT', 'MAINTENANCE_STAFF', 'ADMIN'] as const) {
+      tokenStorage.saveRole(role);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="nav-roommates"]'), role).toBeNull();
+    }
+
+    tokenStorage.saveRole('BUYER_TENANT');
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('[data-testid="nav-roommates"]');
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('/roommates/profile');
   });
 
   it('should toggle language when the language switch button is clicked', () => {

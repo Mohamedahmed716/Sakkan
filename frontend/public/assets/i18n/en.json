@@ -12,6 +12,7 @@
     "CONTRACTS": "Contracts",
     "PAYMENTS": "Payments",
     "MAINTENANCE": "Maintenance",
+    "ROOMMATES": "Roommates",
     "ADMIN": "Admin",
     "LOGIN": "Sign In",
     "LOGOUT": "Sign Out",
@@ -705,6 +706,104 @@
       "PENDING": "Pending",
       "PAID": "Paid",
       "OVERDUE": "Overdue"
+    }
+  },
+  "ROOMMATES": {
+    "PAGE": {
+      "TITLE": "Roommate Profile",
+      "SUBTITLE_CREATE": "Set up your roommate preferences so we can match you with compatible tenants.",
+      "SUBTITLE_VIEW": "Review your saved roommate preferences or update them anytime.",
+      "SUBTITLE_EDIT": "Update your location, budget, move-in date, or lifestyle preferences.",
+      "LOADING": "Loading your roommate profile..."
+    },
+    "STATUS": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused"
+    },
+    "SECTIONS": {
+      "LOCATION": "Preferred Location",
+      "BUDGET_AND_TIMING": "Budget & Move-in Date"
+    },
+    "VIEW": {
+      "CITY_LABEL": "Preferred City",
+      "BUDGET_LABEL": "Monthly Budget Range",
+      "MOVE_IN_LABEL": "Preferred Move-in Date",
+      "LIFESTYLE_LABEL": "Lifestyle Tags",
+      "BIO_LABEL": "Bio",
+      "BIO_EMPTY": "No bio added yet.",
+      "TAGS_EMPTY": "No lifestyle tags selected.",
+      "LAST_UPDATED": "Last updated"
+    },
+    "FORM": {
+      "CREATE_TITLE": "Create Roommate Profile",
+      "CREATE_SUBTITLE": "Tell us your preferred city, monthly budget, move-in date, and lifestyle.",
+      "EDIT_TITLE": "Edit Roommate Profile",
+      "EDIT_SUBTITLE": "Keep your roommate preferences up to date for better matches.",
+      "GOVERNORATE_LABEL": "Governorate",
+      "GOVERNORATE_PLACEHOLDER": "Select a governorate",
+      "CITY_LABEL": "City",
+      "CITY_PLACEHOLDER": "Select a city",
+      "CITY_SELECT_GOVERNORATE_FIRST": "Select a governorate first",
+      "CITY_LOADING": "Loading cities...",
+      "CITY_EMPTY": "No cities available for this governorate",
+      "CURRENCY_LABEL": "Currency",
+      "CURRENCY_EGP": "EGP",
+      "CURRENCY_USD": "USD",
+      "BUDGET_MIN_LABEL": "Minimum Monthly Budget",
+      "BUDGET_MAX_LABEL": "Maximum Monthly Budget",
+      "MOVE_IN_DATE_LABEL": "Preferred Move-in Date",
+      "LIFESTYLE_LABEL": "Lifestyle Tags",
+      "LIFESTYLE_HINT": "Choose tags that describe your living habits. Opposite tags automatically swap.",
+      "TAG_SWAPPED": "Replaced {{removed}} with {{selected}} because they cannot be combined.",
+      "BIO_LABEL": "Short Bio (optional)",
+      "BIO_PLACEHOLDER": "Share a few words about your routine, work or study schedule, and what you look for in a roommate.",
+      "BIO_COUNTER": "{{count}} / 500"
+    },
+    "TAGS": {
+      "NON_SMOKER": "Non-smoker",
+      "SMOKER": "Smoker",
+      "PET_FRIENDLY": "Pet friendly",
+      "NO_PETS": "No pets",
+      "EARLY_BIRD": "Early bird",
+      "NIGHT_OWL": "Night owl",
+      "QUIET": "Quiet",
+      "SOCIAL": "Social",
+      "TIDY": "Tidy",
+      "GUESTS_OK": "Guests OK",
+      "STUDIOUS": "Studious",
+      "WORK_FROM_HOME": "Work from home"
+    },
+    "VALIDATION": {
+      "GOVERNORATE_REQUIRED": "Please select a governorate.",
+      "CITY_REQUIRED": "Please select a city.",
+      "BUDGET_MIN_REQUIRED": "Minimum budget is required.",
+      "BUDGET_MIN_POSITIVE": "Minimum budget must be greater than 0.",
+      "BUDGET_MAX_REQUIRED": "Maximum budget is required.",
+      "BUDGET_MAX_POSITIVE": "Maximum budget must be greater than 0.",
+      "BUDGET_DECIMALS": "Budget can have at most 2 decimal places.",
+      "BUDGET_RANGE": "Maximum budget must be greater than or equal to minimum budget.",
+      "MOVE_IN_REQUIRED": "Move-in date is required.",
+      "MOVE_IN_PAST": "Move-in date must be today or in the future.",
+      "BIO_MAX_LENGTH": "Bio cannot exceed 500 characters.",
+      "CONTRADICTORY_TAGS": "Selected lifestyle tags contain a contradictory pair."
+    },
+    "ACTIONS": {
+      "CREATE_SUBMIT": "Create Profile",
+      "SAVE_CHANGES": "Save Changes",
+      "SAVING": "Saving...",
+      "EDIT_PROFILE": "Edit Profile",
+      "CANCEL": "Cancel",
+      "RETRY": "Retry"
+    },
+    "FEEDBACK": {
+      "CREATED_SUCCESS": "Your roommate profile has been created.",
+      "UPDATED_SUCCESS": "Your roommate profile has been updated."
+    },
+    "ERRORS": {
+      "LOAD_ERROR": "Could not load your roommate profile. Please try again.",
+      "LOCATIONS_LOAD_ERROR": "Could not load locations. Please try again.",
+      "ALREADY_EXISTS": "You already have a roommate profile. Loading your existing profile.",
+      "SUBMIT_ERROR": "Could not save your roommate profile. Please check your inputs and try again."
     }
   }
 }

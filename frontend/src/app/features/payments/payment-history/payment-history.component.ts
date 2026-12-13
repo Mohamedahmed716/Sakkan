@@ -118,7 +118,7 @@ function parsePositiveInt(raw: string | null): number | null {
               data-testid="filter-status"
               [value]="statusFilter()"
               (change)="onStatusFilterChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             >
               <option value="">{{ 'PAYMENTS.LIST.FILTERS.STATUS_ALL' | transloco }}</option>
               @for (s of statuses; track s) {
@@ -140,7 +140,7 @@ function parsePositiveInt(raw: string | null): number | null {
               data-testid="filter-from"
               [value]="fromFilter()"
               (change)="onFromFilterChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             />
           </div>
 
@@ -157,7 +157,7 @@ function parsePositiveInt(raw: string | null): number | null {
               data-testid="filter-to"
               [value]="toFilter()"
               (change)="onToFilterChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             />
           </div>
 

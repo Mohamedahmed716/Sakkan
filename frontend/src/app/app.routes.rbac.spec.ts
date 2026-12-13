@@ -1,4 +1,14 @@
-import { Route } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import {
+  CanMatchFn,
+  PartialMatchRouteSnapshot,
+  Route,
+  Router,
+  UrlSegment,
+  UrlTree,
+  provideRouter,
+} from '@angular/router';
+import { TokenStorageService } from './core/services/token-storage.service';
 import { routes } from './app.routes';
 import { VIEWINGS_ROUTES } from './features/viewings/viewings.routes';
 import { ADMIN_ROUTES } from './features/admin/admin.routes';
@@ -23,6 +33,7 @@ describe('route RBAC configuration (SCRUM-65)', () => {
       'offers',
       'payments',
       'properties',
+      'roommates',
       'viewings',
     ]);
   });
@@ -97,6 +108,61 @@ describe('contracts routes (SCRUM-179)', () => {
     for (const route of CONTRACTS_ROUTES) {
       expect(route.canActivate, `contracts route "${route.path}"`).toBeUndefined();
       expect(route.data?.['roles'], `contracts route "${route.path}"`).toBeUndefined();
+    }
+  });
+});
+
+describe('roommates routes (SCRUM-308)', () => {
+  let storage: TokenStorageService;
+  let router: Router;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [TokenStorageService, provideRouter([])],
+    });
+    storage = TestBed.inject(TokenStorageService);
+    router = TestBed.inject(Router);
+  });
+
+  afterEach(() => localStorage.clear());
+
+  it('guards /roommates with BUYER_TENANT canMatch and routes "" -> "profile"', () => {
+    const roommatesRoute = routes.find((r) => r.path === 'roommates');
+    expect(roommatesRoute).toBeDefined();
+    expect(roommatesRoute?.canMatch?.length).toBe(1);
+    expect(roommatesRoute?.children?.some((c) => c.path === '' && c.redirectTo === 'profile')).toBe(
+      true,
+    );
+    expect(roommatesRoute?.children?.some((c) => c.path === 'profile' && !!c.loadComponent)).toBe(
+      true,
+    );
+
+    const guard = roommatesRoute!.canMatch![0] as CanMatchFn;
+    const segments = [new UrlSegment('roommates', {}), new UrlSegment('profile', {})];
+    const snapshot = {} as PartialMatchRouteSnapshot;
+
+    const anonResult = TestBed.runInInjectionContext(() =>
+      guard(roommatesRoute!, segments, snapshot),
+    ) as boolean | UrlTree;
+    expect(anonResult instanceof UrlTree).toBe(true);
+    expect(router.serializeUrl(anonResult as UrlTree)).toBe(
+      '/auth/sign-in?returnUrl=%2Froommates%2Fprofile',
+    );
+
+    storage.saveToken('jwt');
+    storage.saveRoles(['BUYER_TENANT']);
+    expect(
+      TestBed.runInInjectionContext(() => guard(roommatesRoute!, segments, snapshot)),
+    ).toBe(true);
+
+    for (const forbiddenRole of ['OWNER', 'AGENT', 'MAINTENANCE_STAFF', 'ADMIN']) {
+      storage.saveRoles([forbiddenRole]);
+      const deniedResult = TestBed.runInInjectionContext(() =>
+        guard(roommatesRoute!, segments, snapshot),
+      ) as boolean | UrlTree;
+      expect(deniedResult instanceof UrlTree, forbiddenRole).toBe(true);
+      expect(router.serializeUrl(deniedResult as UrlTree), forbiddenRole).toBe('/error?code=403');
     }
   });
 });

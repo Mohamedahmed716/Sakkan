@@ -186,7 +186,7 @@ function parsePositiveInt(raw: unknown): number | null {
                 [value]="propertyIdFilter()"
                 (change)="onPropertyIdFilterChange($event)"
                 [placeholder]="'MAINTENANCE.LIST.FILTERS.PROPERTY_ID_PLACEHOLDER' | transloco"
-                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
               />
               @if (propertyIdFilterError()) {
                 <p
@@ -212,7 +212,7 @@ function parsePositiveInt(raw: unknown): number | null {
               data-testid="filter-status"
               [value]="statusFilter()"
               (change)="onStatusFilterChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             >
               <option value="">{{ 'MAINTENANCE.LIST.FILTERS.STATUS_ALL' | transloco }}</option>
               @for (s of statuses; track s) {
@@ -233,7 +233,7 @@ function parsePositiveInt(raw: unknown): number | null {
               data-testid="filter-priority"
               [value]="priorityFilter()"
               (change)="onPriorityFilterChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             >
               <option value="">{{ 'MAINTENANCE.LIST.FILTERS.PRIORITY_ALL' | transloco }}</option>
               @for (p of priorities; track p) {
@@ -254,7 +254,7 @@ function parsePositiveInt(raw: unknown): number | null {
               data-testid="filter-category"
               [value]="categoryFilter()"
               (change)="onCategoryFilterChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             >
               <option value="">{{ 'MAINTENANCE.LIST.FILTERS.CATEGORY_ALL' | transloco }}</option>
               @for (c of categories; track c) {
@@ -275,7 +275,7 @@ function parsePositiveInt(raw: unknown): number | null {
               data-testid="sort-by"
               [value]="sortBy()"
               (change)="onSortByChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             >
               @for (option of sortByOptions; track option) {
                 <option [value]="option">{{ 'MAINTENANCE.SORT.' + option | transloco }}</option>
@@ -295,7 +295,7 @@ function parsePositiveInt(raw: unknown): number | null {
               data-testid="sort-dir"
               [value]="sortDir()"
               (change)="onSortDirChange($event)"
-              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50/50 ps-3 pe-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             >
               @for (dir of sortDirOptions; track dir) {
                 <option [value]="dir">{{ 'MAINTENANCE.SORT.' + dir | transloco }}</option>
