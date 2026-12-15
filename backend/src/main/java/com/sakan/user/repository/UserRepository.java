@@ -2,6 +2,8 @@ package com.sakan.user.repository;
 
 import com.sakan.user.domain.RoleName;
 import com.sakan.user.domain.User;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,4 +49,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query(value = "delete from user_roles where user_id = :userId and role_id = "
             + "(select id from roles where name = :role)", nativeQuery = true)
     int revokeRole(@Param("userId") long userId, @Param("role") String role);
+
+    interface EnabledUsernameView {
+        Long getId();
+        String getUsername();
+    }
+
+    @Query("select u.id as id, u.username as username from User u where u.id in :ids and u.enabled = true")
+    List<EnabledUsernameView> findEnabledUsernamesByIds(@Param("ids") Collection<Long> ids);
 }

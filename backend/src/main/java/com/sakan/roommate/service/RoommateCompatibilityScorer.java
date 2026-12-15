@@ -17,11 +17,11 @@ import com.sakan.roommate.dto.CompatibilityScoreResult;
 @Component
 public class RoommateCompatibilityScorer {
 
-    private static final int CITY_MAX = 35;
-    private static final int BUDGET_MAX = 30;
-    private static final int MOVE_IN_MAX = 20;
-    private static final int LIFESTYLE_MAX = 15;
-    private static final int DIFFERENT_CITY_CAP = 30;
+    public static final int CITY_MAX = 35;
+    public static final int BUDGET_MAX = 30;
+    public static final int MOVE_IN_MAX = 20;
+    public static final int LIFESTYLE_MAX = 15;
+    public static final int DIFFERENT_CITY_CAP = 30;
     private static final double NON_CITY_MAX = BUDGET_MAX + MOVE_IN_MAX + LIFESTYLE_MAX;
 
     private static final int MILD_CONFLICT_PENALTY = 3;

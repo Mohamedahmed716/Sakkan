@@ -9,6 +9,7 @@ Database schema reference for the Milestone 3 Roommate Matching module (`SCRUM-3
 | Version / Story | Script | Action | Summary |
 |---|---|---|---|
 | `V70` (`SCRUM-302` / `SKN-69`) | [`V70__create_roommate_profile_table.sql`](../../../backend/src/main/resources/db/migration/V70__create_roommate_profile_table.sql) | 2 `CREATE TABLE` + 2 indexes | Creates `roommate_profile` and `roommate_profile_tag` with budget, currency, tag `CHECK` constraints, and active candidate lookup indexes |
+| `V71` (`SCRUM-333` / `SKN-73`) | [`V71__add_roommate_profile_suggestion_indexes.sql`](../../../backend/src/main/resources/db/migration/V71__add_roommate_profile_suggestion_indexes.sql) | 2 partial covering indexes | Adds `idx_roommate_profile_active_city_updated` and `idx_roommate_profile_active_updated` (`WHERE active = TRUE`, `INCLUDE (tenant_id)`) for top-500 Index-Only Scans in FR-43 ranked suggestions |
 
 ---
 
@@ -55,7 +56,20 @@ Creates `roommate_profile` and `roommate_profile_tag` backing [`RoommateProfile.
 
 ---
 
-## 3. Version Range Allocation & Baseline Compatibility
+## 3. `V71__add_roommate_profile_suggestion_indexes.sql` (`SCRUM-333` / `SKN-73`)
+
+Adds two partial covering indexes on `roommate_profile` supporting `RoommateSuggestionRepository` bounded top-500 candidate pre-filtering (`FR-43`, `SCRUM-337`) without table-heap fetches or extra sort steps:
+
+| Index | Columns & Predicate | Purpose |
+|---|---|---|
+| `idx_roommate_profile_active_city_updated` | `(city_id, updated_at DESC, id ASC) INCLUDE (tenant_id) WHERE active = TRUE` | Serves `scope=city` (and the same-city first pass of `scope=all`) via PostgreSQL Index-Only Scan |
+| `idx_roommate_profile_active_updated` | `(updated_at DESC, id ASC) INCLUDE (tenant_id, city_id) WHERE active = TRUE` | Serves the cross-city overflow pass of `scope=all` via PostgreSQL Index-Only Scan |
+
+Both statements use `CREATE INDEX IF NOT EXISTS` to stay idempotent with `BaselineMigrationIT`.
+
+---
+
+## 4. Version Range Allocation & Baseline Compatibility
 
 - **Reserved Version Band (`V70`–`V79`):** Milestone 3 allocates `V70`–`V79` to the Roommate Matching module (`V70` profile & tags; `V71`–`V79` reserved headroom for FR-44 in-platform roommate contact/messaging), sitting cleanly above Milestone 2's highest migration (`V61__create_lead_table.sql`) without colliding with `V35`–`V39` (Maintenance), `V50`–`V59` (Contracts/Payments), or `V60`–`V69` (Leads).
 - **Out-of-Order Execution:** [`application.yml`](../../../backend/src/main/resources/application.yml) keeps `spring.flyway.out-of-order: true` so parallel Milestone 3 branches merged in any order apply cleanly on shared development databases while fresh environments execute `V1` → `V70` in strict version order.

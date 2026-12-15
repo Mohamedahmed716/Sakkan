@@ -6,7 +6,10 @@ import com.sakan.user.domain.RoleName;
 import com.sakan.user.domain.User;
 import com.sakan.user.repository.RoleRepository;
 import com.sakan.user.repository.UserRepository;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -105,5 +108,17 @@ public class UserServiceImpl implements UserService {
     @Override
     public long countByRole(RoleName role) {
         return userRepository.countByRole(role);
+    }
+
+    @Override
+    public Map<Long, String> findEnabledUsernamesByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> result = new LinkedHashMap<>();
+        for (UserRepository.EnabledUsernameView row : userRepository.findEnabledUsernamesByIds(ids)) {
+            result.put(row.getId(), row.getUsername());
+        }
+        return result;
     }
 }

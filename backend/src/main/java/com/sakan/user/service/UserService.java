@@ -2,6 +2,8 @@ package com.sakan.user.service;
 
 import com.sakan.user.domain.RoleName;
 import com.sakan.user.domain.User;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,4 +28,7 @@ public interface UserService {
     User grantRole(long userId, RoleName role, long actorId);
     User revokeRole(long userId, RoleName role);
     long countByRole(RoleName role);
+
+    /** Batch read-only lookup returning id -> username for enabled users only (no PII or role joins). */
+    Map<Long, String> findEnabledUsernamesByIds(Collection<Long> ids);
 }
