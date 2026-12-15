@@ -915,6 +915,17 @@
       "RETRY": "إعادة المحاولة",
       "EMPTY_TITLE": "لا يوجد شركاء سكن مطابقون حالياً",
       "EMPTY_DESCRIPTION": "جرّب توسيع نطاق البحث للعثور على شركاء سكن متوافقين.",
+      "BREAKDOWN": {
+        "TOGGLE_SHOW": "لماذا هذه النسبة؟",
+        "TOGGLE_HIDE": "إخفاء تفاصيل النسبة",
+        "CITY": "تطابق المدينة",
+        "BUDGET": "توافق الميزانية",
+        "MOVE_IN": "تاريخ الانتقال",
+        "LIFESTYLE": "عادات نمط الحياة",
+        "CONFLICT_PENALTY": "خصم تعارض قوي في نمط الحياة",
+        "CONFLICT_PENALTY_ARIA": "خصم تعارض: ناقص {{penalty}} نقطة",
+        "DIFFERENT_CITY_CAP_NOTE": "تم تطبيق سقف {{cap}} لوجودكم في مدينتين مختلفتين."
+      },
       "PAGINATION": {
         "PREVIOUS": "السابق",
         "NEXT": "التالي",

@@ -836,6 +836,17 @@
       "RETRY": "Retry",
       "EMPTY_TITLE": "No matching roommates found",
       "EMPTY_DESCRIPTION": "Try expanding your search to find more compatible tenants.",
+      "BREAKDOWN": {
+        "TOGGLE_SHOW": "Why this score?",
+        "TOGGLE_HIDE": "Hide score details",
+        "CITY": "City match",
+        "BUDGET": "Budget compatibility",
+        "MOVE_IN": "Move-in date",
+        "LIFESTYLE": "Lifestyle habits",
+        "CONFLICT_PENALTY": "Severe lifestyle conflict penalty",
+        "CONFLICT_PENALTY_ARIA": "Conflict penalty: minus {{penalty}} points",
+        "DIFFERENT_CITY_CAP_NOTE": "Capped at {{cap}} because you are in different cities."
+      },
       "PAGINATION": {
         "PREVIOUS": "Previous",
         "NEXT": "Next",

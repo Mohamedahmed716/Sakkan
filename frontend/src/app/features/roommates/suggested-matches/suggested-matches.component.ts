@@ -304,6 +304,134 @@ interface NormalizedQuery {
                   </p>
                 }
               </div>
+
+              <div class="border-t border-slate-100 pt-3 dark:border-slate-800">
+                <button
+                  type="button"
+                  data-testid="suggestion-why-btn"
+                  [attr.aria-expanded]="isExpanded(item.profileId)"
+                  [attr.aria-controls]="'score-breakdown-' + item.profileId"
+                  (click)="toggleBreakdown(item.profileId)"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg ps-2 pe-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+                >
+                  <span>
+                    {{
+                      (isExpanded(item.profileId)
+                        ? 'ROOMMATES.SUGGESTIONS.BREAKDOWN.TOGGLE_HIDE'
+                        : 'ROOMMATES.SUGGESTIONS.BREAKDOWN.TOGGLE_SHOW') | transloco
+                    }}
+                  </span>
+                </button>
+
+                @if (isExpanded(item.profileId)) {
+                  <div
+                    [id]="'score-breakdown-' + item.profileId"
+                    data-testid="suggestion-breakdown-panel"
+                    class="mt-3 space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 ps-3.5 pe-3.5 py-3 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                  >
+                    <div data-testid="breakdown-row-city" class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-700 dark:text-slate-200">
+                          {{ 'ROOMMATES.SUGGESTIONS.BREAKDOWN.CITY' | transloco }}
+                        </span>
+                        <span class="font-bold text-slate-900 dark:text-slate-100">
+                          {{ item.score.cityScore }} / {{ item.score.cityMax }}
+                        </span>
+                      </div>
+                      <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div
+                          class="h-full rounded-full bg-emerald-500"
+                          [style.width.%]="progressPercent(item.score.cityScore, item.score.cityMax)"
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div data-testid="breakdown-row-budget" class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-700 dark:text-slate-200">
+                          {{ 'ROOMMATES.SUGGESTIONS.BREAKDOWN.BUDGET' | transloco }}
+                        </span>
+                        <span class="font-bold text-slate-900 dark:text-slate-100">
+                          {{ item.score.budgetScore }} / {{ item.score.budgetMax }}
+                        </span>
+                      </div>
+                      <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div
+                          class="h-full rounded-full bg-emerald-500"
+                          [style.width.%]="progressPercent(item.score.budgetScore, item.score.budgetMax)"
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div data-testid="breakdown-row-movein" class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-700 dark:text-slate-200">
+                          {{ 'ROOMMATES.SUGGESTIONS.BREAKDOWN.MOVE_IN' | transloco }}
+                        </span>
+                        <span class="font-bold text-slate-900 dark:text-slate-100">
+                          {{ item.score.moveInScore }} / {{ item.score.moveInMax }}
+                        </span>
+                      </div>
+                      <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div
+                          class="h-full rounded-full bg-emerald-500"
+                          [style.width.%]="progressPercent(item.score.moveInScore, item.score.moveInMax)"
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div data-testid="breakdown-row-lifestyle" class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-700 dark:text-slate-200">
+                          {{ 'ROOMMATES.SUGGESTIONS.BREAKDOWN.LIFESTYLE' | transloco }}
+                        </span>
+                        <span class="font-bold text-slate-900 dark:text-slate-100">
+                          {{ item.score.lifestyleScore }} / {{ item.score.lifestyleMax }}
+                        </span>
+                      </div>
+                      <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div
+                          class="h-full rounded-full bg-emerald-500"
+                          [style.width.%]="progressPercent(item.score.lifestyleScore, item.score.lifestyleMax)"
+                        ></div>
+                      </div>
+                    </div>
+
+                    @if (item.score.conflictPenalty > 0) {
+                      <div
+                        data-testid="breakdown-conflict-penalty"
+                        class="flex items-center justify-between gap-2 rounded-lg bg-rose-50 ps-2.5 pe-2.5 py-1.5 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+                      >
+                        <span class="font-medium">
+                          {{ 'ROOMMATES.SUGGESTIONS.BREAKDOWN.CONFLICT_PENALTY' | transloco }}
+                        </span>
+                        <span
+                          dir="ltr"
+                          class="font-bold"
+                          [attr.aria-label]="
+                            'ROOMMATES.SUGGESTIONS.BREAKDOWN.CONFLICT_PENALTY_ARIA'
+                              | transloco: { penalty: item.score.conflictPenalty }
+                          "
+                        >
+                          −{{ item.score.conflictPenalty }}
+                        </span>
+                      </div>
+                    }
+
+                    @if (item.score.differentCityCapApplied) {
+                      <p
+                        data-testid="breakdown-different-city-cap"
+                        class="rounded-lg border border-amber-200 bg-amber-50 ps-2.5 pe-2.5 py-1.5 font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                      >
+                        {{
+                          'ROOMMATES.SUGGESTIONS.BREAKDOWN.DIFFERENT_CITY_CAP_NOTE'
+                            | transloco: { cap: item.score.differentCityCap }
+                        }}
+                      </p>
+                    }
+                  </div>
+                }
+              </div>
             </article>
           }
         </div>
@@ -373,6 +501,7 @@ export class SuggestedMatchesComponent implements OnInit {
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly myProfile = signal<RoommateProfileResponse | null>(null);
+  readonly expandedIds = signal<ReadonlySet<number>>(new Set());
 
   readonly rangeStart = computed(() => this.page() * this.pageSize + 1);
   readonly rangeEnd = computed(() =>
@@ -406,6 +535,7 @@ export class SuggestedMatchesComponent implements OnInit {
           this.scope.set(q.scope);
           this.minScore.set(q.minScore);
           this.page.set(q.page);
+          this.expandedIds.set(new Set());
           this.loading.set(true);
           this.loadError.set(false);
           this.loadErrorDetail.set(null);
@@ -486,6 +616,29 @@ export class SuggestedMatchesComponent implements OnInit {
       return 'FAIR';
     }
     return 'LOW';
+  }
+
+  isExpanded(profileId: number): boolean {
+    return this.expandedIds().has(profileId);
+  }
+
+  toggleBreakdown(profileId: number): void {
+    this.expandedIds.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(profileId)) {
+        next.delete(profileId);
+      } else {
+        next.add(profileId);
+      }
+      return next;
+    });
+  }
+
+  progressPercent(score: number, max: number): number {
+    if (max <= 0) {
+      return 0;
+    }
+    return Math.max(0, Math.min(100, Math.round((score / max) * 100)));
   }
 
   scoreBadgeClasses(totalScore: number): string {

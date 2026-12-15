@@ -116,6 +116,17 @@ describe('SuggestedMatchesComponent — Listing, Score Badge, Filters & Paginati
         RETRY: 'Retry',
         EMPTY_TITLE: 'No matching roommates found',
         EMPTY_DESCRIPTION: 'Try expanding your search to find more compatible tenants.',
+        BREAKDOWN: {
+          TOGGLE_SHOW: 'Why this score?',
+          TOGGLE_HIDE: 'Hide score details',
+          CITY: 'City match',
+          BUDGET: 'Budget compatibility',
+          MOVE_IN: 'Move-in date',
+          LIFESTYLE: 'Lifestyle habits',
+          CONFLICT_PENALTY: 'Severe lifestyle conflict penalty',
+          CONFLICT_PENALTY_ARIA: 'Conflict penalty: minus {{penalty}} points',
+          DIFFERENT_CITY_CAP_NOTE: 'Capped at {{cap}} because you are in different cities.',
+        },
         PAGINATION: {
           PREVIOUS: 'Previous',
           NEXT: 'Next',
@@ -318,5 +329,104 @@ describe('SuggestedMatchesComponent — Listing, Score Badge, Filters & Paginati
         );
       }
     });
+  });
+
+  it('toggles "Why this score?" panel with aria-expanded/aria-controls, renders dynamic score/max from response, and resets on query change (SCRUM-342)', async () => {
+    const dynamicMaxItem = makeSuggestion({
+      profileId: 77,
+      score: {
+        totalScore: 81,
+        cityScore: 40,
+        cityMax: 40,
+        budgetScore: 20,
+        budgetMax: 25,
+        moveInScore: 11,
+        moveInMax: 20,
+        lifestyleScore: 10,
+        lifestyleMax: 15,
+        conflictPenalty: 0,
+        differentCityCapApplied: false,
+        differentCityCap: 30,
+      },
+    });
+
+    await createComponent(
+      {},
+      { content: [dynamicMaxItem], page: 0, size: 20, totalElements: 1, totalPages: 1 },
+    );
+
+    const toggleBtn = fixture.nativeElement.querySelector(
+      '[data-testid="suggestion-why-btn"]',
+    ) as HTMLButtonElement;
+    expect(toggleBtn).toBeTruthy();
+    expect(toggleBtn.tagName).toBe('BUTTON');
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(toggleBtn.getAttribute('aria-controls')).toBe('score-breakdown-77');
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestion-breakdown-panel"]')).toBeNull();
+
+    // Expand
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+    const panel = fixture.nativeElement.querySelector(
+      '[data-testid="suggestion-breakdown-panel"]',
+    ) as HTMLElement;
+    expect(panel).toBeTruthy();
+    expect(panel.id).toBe('score-breakdown-77');
+    expect(panel.querySelector('[data-testid="breakdown-row-city"]')?.textContent).toContain('40 / 40');
+    expect(panel.querySelector('[data-testid="breakdown-row-budget"]')?.textContent).toContain('20 / 25');
+    expect(panel.querySelector('[data-testid="breakdown-row-movein"]')?.textContent).toContain('11 / 20');
+    expect(panel.querySelector('[data-testid="breakdown-row-lifestyle"]')?.textContent).toContain('10 / 15');
+    expect(panel.querySelector('[data-testid="breakdown-conflict-penalty"]')).toBeNull();
+    expect(panel.querySelector('[data-testid="breakdown-different-city-cap"]')).toBeNull();
+
+    // Query change resets expanded panels
+    queryParamMap$.next(convertToParamMap({ scope: 'all', page: '0' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestion-breakdown-panel"]')).toBeNull();
+  });
+
+  it('shows conflictPenalty row and differentCityCap note using response values when present (SCRUM-342)', async () => {
+    const penalizedCrossCity = makeSuggestion({
+      profileId: 88,
+      score: {
+        totalScore: 18,
+        cityScore: 0,
+        cityMax: 35,
+        budgetScore: 24,
+        budgetMax: 30,
+        moveInScore: 15,
+        moveInMax: 20,
+        lifestyleScore: 10,
+        lifestyleMax: 15,
+        conflictPenalty: 20,
+        differentCityCapApplied: true,
+        differentCityCap: 30,
+      },
+    });
+
+    await createComponent(
+      { scope: 'all' },
+      { content: [penalizedCrossCity], page: 0, size: 20, totalElements: 1, totalPages: 1 },
+    );
+
+    const toggleBtn = fixture.nativeElement.querySelector(
+      '[data-testid="suggestion-why-btn"]',
+    ) as HTMLButtonElement;
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    const penaltyRow = fixture.nativeElement.querySelector(
+      '[data-testid="breakdown-conflict-penalty"]',
+    ) as HTMLElement;
+    expect(penaltyRow).toBeTruthy();
+    expect(penaltyRow.textContent).toContain('−20');
+
+    const capNote = fixture.nativeElement.querySelector(
+      '[data-testid="breakdown-different-city-cap"]',
+    ) as HTMLElement;
+    expect(capNote).toBeTruthy();
+    expect(capNote.textContent).toContain('30');
   });
 });
