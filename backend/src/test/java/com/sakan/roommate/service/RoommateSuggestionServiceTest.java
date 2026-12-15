@@ -378,6 +378,56 @@ class RoommateSuggestionServiceTest {
         verifyNoInteractions(suggestionRepository, locationLookup);
     }
 
+    @Test
+    @DisplayName("Performance sanity check: pre-filtered pool from 1,000 profiles ranks and paginates cleanly (logs elapsed ms only)")
+    void getSuggestions_performanceSanityCheck_1000ProfilesLogsElapsedMs() {
+        RoommateProfile callerProfile = profile(1L, CALLER_TENANT_ID, CAIRO_CITY_ID,
+                "6000.00", "9000.00", MOVE_IN, Set.of(LifestyleTag.NON_SMOKER, LifestyleTag.TIDY), true, FIXED_NOW);
+
+        List<RoommateProfile> all1000 = new java.util.ArrayList<>(1000);
+        for (int i = 0; i < 1000; i++) {
+            long id = 1000L + i;
+            long tenantId = 2000L + i;
+            all1000.add(profile(
+                    id,
+                    tenantId,
+                    CAIRO_CITY_ID,
+                    String.valueOf(5000 + (i % 50) * 100),
+                    String.valueOf(8000 + (i % 50) * 100),
+                    MOVE_IN.plusDays(i % 90),
+                    i % 2 == 0 ? Set.of(LifestyleTag.NON_SMOKER, LifestyleTag.TIDY) : Set.of(LifestyleTag.QUIET),
+                    true,
+                    FIXED_NOW.minusSeconds(i)));
+        }
+        List<Long> capped500Ids = all1000.stream().limit(500).map(RoommateProfile::getId).toList();
+        List<RoommateProfile> capped500 = all1000.subList(0, 500);
+        Map<Long, String> displayNames = new java.util.HashMap<>(500);
+        for (RoommateProfile p : capped500) {
+            displayNames.put(p.getTenantId(), "tenant_" + p.getTenantId());
+        }
+
+        when(profileRepository.findByTenantId(CALLER_TENANT_ID)).thenReturn(Optional.of(callerProfile));
+        when(suggestionRepository.findCandidateIdsByCity(CALLER_TENANT_ID, CAIRO_CITY_ID, PageRequest.of(0, 500)))
+                .thenReturn(capped500Ids);
+        when(suggestionRepository.findAllWithTagsByIdIn(capped500Ids)).thenReturn(capped500);
+        when(userLookup.findEnabledDisplayNames(anyCollection())).thenReturn(displayNames);
+        when(locationLookup.findCity(CAIRO_CITY_ID, "en")).thenReturn(Optional.of(CAIRO));
+
+        long startNanos = System.nanoTime();
+        PageResponse<RoommateSuggestionResponse> page = service.getSuggestions(CALLER, 0, 20, "city", 0, "en");
+        double elapsedMs = (System.nanoTime() - startNanos) / 1_000_000.0;
+        System.out.printf("[SCRUM-333 perf sanity] 1,000 profiles -> 500 capped -> ranked & paged in %.2f ms%n", elapsedMs);
+
+        assertThat(page.totalElements()).isEqualTo(500);
+        assertThat(page.totalPages()).isEqualTo(25);
+        assertThat(page.content()).hasSize(20);
+        // Verify non-increasing totalScore across returned page
+        for (int i = 1; i < page.content().size(); i++) {
+            assertThat(page.content().get(i - 1).score().totalScore())
+                    .isGreaterThanOrEqualTo(page.content().get(i).score().totalScore());
+        }
+    }
+
     private static RoommateProfile profile(
             Long id,
             Long tenantId,
