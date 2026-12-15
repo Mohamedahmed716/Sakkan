@@ -1,0 +1,322 @@
+import { registerLocaleData } from '@angular/common';
+import localeAr from '@angular/common/locales/ar';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BehaviorSubject, of } from 'rxjs';
+import { LanguageService } from '../../../core/services/language.service';
+import { RoommateProfileResponse } from '../models/roommate.model';
+import {
+  RoommateSuggestionPageResponse,
+  RoommateSuggestionResponse,
+} from '../models/roommate-suggestion.model';
+import { RoommateProfileService } from '../services/roommate-profile.service';
+import { RoommateSuggestionService } from '../services/roommate-suggestion.service';
+import { SuggestedMatchesComponent } from './suggested-matches.component';
+
+registerLocaleData(localeAr);
+
+describe('SuggestedMatchesComponent — Listing, Score Badge, Filters & Pagination (SCRUM-341)', () => {
+  let fixture: ComponentFixture<SuggestedMatchesComponent>;
+  let router: Router;
+  let languageService: LanguageService;
+  let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let suggestionServiceSpy: {
+    getSuggestions: ReturnType<typeof vi.fn>;
+    setActive: ReturnType<typeof vi.fn>;
+  };
+  let profileServiceSpy: {
+    getMyProfile: ReturnType<typeof vi.fn>;
+  };
+
+  const myActiveProfile: RoommateProfileResponse = {
+    id: 1,
+    tenantId: 10,
+    cityId: 4,
+    governorateId: 1,
+    cityName: 'New Cairo',
+    budgetMin: 6000,
+    budgetMax: 9000,
+    budgetCurrency: 'EGP',
+    moveInDate: '2027-02-01',
+    lifestyleTags: ['NON_SMOKER', 'TIDY'],
+    bio: 'Looking for a quiet flatmate',
+    active: true,
+    createdAt: '2026-12-01T10:00:00Z',
+    updatedAt: '2026-12-10T10:00:00Z',
+  };
+
+  const makeSuggestion = (
+    overrides: Partial<RoommateSuggestionResponse> = {},
+  ): RoommateSuggestionResponse => ({
+    profileId: 42,
+    tenantId: 17,
+    displayName: 'sara_m',
+    cityId: 5,
+    cityName: 'Maadi',
+    budgetMin: 6000,
+    budgetMax: 9000,
+    budgetCurrency: 'EGP',
+    moveInDate: '2027-02-01',
+    lifestyleTags: ['NON_SMOKER', 'TIDY'],
+    bio: 'Quiet software engineer looking for a clean apartment.',
+    updatedAt: '2026-12-10T14:30:00Z',
+    score: {
+      totalScore: 88,
+      cityScore: 35,
+      cityMax: 35,
+      budgetScore: 28,
+      budgetMax: 30,
+      moveInScore: 15,
+      moveInMax: 20,
+      lifestyleScore: 10,
+      lifestyleMax: 15,
+      conflictPenalty: 0,
+      differentCityCapApplied: false,
+      differentCityCap: 30,
+    },
+    ...overrides,
+  });
+
+  const translations = {
+    ROOMMATES: {
+      STATUS: { ACTIVE: 'Active', PAUSED: 'Paused' },
+      TAGS: {
+        NON_SMOKER: 'Non-smoker',
+        TIDY: 'Tidy',
+        QUIET: 'Quiet',
+      },
+      SUGGESTIONS: {
+        TITLE: 'Suggested Matches',
+        SUBTITLE: 'Ranked roommate matches based on your profile preferences.',
+        SUBNAV_PROFILE: 'My Profile',
+        SUBNAV_SUGGESTIONS: 'Suggested Matches',
+        SCOPE_LABEL: 'Search scope',
+        SCOPE_CITY: 'Same city',
+        SCOPE_ALL: 'All cities',
+        MIN_SCORE_LABEL: 'Minimum match score',
+        MIN_SCORE_ANY: 'Any score (0+)',
+        MIN_SCORE_40: '40+ Fair & above',
+        MIN_SCORE_60: '60+ Good & above',
+        MIN_SCORE_80: '80+ Excellent only',
+        COUNT_SUMMARY: 'Showing {{from}}–{{to}} of {{total}} matches',
+        CITY_FALLBACK: 'City #{{id}}',
+        MOVE_IN_LABEL: 'Move-in',
+        BUDGET_LABEL: 'Monthly budget',
+        CAPPED_BADGE: 'Capped',
+        SCORE_ARIA: 'Compatibility score {{score}} out of 100, {{tier}}',
+        TIERS: {
+          EXCELLENT: 'Excellent',
+          GOOD: 'Good',
+          FAIR: 'Fair',
+          LOW: 'Low',
+        },
+        LOADING: 'Loading suggested matches...',
+        LOAD_ERROR: 'Could not load suggested matches.',
+        RETRY: 'Retry',
+        EMPTY_TITLE: 'No matching roommates found',
+        EMPTY_DESCRIPTION: 'Try expanding your search to find more compatible tenants.',
+        PAGINATION: {
+          PREVIOUS: 'Previous',
+          NEXT: 'Next',
+          SUMMARY: 'Page {{page}} of {{totalPages}} ({{total}} total)',
+        },
+      },
+    },
+  };
+
+  async function createComponent(
+    queryParams: Record<string, string> = {},
+    pageResponse: RoommateSuggestionPageResponse = {
+      content: [makeSuggestion()],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    },
+  ) {
+    localStorage.clear();
+    queryParamMap$ = new BehaviorSubject(convertToParamMap(queryParams));
+    suggestionServiceSpy = {
+      getSuggestions: vi.fn().mockReturnValue(of(pageResponse)),
+      setActive: vi.fn(),
+    };
+    profileServiceSpy = {
+      getMyProfile: vi.fn().mockReturnValue(of(myActiveProfile)),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [
+        SuggestedMatchesComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: translations, ar: translations },
+          translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        LanguageService,
+        { provide: RoommateSuggestionService, useValue: suggestionServiceSpy },
+        { provide: RoommateProfileService, useValue: profileServiceSpy },
+        { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMap$.asObservable() } },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    languageService = TestBed.inject(LanguageService);
+    fixture = TestBed.createComponent(SuggestedMatchesComponent);
+    fixture.detectChanges();
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('loads default suggestions and renders cards, tier badges (80/60/40/<40), nullable city fallback, single budget, and capped indicator', async () => {
+    const items = [
+      makeSuggestion({ profileId: 1, displayName: 'excellent_u', score: { ...makeSuggestion().score, totalScore: 85 } }),
+      makeSuggestion({
+        profileId: 2,
+        displayName: 'good_u',
+        cityId: 9,
+        cityName: null,
+        budgetMin: 7000,
+        budgetMax: 7000,
+        bio: '   ',
+        score: { ...makeSuggestion().score, totalScore: 65 },
+      }),
+      makeSuggestion({ profileId: 3, displayName: 'fair_u', score: { ...makeSuggestion().score, totalScore: 45 } }),
+      makeSuggestion({
+        profileId: 4,
+        displayName: 'low_u',
+        score: { ...makeSuggestion().score, totalScore: 28, differentCityCapApplied: true, differentCityCap: 30 },
+      }),
+    ];
+
+    await createComponent(
+      {},
+      { content: items, page: 0, size: 20, totalElements: 4, totalPages: 1 },
+    );
+
+    expect(suggestionServiceSpy.getSuggestions).toHaveBeenCalledWith({
+      page: 0,
+      size: 20,
+      scope: 'city',
+      minScore: 0,
+    });
+
+    const cards = fixture.nativeElement.querySelectorAll('[data-testid="suggestion-card"]');
+    expect(cards.length).toBe(4);
+
+    const badges = Array.from(
+      fixture.nativeElement.querySelectorAll('[data-testid="suggestion-score-badge"]'),
+    ).map((el) => (el as HTMLElement).textContent?.trim());
+    expect(badges[0]).toContain('85');
+    expect(badges[0]).toContain('Excellent');
+    expect(badges[1]).toContain('65');
+    expect(badges[1]).toContain('Good');
+    expect(badges[2]).toContain('45');
+    expect(badges[2]).toContain('Fair');
+    expect(badges[3]).toContain('28');
+    expect(badges[3]).toContain('Low');
+
+    const card2Text = (cards[1] as HTMLElement).textContent ?? '';
+    expect(card2Text).toContain('City #9');
+    expect(card2Text).not.toContain('–'); // single budgetMin === budgetMax
+
+    const card4Text = (cards[3] as HTMLElement).textContent ?? '';
+    expect(card4Text).toContain('Capped');
+
+    const countEl = fixture.nativeElement.querySelector('[data-testid="suggestions-count"]');
+    expect(countEl?.textContent).toContain('Showing 1–4 of 4 matches');
+  });
+
+  it('navigates with merged query params on scope toggle, minScore change, and page change', async () => {
+    await createComponent(
+      { scope: 'city', minScore: '40', page: '1' },
+      { content: [makeSuggestion()], page: 1, size: 20, totalElements: 45, totalPages: 3 },
+    );
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const allBtn = fixture.nativeElement.querySelector('[data-testid="suggestions-scope-all"]') as HTMLButtonElement;
+    allBtn.click();
+    expect(navSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { scope: 'all', page: 0 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+
+    const minSelect = fixture.nativeElement.querySelector('[data-testid="suggestions-min-score"]') as HTMLSelectElement;
+    minSelect.value = '80';
+    minSelect.dispatchEvent(new Event('change'));
+    expect(navSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { minScore: 80, page: 0 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+
+    const nextBtn = fixture.nativeElement.querySelector('[data-testid="suggestions-next-page"]') as HTMLButtonElement;
+    nextBtn.click();
+    expect(navSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { page: 2 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+  });
+
+  it('sanitizes invalid URL query params and auto-redirects out-of-range page back to page 0', async () => {
+    await createComponent(
+      { scope: 'invalid', minScore: '55', page: '-3' },
+      { content: [makeSuggestion()], page: 0, size: 20, totalElements: 1, totalPages: 1 },
+    );
+
+    expect(suggestionServiceSpy.getSuggestions).toHaveBeenCalledWith({
+      page: 0,
+      size: 20,
+      scope: 'city',
+      minScore: 0,
+    });
+
+    // Out-of-range page=5 when totalElements=10, content=[] -> auto-redirect to page 0
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    suggestionServiceSpy.getSuggestions.mockReturnValue(
+      of({ content: [], page: 5, size: 20, totalElements: 10, totalPages: 1 }),
+    );
+    queryParamMap$.next(convertToParamMap({ page: '5' }));
+    fixture.detectChanges();
+
+    expect(navSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { page: 0 },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      }),
+    );
+  });
+
+  it('reloads suggestions when LanguageService switches language and uses only logical Tailwind classes', async () => {
+    await createComponent();
+    expect(suggestionServiceSpy.getSuggestions).toHaveBeenCalledTimes(1);
+
+    languageService.setLanguage('ar');
+    fixture.detectChanges();
+
+    expect(suggestionServiceSpy.getSuggestions).toHaveBeenCalledTimes(2);
+
+    const allElements = fixture.nativeElement.querySelectorAll('*');
+    allElements.forEach((el: Element) => {
+      if (typeof el.className === 'string') {
+        expect(el.className).not.toMatch(
+          /\b(ml-|mr-|pl-|pr-|text-left|text-right|left-|right-|border-l|border-r)/,
+        );
+      }
+    });
+  });
+});
