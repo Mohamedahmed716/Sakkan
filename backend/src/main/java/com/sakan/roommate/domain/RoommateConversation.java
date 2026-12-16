@@ -29,6 +29,12 @@ public class RoommateConversation {
     @Column(name = "last_message_at")
     private Instant lastMessageAt;
 
+    @Column(name = "last_read_low_message_id")
+    private Long lastReadLowMessageId;
+
+    @Column(name = "last_read_high_message_id")
+    private Long lastReadHighMessageId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -70,6 +76,20 @@ public class RoommateConversation {
         }
         lastMessageAt = sentAt;
         updatedAt = sentAt;
+    }
+
+    public Long lastReadMessageId(Long userId) {
+        if (participantLowId.equals(userId)) return lastReadLowMessageId;
+        if (participantHighId.equals(userId)) return lastReadHighMessageId;
+        throw new IllegalArgumentException("User is not a conversation participant");
+    }
+
+    public void markRead(Long userId, Long messageId) {
+        if (!includes(userId)) {
+            throw new IllegalArgumentException("User is not a conversation participant");
+        }
+        if (participantLowId.equals(userId)) lastReadLowMessageId = messageId;
+        else lastReadHighMessageId = messageId;
     }
 
     @PrePersist
