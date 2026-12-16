@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -129,8 +130,8 @@ class RoommateProfileControllerIT extends AbstractIntegrationTest {
     @RegressionTest
     @DisplayName("BUYER_TENANT full CRUD lifecycle: 404 before create, 201 create, 409 duplicate, AR localization, 200 update")
     void buyerTenant_fullLifecycle() throws Exception {
-        LocalDate initialDate = LocalDate.now().plusDays(14);
-        LocalDate updatedDate = LocalDate.now().plusDays(45);
+        LocalDate initialDate = LocalDate.now(ZoneOffset.UTC).plusDays(14);
+        LocalDate updatedDate = LocalDate.now(ZoneOffset.UTC).plusDays(45);
 
         mvc.perform(get(MY_PROFILE_URL)
                         .with(user(String.valueOf(TENANT_ID)).roles("BUYER_TENANT")))
@@ -228,8 +229,8 @@ class RoommateProfileControllerIT extends AbstractIntegrationTest {
     @Test
     @DisplayName("POST /api/roommates/profile rejects invalid budget, past moveInDate, contradictory tags, non-CITY location, and oversized bio with 400")
     void createProfile_invalidPayloads_return400() throws Exception {
-        LocalDate futureDate = LocalDate.now().plusDays(10);
-        LocalDate pastDate = LocalDate.now().minusDays(1);
+        LocalDate futureDate = LocalDate.now(ZoneOffset.UTC).plusDays(10);
+        LocalDate pastDate = LocalDate.now(ZoneOffset.UTC).minusDays(1);
         String over500Bio = "a".repeat(501);
 
         assertBadRequest(payload(newCairoCityId, "9000", "5000", "EGP", futureDate, "[]", "Inverted budget"));
