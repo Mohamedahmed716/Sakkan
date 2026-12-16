@@ -74,14 +74,79 @@ interface NormalizedQuery {
 
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-            {{ 'ROOMMATES.SUGGESTIONS.TITLE' | transloco }}
-          </h1>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+              {{ 'ROOMMATES.SUGGESTIONS.TITLE' | transloco }}
+            </h1>
+            @if (!noProfile() && myProfile(); as current) {
+              <span
+                data-testid="suggestions-profile-status"
+                [class]="
+                  current.active
+                    ? 'inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 ps-3 pe-3 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'inline-flex items-center rounded-full border border-amber-300 bg-amber-50 ps-3 pe-3 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+                "
+              >
+                {{ (current.active ? 'ROOMMATES.STATUS.ACTIVE' : 'ROOMMATES.STATUS.PAUSED') | transloco }}
+              </span>
+            }
+          </div>
           <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {{ 'ROOMMATES.SUGGESTIONS.SUBTITLE' | transloco }}
           </p>
         </div>
+
+        @if (!noProfile() && myProfile(); as current) {
+          <button
+            type="button"
+            data-testid="suggestions-toggle-active"
+            [disabled]="togglingActive()"
+            (click)="toggleActive()"
+            class="cursor-pointer rounded-xl border border-slate-300 bg-white ps-4 pe-4 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          >
+            @if (togglingActive()) {
+              {{ 'ROOMMATES.SUGGESTIONS.UPDATING_STATUS' | transloco }}
+            } @else if (current.active) {
+              {{ 'ROOMMATES.SUGGESTIONS.PAUSE_PROFILE' | transloco }}
+            } @else {
+              {{ 'ROOMMATES.SUGGESTIONS.RESUME_PROFILE' | transloco }}
+            }
+          </button>
+        }
       </div>
+
+      @if (!noProfile() && myProfile()?.active === false) {
+        <div
+          role="status"
+          data-testid="suggestions-paused-banner"
+          class="rounded-xl border-s-4 border-amber-500 bg-amber-50 ps-4 pe-4 py-3 text-sm font-medium text-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          {{ 'ROOMMATES.SUGGESTIONS.PAUSED_BANNER' | transloco }}
+        </div>
+      }
+
+      @if (toggleError()) {
+        <div
+          role="alert"
+          data-testid="suggestions-toggle-error"
+          class="flex items-start justify-between gap-3 rounded-xl border-s-4 border-rose-600 bg-rose-50 ps-4 pe-4 py-3 text-sm text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+        >
+          <div>
+            <p class="font-semibold">{{ 'ROOMMATES.SUGGESTIONS.TOGGLE_ERROR' | transloco }}</p>
+            @if (toggleErrorDetail(); as detail) {
+              <p class="mt-0.5 text-xs opacity-90">{{ detail }}</p>
+            }
+          </div>
+          <button
+            type="button"
+            (click)="dismissToggleError()"
+            class="shrink-0 cursor-pointer rounded-md ps-2 pe-2 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:text-rose-200 dark:hover:bg-rose-900/60"
+            [attr.aria-label]="'ROOMMATES.SUGGESTIONS.DISMISS' | transloco"
+          >
+            ✕
+          </button>
+        </div>
+      }
 
       @if (!noProfile()) {
         <div
@@ -168,7 +233,27 @@ interface NormalizedQuery {
         </div>
       }
 
-      @if (loading()) {
+      @if (noProfile()) {
+        <div
+          data-testid="suggestions-no-profile"
+          class="space-y-4 rounded-2xl border border-slate-200 bg-white ps-6 pe-6 py-12 text-center shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+        >
+          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
+            {{ 'ROOMMATES.SUGGESTIONS.NO_PROFILE_TITLE' | transloco }}
+          </h2>
+          <p class="mx-auto max-w-md text-sm text-slate-600 dark:text-slate-400">
+            {{ 'ROOMMATES.SUGGESTIONS.NO_PROFILE_DESCRIPTION' | transloco }}
+          </p>
+          <div>
+            <a
+              routerLink="/roommates/profile"
+              class="inline-flex items-center justify-center rounded-xl bg-emerald-600 ps-5 pe-5 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {{ 'ROOMMATES.SUGGESTIONS.NO_PROFILE_CTA' | transloco }}
+            </a>
+          </div>
+        </div>
+      } @else if (loading()) {
         <div
           role="status"
           aria-busy="true"
@@ -198,10 +283,10 @@ interface NormalizedQuery {
             {{ 'ROOMMATES.SUGGESTIONS.RETRY' | transloco }}
           </app-ui-button>
         </div>
-      } @else if (!noProfile() && suggestions().length === 0 && totalElements() === 0) {
+      } @else if (suggestions().length === 0 && totalElements() === 0) {
         <div
           data-testid="suggestions-empty"
-          class="space-y-3 rounded-2xl border border-slate-200 bg-white ps-6 pe-6 py-12 text-center shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+          class="space-y-4 rounded-2xl border border-slate-200 bg-white ps-6 pe-6 py-12 text-center shadow-2xs dark:border-slate-800 dark:bg-slate-900"
         >
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
             {{ 'ROOMMATES.SUGGESTIONS.EMPTY_TITLE' | transloco }}
@@ -209,8 +294,29 @@ interface NormalizedQuery {
           <p class="text-sm text-slate-600 dark:text-slate-400">
             {{ 'ROOMMATES.SUGGESTIONS.EMPTY_DESCRIPTION' | transloco }}
           </p>
+          <div>
+            @if (scope() === 'city' && minScore() === 0) {
+              <button
+                type="button"
+                data-testid="suggestions-search-all-btn"
+                (click)="switchToAllCities()"
+                class="cursor-pointer rounded-xl bg-emerald-600 ps-4 pe-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                {{ 'ROOMMATES.SUGGESTIONS.SEARCH_ALL_CITIES' | transloco }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                data-testid="suggestions-reset-filters-btn"
+                (click)="resetFilters()"
+                class="cursor-pointer rounded-xl border border-slate-300 bg-white ps-4 pe-4 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              >
+                {{ 'ROOMMATES.SUGGESTIONS.RESET_FILTERS' | transloco }}
+              </button>
+            }
+          </div>
         </div>
-      } @else if (!noProfile() && suggestions().length > 0) {
+      } @else if (suggestions().length > 0) {
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           @for (item of suggestions(); track item.profileId) {
             <article
@@ -502,6 +608,9 @@ export class SuggestedMatchesComponent implements OnInit {
   readonly totalPages = signal<number>(0);
   readonly myProfile = signal<RoommateProfileResponse | null>(null);
   readonly expandedIds = signal<ReadonlySet<number>>(new Set());
+  readonly togglingActive = signal<boolean>(false);
+  readonly toggleError = signal<boolean>(false);
+  readonly toggleErrorDetail = signal<string | null>(null);
 
   readonly rangeStart = computed(() => this.page() * this.pageSize + 1);
   readonly rangeEnd = computed(() =>
@@ -510,6 +619,7 @@ export class SuggestedMatchesComponent implements OnInit {
 
   private readonly lang$ = toObservable(this.language.currentLang);
   private profileSub: Subscription | null = null;
+  private toggleSub: Subscription | null = null;
   private reloadTrigger = signal<number>(0);
   private readonly reload$ = toObservable(this.reloadTrigger);
 
@@ -568,7 +678,57 @@ export class SuggestedMatchesComponent implements OnInit {
 
     this.destroyRef.onDestroy(() => {
       this.profileSub?.unsubscribe();
+      this.toggleSub?.unsubscribe();
     });
+  }
+
+  switchToAllCities(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { scope: 'all', minScore: 0, page: 0 },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  resetFilters(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { scope: 'city', minScore: 0, page: 0 },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  toggleActive(): void {
+    const current = this.myProfile();
+    if (!current || this.togglingActive()) {
+      return;
+    }
+    this.profileSub?.unsubscribe();
+    this.toggleSub?.unsubscribe();
+    this.togglingActive.set(true);
+    this.toggleError.set(false);
+    this.toggleErrorDetail.set(null);
+
+    this.toggleSub = this.suggestionService.setActive(!current.active).subscribe({
+      next: (updated) => {
+        this.myProfile.set(updated);
+        this.togglingActive.set(false);
+      },
+      error: (err: unknown) => {
+        this.togglingActive.set(false);
+        if (err instanceof HttpErrorResponse && err.status === 404) {
+          this.markNoProfile();
+          return;
+        }
+        this.toggleError.set(true);
+        this.toggleErrorDetail.set(this.extractProblemDetail(err));
+      },
+    });
+  }
+
+  dismissToggleError(): void {
+    this.toggleError.set(false);
+    this.toggleErrorDetail.set(null);
   }
 
   setScope(nextScope: SuggestionScope): void {

@@ -1,9 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeAr from '@angular/common/locales/ar';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { LanguageService } from '../../../core/services/language.service';
 import { RoommateProfileResponse } from '../models/roommate.model';
 import {
@@ -116,6 +117,17 @@ describe('SuggestedMatchesComponent — Listing, Score Badge, Filters & Paginati
         RETRY: 'Retry',
         EMPTY_TITLE: 'No matching roommates found',
         EMPTY_DESCRIPTION: 'Try expanding your search to find more compatible tenants.',
+        SEARCH_ALL_CITIES: 'Search all cities',
+        RESET_FILTERS: 'Reset filters',
+        NO_PROFILE_TITLE: 'Create your roommate profile first',
+        NO_PROFILE_DESCRIPTION: 'Set up your city, budget, move-in date, and lifestyle tags to see ranked roommate matches.',
+        NO_PROFILE_CTA: 'Create roommate profile',
+        PAUSE_PROFILE: 'Pause profile',
+        RESUME_PROFILE: 'Resume profile',
+        UPDATING_STATUS: 'Updating...',
+        PAUSED_BANNER: 'Your roommate profile is paused. You are hidden from other tenants, but you can still browse matches.',
+        TOGGLE_ERROR: 'Could not update your profile visibility.',
+        DISMISS: 'Dismiss',
         BREAKDOWN: {
           TOGGLE_SHOW: 'Why this score?',
           TOGGLE_HIDE: 'Hide score details',
@@ -428,5 +440,155 @@ describe('SuggestedMatchesComponent — Listing, Score Badge, Filters & Paginati
     ) as HTMLElement;
     expect(capNote).toBeTruthy();
     expect(capNote.textContent).toContain('30');
+  });
+
+  it('shows 404 no-profile CTA linking to /roommates/profile and hides filters/toggle (SCRUM-343)', async () => {
+    localStorage.clear();
+    queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
+    const notFound = new HttpErrorResponse({
+      status: 404,
+      error: { status: 404, title: 'Not Found', detail: 'Roommate profile not found' },
+    });
+    suggestionServiceSpy = {
+      getSuggestions: vi.fn().mockReturnValue(throwError(() => notFound)),
+      setActive: vi.fn(),
+    };
+    profileServiceSpy = {
+      getMyProfile: vi.fn().mockReturnValue(throwError(() => notFound)),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [
+        SuggestedMatchesComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: translations, ar: translations },
+          translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        LanguageService,
+        { provide: RoommateSuggestionService, useValue: suggestionServiceSpy },
+        { provide: RoommateProfileService, useValue: profileServiceSpy },
+        { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMap$.asObservable() } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SuggestedMatchesComponent);
+    fixture.detectChanges();
+
+    const noProfileEl = fixture.nativeElement.querySelector(
+      '[data-testid="suggestions-no-profile"]',
+    ) as HTMLElement;
+    expect(noProfileEl).toBeTruthy();
+    const ctaLink = noProfileEl.querySelector('a') as HTMLAnchorElement;
+    expect(ctaLink.getAttribute('href')).toBe('/roommates/profile');
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestions-scope-city"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestions-toggle-active"]')).toBeNull();
+  });
+
+  it('shows Search all cities CTA on default empty results and Reset filters CTA on filtered empty results (SCRUM-343)', async () => {
+    const emptyPage: RoommateSuggestionPageResponse = {
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+    };
+
+    await createComponent({}, emptyPage);
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const searchAllBtn = fixture.nativeElement.querySelector(
+      '[data-testid="suggestions-search-all-btn"]',
+    ) as HTMLButtonElement;
+    expect(searchAllBtn).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestions-reset-filters-btn"]')).toBeNull();
+
+    searchAllBtn.click();
+    expect(navSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { scope: 'all', minScore: 0, page: 0 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+
+    // Filtered empty state (minScore=60) -> shows Reset filters instead
+    queryParamMap$.next(convertToParamMap({ scope: 'city', minScore: '60', page: '0' }));
+    fixture.detectChanges();
+
+    const resetBtn = fixture.nativeElement.querySelector(
+      '[data-testid="suggestions-reset-filters-btn"]',
+    ) as HTMLButtonElement;
+    expect(resetBtn).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestions-search-all-btn"]')).toBeNull();
+
+    resetBtn.click();
+    expect(navSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { scope: 'city', minScore: 0, page: 0 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+  });
+
+  it('toggles profile active/paused without confirm dialog, disables while loading, shows paused banner, and preserves state on error (SCRUM-343)', async () => {
+    await createComponent();
+
+    const statusBadge = fixture.nativeElement.querySelector(
+      '[data-testid="suggestions-profile-status"]',
+    ) as HTMLElement;
+    expect(statusBadge.textContent).toContain('Active');
+    expect(fixture.nativeElement.querySelector('[data-testid="suggestions-paused-banner"]')).toBeNull();
+
+    const toggleSubject = new Subject<RoommateProfileResponse>();
+    suggestionServiceSpy.setActive.mockReturnValue(toggleSubject.asObservable());
+
+    const toggleBtn = fixture.nativeElement.querySelector(
+      '[data-testid="suggestions-toggle-active"]',
+    ) as HTMLButtonElement;
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(suggestionServiceSpy.setActive).toHaveBeenCalledWith(false);
+    expect(toggleBtn.disabled).toBe(true);
+
+    // Complete pause
+    toggleSubject.next({ ...myActiveProfile, active: false });
+    toggleSubject.complete();
+    fixture.detectChanges();
+
+    expect(toggleBtn.disabled).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="suggestions-profile-status"]')?.textContent,
+    ).toContain('Paused');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="suggestions-paused-banner"]'),
+    ).toBeTruthy();
+
+    // Error when resuming -> keeps paused state & shows ProblemDetail alert
+    suggestionServiceSpy.setActive.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: { status: 500, title: 'Error', detail: 'Database temporarily unavailable' },
+          }),
+      ),
+    );
+
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="suggestions-profile-status"]')?.textContent,
+    ).toContain('Paused');
+    const toggleErr = fixture.nativeElement.querySelector(
+      '[data-testid="suggestions-toggle-error"]',
+    ) as HTMLElement;
+    expect(toggleErr).toBeTruthy();
+    expect(toggleErr.textContent).toContain('Database temporarily unavailable');
   });
 });
