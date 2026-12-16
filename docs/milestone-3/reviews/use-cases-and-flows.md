@@ -13,7 +13,7 @@
 6. The server checks tenant ownership and completed status, resolves the agent, and rejects duplicate or ineligible submissions.
 7. On success, the form shows confirmation and the prompt is suppressed for that viewing in the current page state. The next page load reads the updated reviewed-ID list.
 
-**Postcondition:** The backend owns the immutable review record and rating aggregate. The UI does not allow editing or submitting a second review for the same viewing.
+**Postcondition:** The backend owns the immutable review record and rating aggregate. The UI does not allow editing or submitting a second review for the same viewing. Showing the aggregate on an agent profile is owned by M2 Agent Directory story SCRUM-286 and is outside this branch.
 
 ## UC-2: Viewing is ineligible or already reviewed
 
@@ -39,4 +39,4 @@
 - Playwright mocked tenant review flow: passed.
 - Frontend lint and production build: passed.
 
-The frontend consumes routes implemented by SCRUM-270. The feature needs SCRUM-270 integrated before it is usable against the dev backend.
+The frontend consumes routes implemented by SCRUM-270. The feature needs SCRUM-270 integrated before it is usable against the dev backend. The profile rating display depends on SCRUM-286; this branch does not claim to verify that dependent UI.
