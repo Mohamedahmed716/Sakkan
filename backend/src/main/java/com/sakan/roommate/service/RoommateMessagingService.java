@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sakan.common.exception.ForbiddenOperationException;
 import com.sakan.common.exception.ResourceNotFoundException;
+import com.sakan.common.exception.RateLimitExceededException;
 import com.sakan.common.response.PageResponse;
 import com.sakan.common.security.AuthenticatedUser;
 import com.sakan.roommate.domain.RoommateConversation;
@@ -22,26 +23,31 @@ import com.sakan.roommate.dto.SendRoommateMessageRequest;
 import com.sakan.roommate.repository.RoommateConversationRepository;
 import com.sakan.roommate.repository.RoommateMessageRepository;
 import com.sakan.roommate.repository.RoommateProfileRepository;
+import com.sakan.user.repository.UserRepository;
 
 @Service
 @Transactional(readOnly = true)
 public class RoommateMessagingService {
 
     private static final int MAX_PAGE_SIZE = 50;
+    private static final int MAX_MESSAGES_PER_MINUTE = 5;
 
     private final RoommateProfileRepository profiles;
     private final RoommateConversationRepository conversations;
     private final RoommateMessageRepository messages;
+    private final UserRepository users;
     private final Clock clock;
 
     public RoommateMessagingService(
             RoommateProfileRepository profiles,
             RoommateConversationRepository conversations,
             RoommateMessageRepository messages,
+            UserRepository users,
             Clock clock) {
         this.profiles = profiles;
         this.conversations = conversations;
         this.messages = messages;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -61,9 +67,16 @@ public class RoommateMessagingService {
             throw new ResourceNotFoundException("Recipient roommate profile not found");
         }
 
+        users.findByIdForUpdate(actor.id())
+                .orElseThrow(() -> new ResourceNotFoundException("Sender account not found"));
+        Instant now = Instant.now(clock);
+        long recentMessages = messages.countBySenderIdAndSentAtGreaterThanEqual(actor.id(), now.minusSeconds(60));
+        if (recentMessages >= MAX_MESSAGES_PER_MINUTE) {
+            throw new RateLimitExceededException("You can send at most five messages per minute");
+        }
+
         long lowId = Math.min(actor.id(), recipientId);
         long highId = Math.max(actor.id(), recipientId);
-        Instant now = Instant.now(clock);
         RoommateConversation conversation = conversations.findByParticipantLowIdAndParticipantHighId(lowId, highId)
                 .orElseGet(() -> conversations.save(RoommateConversation.create(actor.id(), recipientId, now)));
         RoommateMessage message = messages.save(RoommateMessage.create(conversation, actor.id(), request.body(), now));
