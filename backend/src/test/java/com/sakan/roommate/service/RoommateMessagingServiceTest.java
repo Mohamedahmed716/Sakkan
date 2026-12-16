@@ -27,8 +27,6 @@ import com.sakan.roommate.dto.SendRoommateMessageRequest;
 import com.sakan.roommate.repository.RoommateConversationRepository;
 import com.sakan.roommate.repository.RoommateMessageRepository;
 import com.sakan.roommate.repository.RoommateProfileRepository;
-import com.sakan.user.domain.User;
-import com.sakan.user.repository.UserRepository;
 import com.sakan.support.tags.UnitTest;
 
 @UnitTest
@@ -41,7 +39,6 @@ class RoommateMessagingServiceTest {
     private RoommateProfileRepository profiles;
     private RoommateConversationRepository conversations;
     private RoommateMessageRepository messages;
-    private UserRepository users;
     private RoommateMessagingService service;
     private RoommateConversation conversation;
 
@@ -50,9 +47,9 @@ class RoommateMessagingServiceTest {
         profiles = mock(RoommateProfileRepository.class);
         conversations = mock(RoommateConversationRepository.class);
         messages = mock(RoommateMessageRepository.class);
-        users = mock(UserRepository.class);
+        when(profiles.findByTenantIdForUpdate(10L)).thenReturn(Optional.of(mock(com.sakan.roommate.domain.RoommateProfile.class)));
         service = new RoommateMessagingService(
-                profiles, conversations, messages, users, Clock.fixed(NOW, ZoneOffset.UTC));
+                profiles, conversations, messages, Clock.fixed(NOW, ZoneOffset.UTC));
         conversation = mock(RoommateConversation.class);
         when(conversation.getId()).thenReturn(44L);
         when(conversation.includes(10L)).thenReturn(true);
@@ -60,7 +57,6 @@ class RoommateMessagingServiceTest {
                 .thenReturn(Optional.of(conversation));
         when(profiles.existsByTenantId(10L)).thenReturn(true);
         when(profiles.existsByTenantId(20L)).thenReturn(true);
-        when(users.findByIdForUpdate(10L)).thenReturn(Optional.of(User.builder().id(10L).build()));
         when(messages.save(any(RoommateMessage.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(messages.countBySenderIdAndSentAtGreaterThanEqual(10L, NOW.minusSeconds(60))).thenReturn(0L);
     }
@@ -83,7 +79,7 @@ class RoommateMessagingServiceTest {
         assertThatThrownBy(() -> service.send(SENDER, new SendRoommateMessageRequest(20L, "Hello")))
                 .isInstanceOf(ForbiddenOperationException.class)
                 .hasMessageContaining("roommate profile");
-        verify(users, never()).findByIdForUpdate(any());
+        verify(profiles, never()).findByTenantIdForUpdate(any());
         verify(messages, never()).save(any());
     }
 
@@ -102,7 +98,7 @@ class RoommateMessagingServiceTest {
         assertThatThrownBy(() -> service.send(SENDER, new SendRoommateMessageRequest(20L, "Hello")))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Recipient roommate profile");
-        verify(users, never()).findByIdForUpdate(any());
+        verify(profiles, never()).findByTenantIdForUpdate(any());
     }
 
     @Test
