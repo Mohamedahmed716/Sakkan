@@ -37,6 +37,7 @@ class RbacEndpointMatrixIT extends AbstractIntegrationTest {
     private static final Set<Role> LISTING_MANAGERS = EnumSet.of(Role.OWNER, Role.AGENT);
     private static final Set<Role> VIEWING_REQUESTERS = EnumSet.of(Role.BUYER_TENANT, Role.OWNER, Role.AGENT);
     private static final Set<Role> ADMIN_ONLY = EnumSet.of(Role.ADMIN);
+    private static final Set<Role> TENANTS_ONLY = EnumSet.of(Role.BUYER_TENANT);
 
     @Autowired
     private MockMvc mvc;
@@ -62,6 +63,11 @@ class RbacEndpointMatrixIT extends AbstractIntegrationTest {
                 Arguments.of("viewings", HttpMethod.PATCH, "/api/viewings/999999/confirm", LISTING_MANAGERS),
                 Arguments.of("viewings", HttpMethod.PATCH, "/api/viewings/999999/complete", LISTING_MANAGERS),
                 Arguments.of("viewings", HttpMethod.PATCH, "/api/viewings/999999/cancel", VIEWING_REQUESTERS),
+                // group: roommate messaging
+                Arguments.of("roommate-messaging", HttpMethod.POST, "/api/roommates/messages", TENANTS_ONLY),
+                Arguments.of("roommate-messaging", HttpMethod.GET, "/api/roommates/conversations", TENANTS_ONLY),
+                Arguments.of("roommate-messaging", HttpMethod.GET, "/api/roommates/conversations/999999/messages", TENANTS_ONLY),
+                Arguments.of("roommate-messaging", HttpMethod.PATCH, "/api/roommates/conversations/999999/read", TENANTS_ONLY),
                 // group: operations (actuator beyond health/info)
                 Arguments.of("operations", HttpMethod.GET, "/actuator/env", ADMIN_ONLY),
                 Arguments.of("operations", HttpMethod.GET, "/actuator/metrics", ADMIN_ONLY));
