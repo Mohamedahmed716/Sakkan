@@ -5,12 +5,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
 import java.util.Set;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,18 @@ class ReviewControllerTest {
                 .andExpect(header().string("Location", "/api/reviews/17"))
                 .andExpect(jsonPath("$.agentId").value(20))
                 .andExpect(jsonPath("$.rating").value(5));
+    }
+
+    @Test
+    void listsTheCallersAlreadyReviewedViewingIds() throws Exception {
+        when(currentUserProvider.require())
+                .thenReturn(new AuthenticatedUser(11L, Set.of(AuthenticatedUser.BUYER_TENANT)));
+        when(reviewService.getMyReviewedViewingIds(any(AuthenticatedUser.class))).thenReturn(List.of(90L, 91L));
+
+        mvc.perform(get("/api/reviews/my/viewings"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value(90))
+                .andExpect(jsonPath("$[1]").value(91));
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.sakan.review.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -112,5 +113,13 @@ public class ReviewService {
         agentRatingStore.updateRating(agentId, roundedAverage, count);
         return new ReviewResponse(saved.getId(), saved.getReviewerId(), saved.getAgentId(),
                 saved.getViewingId(), saved.getContractId(), saved.getRating(), saved.getComment(), saved.getCreatedAt());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> getMyReviewedViewingIds(AuthenticatedUser actor) {
+        if (actor == null || !actor.hasRole(AuthenticatedUser.BUYER_TENANT)) {
+            throw new ForbiddenOperationException("Only a buyer or tenant can view their review status");
+        }
+        return reviewRepository.findReviewedViewingIdsByReviewerId(actor.id());
     }
 }

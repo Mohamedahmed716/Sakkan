@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Optional;
 
@@ -128,5 +129,13 @@ class ReviewServiceTest {
 
         verify(agentRatingStore).lockProfile(AGENT_ID);
         verify(agentRatingStore).updateRating(eq(AGENT_ID), eq(new java.math.BigDecimal("4.50")), eq(2L));
+    }
+
+    @Test
+    void listsOnlyTheAuthenticatedTenantReviewedViewingIds() {
+        AuthenticatedUser tenant = new AuthenticatedUser(TENANT_ID, java.util.Set.of(AuthenticatedUser.BUYER_TENANT));
+        when(reviewRepository.findReviewedViewingIdsByReviewerId(TENANT_ID)).thenReturn(java.util.List.of(100L));
+
+        assertThat(service.getMyReviewedViewingIds(tenant)).containsExactly(100L);
     }
 }

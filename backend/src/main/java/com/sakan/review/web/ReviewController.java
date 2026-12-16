@@ -1,10 +1,12 @@
 package com.sakan.review.web;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,5 +47,13 @@ public class ReviewController {
         AuthenticatedUser actor = currentUserProvider.require();
         ReviewResponse created = reviewService.submit(request, actor);
         return ResponseEntity.created(URI.create("/api/reviews/" + created.id())).body(created);
+    }
+
+    @GetMapping("/my/viewings")
+    @PreAuthorize("hasRole('BUYER_TENANT')")
+    @Operation(summary = "List viewing IDs already reviewed by the caller")
+    @ApiResponse(responseCode = "200", description = "Viewing IDs already reviewed by the tenant")
+    public ResponseEntity<List<Long>> myReviewedViewings() {
+        return ResponseEntity.ok(reviewService.getMyReviewedViewingIds(currentUserProvider.require()));
     }
 }

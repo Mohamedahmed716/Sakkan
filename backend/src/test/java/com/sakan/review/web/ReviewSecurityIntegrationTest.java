@@ -4,6 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -44,6 +45,11 @@ class ReviewSecurityIntegrationTest extends AbstractIntegrationTest {
                         .with(user("10").roles("OWNER"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"viewingId\":100,\"rating\":5}"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(get("/api/reviews/my/viewings")
+                        .with(csrf())
+                        .with(user("10").roles("OWNER")))
                 .andExpect(status().isForbidden());
     }
 
