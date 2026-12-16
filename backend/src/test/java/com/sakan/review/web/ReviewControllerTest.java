@@ -29,8 +29,14 @@ import com.sakan.common.security.CurrentUserProvider;
 import com.sakan.review.dto.CreateReviewRequest;
 import com.sakan.review.dto.ReviewResponse;
 import com.sakan.review.service.ReviewService;
+import com.sakan.review.service.ReviewConflictException;
+import com.sakan.review.service.ReviewNotEligibleException;
+import com.sakan.support.tags.RegressionTest;
+import com.sakan.support.tags.UnitTest;
 
 @ExtendWith(MockitoExtension.class)
+@RegressionTest
+@UnitTest
 class ReviewControllerTest {
 
     @Mock private ReviewService reviewService;
@@ -91,5 +97,37 @@ class ReviewControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
                 .andExpect(jsonPath("$.title").value("Forbidden"));
+    }
+
+    @Test
+    void mapsDuplicateAndIncompleteSourcesToConflictProblemDetails() throws Exception {
+        when(currentUserProvider.require())
+                .thenReturn(new AuthenticatedUser(11L, Set.of(AuthenticatedUser.BUYER_TENANT)));
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        when(reviewService.submit(any(CreateReviewRequest.class), any(AuthenticatedUser.class)))
+                .thenAnswer(invocation -> calls.getAndIncrement() == 0
+                        ? throwConflict() : throwNotEligible());
+
+        mvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"viewingId\":90,\"rating\":4}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.type").value("https://api.sakan.com/errors/review-conflict"));
+
+        mvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"viewingId\":90,\"rating\":4}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.type").value("https://api.sakan.com/errors/review-not-eligible"));
+    }
+
+    private ReviewResponse throwConflict() {
+        throw new ReviewConflictException("A review already exists for this source");
+    }
+
+    private ReviewResponse throwNotEligible() {
+        throw new ReviewNotEligibleException("Viewing is incomplete");
     }
 }

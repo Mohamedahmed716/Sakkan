@@ -13,6 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sakan.review.domain.Review;
+import com.sakan.review.service.JdbcAgentRatingStore;
 import com.sakan.support.AbstractIntegrationTest;
 
 @Transactional
@@ -20,6 +21,7 @@ class ReviewPersistenceIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired private ReviewRepository reviewRepository;
     @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private JdbcAgentRatingStore agentRatingStore;
 
     @Test
     void v37PersistsOneReviewPerContractAndEnforcesRatingRange() {
@@ -62,6 +64,23 @@ class ReviewPersistenceIntegrationTest extends AbstractIntegrationTest {
                 "insert into review (reviewer_id, agent_id, contract_id, rating) values (?, ?, ?, ?)",
                 reviewerId, agentId, contractId, 6))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void agentRatingStoreLocksAndPersistsAggregateSummary() {
+        Long agentId = createUser("aggregate-agent-v37", "aggregate-agent-v37@example.test");
+        jdbcTemplate.update("insert into agent_profile (user_id) values (?)", agentId);
+
+        assertThat(agentRatingStore.hasProfile(agentId)).isTrue();
+        agentRatingStore.lockProfile(agentId);
+        agentRatingStore.updateRating(agentId, new BigDecimal("4.33"), 3L);
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select avg_rating from agent_profile where user_id = ?", BigDecimal.class, agentId))
+                .isEqualByComparingTo("4.33");
+        assertThat(jdbcTemplate.queryForObject(
+                "select review_count from agent_profile where user_id = ?", Integer.class, agentId))
+                .isEqualTo(3);
     }
 
     private Long createUser(String username, String email) {

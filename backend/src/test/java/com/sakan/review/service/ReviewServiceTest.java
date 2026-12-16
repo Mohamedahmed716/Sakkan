@@ -20,8 +20,12 @@ import com.sakan.common.exception.ForbiddenOperationException;
 import com.sakan.common.security.AuthenticatedUser;
 import com.sakan.review.dto.CreateReviewRequest;
 import com.sakan.review.repository.ReviewRepository;
+import com.sakan.support.tags.RegressionTest;
+import com.sakan.support.tags.UnitTest;
 
 @ExtendWith(MockitoExtension.class)
+@RegressionTest
+@UnitTest
 class ReviewServiceTest {
 
     private static final Long TENANT_ID = 10L;
