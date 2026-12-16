@@ -85,8 +85,8 @@ class RoommateMessagingControllerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.senderId").value(SENDER_ID))
                 .andExpect(jsonPath("$.body").value("Hello roommate"))
                 .andReturn();
-        long conversationId = com.jayway.jsonpath.JsonPath.read(
-                sent.getResponse().getContentAsString(), "$.conversationId");
+        long conversationId = ((Number) com.jayway.jsonpath.JsonPath.read(
+                sent.getResponse().getContentAsString(), "$.conversationId")).longValue();
 
         mvc.perform(get(BASE_URL + "/conversations")
                         .with(user(String.valueOf(RECIPIENT_ID)).roles("BUYER_TENANT")))
