@@ -20,8 +20,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import com.sakan.review.service.ReviewConflictException;
-import com.sakan.review.service.ReviewNotEligibleException;
 
 /**
  * Global REST exception handler returning RFC 7807 ProblemDetail for all domain and framework exceptions.
@@ -145,14 +143,9 @@ public class GlobalExceptionHandler {
         return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "contract-conflict", request);
     }
 
-    @ExceptionHandler(ReviewConflictException.class)
-    public ProblemDetail handleReviewConflict(ReviewConflictException ex, HttpServletRequest request) {
-        return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "review-conflict", request);
-    }
-
-    @ExceptionHandler(ReviewNotEligibleException.class)
-    public ProblemDetail handleReviewNotEligible(ReviewNotEligibleException ex, HttpServletRequest request) {
-        return createProblem(HttpStatus.CONFLICT, "Review Not Eligible", ex.getMessage(), "review-not-eligible", request);
+    @ExceptionHandler(BusinessConflictException.class)
+    public ProblemDetail handleBusinessConflict(BusinessConflictException ex, HttpServletRequest request) {
+        return createProblem(HttpStatus.CONFLICT, ex.getTitle(), ex.getMessage(), ex.getErrorSlug(), request);
     }
 
     @ExceptionHandler(RoleConflictException.class)

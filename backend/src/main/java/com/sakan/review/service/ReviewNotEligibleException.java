@@ -1,7 +1,9 @@
 package com.sakan.review.service;
 
-public class ReviewNotEligibleException extends RuntimeException {
+import com.sakan.common.exception.BusinessConflictException;
+
+public class ReviewNotEligibleException extends BusinessConflictException {
     public ReviewNotEligibleException(String message) {
-        super(message);
+        super("Review Not Eligible", "review-not-eligible", message);
     }
 }

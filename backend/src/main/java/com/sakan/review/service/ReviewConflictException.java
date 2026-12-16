@@ -1,7 +1,9 @@
 package com.sakan.review.service;
 
-public class ReviewConflictException extends RuntimeException {
+import com.sakan.common.exception.BusinessConflictException;
+
+public class ReviewConflictException extends BusinessConflictException {
     public ReviewConflictException(String message) {
-        super(message);
+        super("Conflict", "review-conflict", message);
     }
 }
