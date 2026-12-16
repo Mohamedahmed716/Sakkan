@@ -1,0 +1,95 @@
+package com.sakan.review.web;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Instant;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+
+import com.sakan.common.exception.ForbiddenOperationException;
+import com.sakan.common.exception.GlobalExceptionHandler;
+import com.sakan.common.security.AuthenticatedUser;
+import com.sakan.common.security.CurrentUserProvider;
+import com.sakan.review.dto.CreateReviewRequest;
+import com.sakan.review.dto.ReviewResponse;
+import com.sakan.review.service.ReviewService;
+
+@ExtendWith(MockitoExtension.class)
+class ReviewControllerTest {
+
+    @Mock private ReviewService reviewService;
+    @Mock private CurrentUserProvider currentUserProvider;
+    private MockMvc mvc;
+
+    @BeforeEach
+    void setUp() {
+        LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
+        validator.afterPropertiesSet();
+        mvc = MockMvcBuilders.standaloneSetup(new ReviewController(reviewService, currentUserProvider))
+                .setValidator(validator)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+    }
+
+    @Test
+    void createsReviewAndReturnsLocation() throws Exception {
+        when(currentUserProvider.require())
+                .thenReturn(new AuthenticatedUser(11L, Set.of(AuthenticatedUser.BUYER_TENANT)));
+        when(reviewService.submit(any(CreateReviewRequest.class), any(AuthenticatedUser.class)))
+                .thenReturn(new ReviewResponse(17L, 11L, 20L, 90L, null, 5, "Excellent", Instant.parse("2026-12-01T00:00:00Z")));
+
+        mvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"viewingId\":90,\"rating\":5,\"comment\":\"Excellent\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/reviews/17"))
+                .andExpect(jsonPath("$.agentId").value(20))
+                .andExpect(jsonPath("$.rating").value(5));
+    }
+
+    @Test
+    void rejectsMissingRatingAndInvalidSourceBeforeCallingService() throws Exception {
+        mvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"viewingId\":90,\"rating\":6}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        mvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rating\":4}"))
+                .andExpect(status().isBadRequest());
+
+        verify(reviewService, never()).submit(any(CreateReviewRequest.class), any(AuthenticatedUser.class));
+    }
+
+    @Test
+    void mapsWrongRoleToProblemDetailForbidden() throws Exception {
+        when(currentUserProvider.require()).thenReturn(new AuthenticatedUser(12L, Set.of(AuthenticatedUser.OWNER)));
+        when(reviewService.submit(any(CreateReviewRequest.class), any(AuthenticatedUser.class)))
+                .thenThrow(new ForbiddenOperationException("Only a buyer or tenant can submit a review"));
+
+        mvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"viewingId\":90,\"rating\":4}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.title").value("Forbidden"));
+    }
+}
