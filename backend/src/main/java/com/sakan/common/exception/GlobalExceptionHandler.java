@@ -158,6 +158,11 @@ public class GlobalExceptionHandler {
         return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "conflict", request);
     }
 
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ProblemDetail handleRateLimitExceeded(RateLimitExceededException ex, HttpServletRequest request) {
+        return createProblem(HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests", ex.getMessage(), "rate-limit-exceeded", request);
+    }
+
     @ExceptionHandler(DuplicateUsernameException.class)
     public ProblemDetail handleDuplicateUsername(DuplicateUsernameException ex, HttpServletRequest request) {
         return createProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "duplicate-username", request);
