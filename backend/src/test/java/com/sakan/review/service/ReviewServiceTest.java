@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
 
 import java.util.Optional;
 
@@ -104,5 +105,24 @@ class ReviewServiceTest {
                 () -> service.submit(new CreateReviewRequest(100L, null, 5, null), tenant));
 
         verify(reviewRepository, never()).save(any());
+    }
+
+    @Test
+    void savesEligibleReviewAndUpdatesAverageAndCount() {
+        AuthenticatedUser tenant = new AuthenticatedUser(TENANT_ID, java.util.Set.of(AuthenticatedUser.BUYER_TENANT));
+        when(viewingLookup.findForReview(100L))
+                .thenReturn(Optional.of(new ViewingReviewContext(100L, TENANT_ID, PROPERTY_ID, "COMPLETED")));
+        when(propertyLookup.findForReview(PROPERTY_ID))
+                .thenReturn(Optional.of(new PropertyReviewContext(PROPERTY_ID, AGENT_ID)));
+        when(agentRatingStore.hasProfile(AGENT_ID)).thenReturn(true);
+        when(reviewRepository.existsByViewingId(100L)).thenReturn(false);
+        when(reviewRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(reviewRepository.countByAgentId(AGENT_ID)).thenReturn(2L);
+        when(reviewRepository.averageRatingByAgentId(AGENT_ID)).thenReturn(4.5);
+
+        service.submit(new CreateReviewRequest(100L, null, 5, "Great experience"), tenant);
+
+        verify(agentRatingStore).lockProfile(AGENT_ID);
+        verify(agentRatingStore).updateRating(eq(AGENT_ID), eq(new java.math.BigDecimal("4.50")), eq(2L));
     }
 }

@@ -1,0 +1,19 @@
+package com.sakan.review.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.sakan.review.domain.Review;
+
+public interface ReviewRepository extends JpaRepository<Review, Long> {
+
+    boolean existsByViewingId(Long viewingId);
+
+    boolean existsByContractId(Long contractId);
+
+    long countByAgentId(Long agentId);
+
+    @Query("select avg(r.rating) from Review r where r.agentId = :agentId")
+    Double averageRatingByAgentId(@Param("agentId") Long agentId);
+}

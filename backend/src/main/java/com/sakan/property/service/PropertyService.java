@@ -40,7 +40,7 @@ import com.sakan.user.service.UserService;
 
 @Service
 @Transactional
-public class PropertyService {
+public class PropertyService implements PropertyReviewEligibility {
 
     static final int DEFAULT_PAGE_SIZE = 12;
     static final int MAX_PAGE_SIZE = 50;
@@ -182,6 +182,13 @@ public class PropertyService {
     public Optional<PropertyOwnership> findOwnership(Long id) {
         return repository.findById(id)
                 .map(p -> new PropertyOwnership(p.getOwnerId(), p.getAgentId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<PropertyReviewDetails> findReviewDetails(Long propertyId) {
+        return repository.findById(propertyId)
+                .map(property -> new PropertyReviewDetails(property.getId(), property.getAgentId()));
     }
 
     @Transactional(readOnly = true)

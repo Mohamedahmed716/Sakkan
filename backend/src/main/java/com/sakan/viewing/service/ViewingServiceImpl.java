@@ -32,6 +32,7 @@ import com.sakan.viewing.domain.ViewingSlot;
 import com.sakan.viewing.domain.ViewingStatus;
 import com.sakan.viewing.dto.RequestViewingRequest;
 import com.sakan.viewing.dto.ViewingResponse;
+import com.sakan.viewing.dto.ViewingReviewDetails;
 import com.sakan.viewing.repository.ViewingRepository;
 import com.sakan.viewing.repository.ViewingSlotRepository;
 
@@ -93,6 +94,13 @@ public class ViewingServiceImpl implements ViewingService {
                 "user:" + requester.id());
         String propertyTitle = resolvePropertyTitle(slot.getPropertyId(), requester);
         return mapper.toResponse(saved, slot, propertyTitle);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Optional<ViewingReviewDetails> findReviewDetails(Long viewingId) {
+        return viewingRepository.findById(viewingId).map(viewing -> new ViewingReviewDetails(
+                viewing.getId(), viewing.getBuyerId(), viewing.getPropertyId(), viewing.getStatus()));
     }
 
     @Override
