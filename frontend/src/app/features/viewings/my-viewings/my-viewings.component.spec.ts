@@ -14,8 +14,10 @@ const TEST_TRANSLATIONS = {
     VIEWINGS: {
       MY: {
         TITLE: 'My Viewings',
-        SUBTITLE_BUYER: 'Track your requested viewing appointments and cancel if your plans change.',
-        SUBTITLE_MANAGER: 'Review, confirm, complete, or cancel viewing requests on your properties.',
+        SUBTITLE_BUYER:
+          'Track your requested viewing appointments and cancel if your plans change.',
+        SUBTITLE_MANAGER:
+          'Review, confirm, complete, or cancel viewing requests on your properties.',
         MANAGE_AVAILABILITY: 'Manage Availability',
         BROWSE_PROPERTIES: 'Browse Properties',
         FILTER_ALL: 'All',

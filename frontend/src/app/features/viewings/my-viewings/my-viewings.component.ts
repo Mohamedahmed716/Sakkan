@@ -13,6 +13,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
 import { UiButtonComponent } from '../../../shared/components/ui-button/ui-button.component';
+import { ReviewFormComponent } from '../../reviews/review-form/review-form.component';
+import { ReviewService } from '../../reviews/services/review.service';
 import { Viewing, ViewingStatus } from '../models/viewing.model';
 import { ViewingService } from '../services/viewing.service';
 
@@ -27,7 +29,7 @@ const STATUS_FILTERS: readonly (ViewingStatus | null)[] = [
 @Component({
   selector: 'app-my-viewings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, TranslocoPipe, UiButtonComponent],
+  imports: [DatePipe, RouterLink, TranslocoPipe, UiButtonComponent, ReviewFormComponent],
   template: `
     <section class="mx-auto max-w-5xl space-y-6 text-start">
       <div
@@ -82,9 +84,7 @@ const STATUS_FILTERS: readonly (ViewingStatus | null)[] = [
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               "
             >
-              {{
-                (filter ? 'VIEWINGS.MY.STATUS.' + filter : 'VIEWINGS.MY.FILTER_ALL') | transloco
-              }}
+              {{ (filter ? 'VIEWINGS.MY.STATUS.' + filter : 'VIEWINGS.MY.FILTER_ALL') | transloco }}
             </button>
           }
         </div>
@@ -100,16 +100,24 @@ const STATUS_FILTERS: readonly (ViewingStatus | null)[] = [
         }
 
         @if (loading()) {
-          <p data-testid="my-viewings-loading" class="mt-6 text-sm text-slate-500 dark:text-slate-400">
+          <p
+            data-testid="my-viewings-loading"
+            class="mt-6 text-sm text-slate-500 dark:text-slate-400"
+          >
             {{ 'VIEWINGS.MY.LOADING' | transloco }}
           </p>
         } @else if (viewings().length === 0) {
-          <p data-testid="my-viewings-empty" class="mt-6 text-sm text-slate-500 dark:text-slate-400">
+          <p
+            data-testid="my-viewings-empty"
+            class="mt-6 text-sm text-slate-500 dark:text-slate-400"
+          >
             {{ 'VIEWINGS.MY.EMPTY' | transloco }}
           </p>
         } @else {
           <div class="mt-6 overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-start text-sm dark:divide-slate-800">
+            <table
+              class="min-w-full divide-y divide-slate-200 text-start text-sm dark:divide-slate-800"
+            >
               <thead
                 class="bg-slate-50 text-xs font-semibold uppercase text-slate-600 dark:bg-slate-800/70 dark:text-slate-400"
               >
@@ -134,7 +142,9 @@ const STATUS_FILTERS: readonly (ViewingStatus | null)[] = [
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900">
+              <tbody
+                class="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900"
+              >
                 @for (viewing of viewings(); track viewing.id) {
                   <tr
                     class="transition hover:bg-slate-50/80 dark:hover:bg-slate-800/50"
@@ -209,9 +219,30 @@ const STATUS_FILTERS: readonly (ViewingStatus | null)[] = [
                             {{ 'VIEWINGS.MY.ACTIONS.CANCEL' | transloco }}
                           </app-ui-button>
                         }
+                        @if (canReview(viewing)) {
+                          <button
+                            type="button"
+                            class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-white"
+                            [attr.data-testid]="'review-prompt-' + viewing.id"
+                            (click)="openReview(viewing.id)"
+                          >
+                            {{ 'VIEWINGS.MY.RATE_AGENT' | transloco }}
+                          </button>
+                        }
                       </div>
                     </td>
                   </tr>
+                  @if (openReviewId() === viewing.id) {
+                    <tr [attr.data-testid]="'review-form-row-' + viewing.id">
+                      <td colspan="6" class="px-4 pb-4">
+                        <app-review-form
+                          [viewingId]="viewing.id"
+                          (submitted)="reviewSubmitted(viewing.id)"
+                          (cancelled)="closeReview()"
+                        />
+                      </td>
+                    </tr>
+                  }
                 }
               </tbody>
             </table>
@@ -248,6 +279,7 @@ const STATUS_FILTERS: readonly (ViewingStatus | null)[] = [
 export class MyViewingsComponent implements OnInit {
   private readonly viewingService = inject(ViewingService);
   private readonly tokenStorage = inject(TokenStorageService);
+  private readonly reviewService = inject(ReviewService);
 
   readonly statusFilters = STATUS_FILTERS;
   readonly isManager = computed(() => this.tokenStorage.hasRole('OWNER', 'AGENT'));
@@ -259,9 +291,22 @@ export class MyViewingsComponent implements OnInit {
   readonly loading = signal(false);
   readonly busyId = signal<number | null>(null);
   readonly errorKey = signal<string | null>(null);
+  readonly reviewedViewingIds = signal<ReadonlySet<number>>(new Set());
+  readonly reviewStatusReady = signal(false);
+  readonly openReviewId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.loadViewings();
+    if (this.tokenStorage.hasRole('BUYER_TENANT')) {
+      this.reviewService.getMyReviewedViewingIds().subscribe({
+        next: (ids) => {
+          this.reviewedViewingIds.set(new Set(ids));
+          this.reviewStatusReady.set(true);
+        },
+        // Fail closed: never offer a duplicate review if the status endpoint is unavailable.
+        error: () => this.reviewStatusReady.set(false),
+      });
+    }
   }
 
   statusBadgeClass(status: ViewingStatus): string {
@@ -301,6 +346,25 @@ export class MyViewingsComponent implements OnInit {
 
   canCancel(viewing: Viewing): boolean {
     return viewing.status === 'REQUESTED' || viewing.status === 'CONFIRMED';
+  }
+
+  canReview(viewing: Viewing): boolean {
+    return (
+      this.tokenStorage.hasRole('BUYER_TENANT') &&
+      this.reviewStatusReady() &&
+      viewing.status === 'COMPLETED' &&
+      !this.reviewedViewingIds().has(viewing.id)
+    );
+  }
+
+  openReview(viewingId: number): void {
+    this.openReviewId.set(viewingId);
+  }
+  closeReview(): void {
+    this.openReviewId.set(null);
+  }
+  reviewSubmitted(viewingId: number): void {
+    this.reviewedViewingIds.update((ids) => new Set([...ids, viewingId]));
   }
 
   confirm(viewing: Viewing): void {

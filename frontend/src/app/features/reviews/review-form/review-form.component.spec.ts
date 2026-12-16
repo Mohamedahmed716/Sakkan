@@ -6,20 +6,34 @@ import { ReviewFormComponent } from './review-form.component';
 
 const translations = {
   en: {
-    REVIEW: { FORM: {
-      TITLE: 'Rate this agent', LABEL: 'Your rating', STAR: 'Select {{rating}} out of 5 stars',
-      COMMENT: 'Comment (optional)', SUBMIT: 'Submit review', CANCEL: 'Cancel',
-      CHOOSE_RATING: 'Choose a rating from 1 to 5.', SUCCESS: 'Thank you for your review.',
-      ERROR: 'Could not submit the review. Please try again.',
-    } },
+    REVIEW: {
+      FORM: {
+        TITLE: 'Rate this agent',
+        LABEL: 'Your rating',
+        STAR: 'Select {{rating}} out of 5 stars',
+        COMMENT: 'Comment (optional)',
+        SUBMIT: 'Submit review',
+        CANCEL: 'Cancel',
+        CHOOSE_RATING: 'Choose a rating from 1 to 5.',
+        SUCCESS: 'Thank you for your review.',
+        ERROR: 'Could not submit the review. Please try again.',
+      },
+    },
   },
   ar: {
-    REVIEW: { FORM: {
-      TITLE: 'قيّم هذا الوسيط', LABEL: 'تقييمك', STAR: 'اختر {{rating}} من 5 نجوم',
-      COMMENT: 'تعليق (اختياري)', SUBMIT: 'إرسال التقييم', CANCEL: 'إلغاء',
-      CHOOSE_RATING: 'اختر تقييماً من 1 إلى 5.', SUCCESS: 'شكراً على تقييمك.',
-      ERROR: 'تعذر إرسال التقييم. حاول مرة أخرى.',
-    } },
+    REVIEW: {
+      FORM: {
+        TITLE: 'قيّم هذا الوسيط',
+        LABEL: 'تقييمك',
+        STAR: 'اختر {{rating}} من 5 نجوم',
+        COMMENT: 'تعليق (اختياري)',
+        SUBMIT: 'إرسال التقييم',
+        CANCEL: 'إلغاء',
+        CHOOSE_RATING: 'اختر تقييماً من 1 إلى 5.',
+        SUCCESS: 'شكراً على تقييمك.',
+        ERROR: 'تعذر إرسال التقييم. حاول مرة أخرى.',
+      },
+    },
   },
 };
 
@@ -30,9 +44,13 @@ describe('ReviewFormComponent', () => {
   async function setup(language: 'en' | 'ar' = 'en') {
     service = { createForViewing: vi.fn().mockReturnValue(of({ id: 1 })) };
     await TestBed.configureTestingModule({
-      imports: [ReviewFormComponent, TranslocoTestingModule.forRoot({
-        langs: translations, translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: language },
-      })],
+      imports: [
+        ReviewFormComponent,
+        TranslocoTestingModule.forRoot({
+          langs: translations,
+          translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: language },
+        }),
+      ],
       providers: [{ provide: ReviewService, useValue: service }],
     }).compileComponents();
     TestBed.inject(TranslocoService).setActiveLang(language);
@@ -43,7 +61,9 @@ describe('ReviewFormComponent', () => {
 
   it('keeps submit disabled until a 1–5 rating is selected', async () => {
     await setup();
-    const submit = fixture.nativeElement.querySelector('[data-testid="review-submit"]') as HTMLButtonElement;
+    const submit = fixture.nativeElement.querySelector(
+      '[data-testid="review-submit"]',
+    ) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
 
     fixture.nativeElement.querySelector('[data-testid="review-rating-4"]').click();
@@ -56,13 +76,21 @@ describe('ReviewFormComponent', () => {
     const submitted = vi.fn();
     fixture.componentInstance.submitted.subscribe(submitted);
     fixture.nativeElement.querySelector('[data-testid="review-rating-5"]').click();
-    const comment = fixture.nativeElement.querySelector('[data-testid="review-comment"]') as HTMLTextAreaElement;
+    const comment = fixture.nativeElement.querySelector(
+      '[data-testid="review-comment"]',
+    ) as HTMLTextAreaElement;
     comment.value = 'Helpful agent';
     comment.dispatchEvent(new Event('input'));
-    fixture.nativeElement.querySelector('[data-testid="review-submit"]').click();
+    fixture.nativeElement
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
 
-    expect(service.createForViewing).toHaveBeenCalledWith({ viewingId: 44, rating: 5, comment: 'Helpful agent' });
+    expect(service.createForViewing).toHaveBeenCalledWith({
+      viewingId: 44,
+      rating: 5,
+      comment: 'Helpful agent',
+    });
     expect(submitted).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.textContent).toContain('Thank you for your review.');
   });

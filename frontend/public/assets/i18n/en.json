@@ -190,6 +190,7 @@
       "SUBTITLE_MANAGER": "Review, confirm, complete, or cancel viewing requests on your properties.",
       "MANAGE_AVAILABILITY": "Manage Availability",
       "BROWSE_PROPERTIES": "Browse Properties",
+      "RATE_AGENT": "Rate agent",
       "FILTER_ALL": "All",
       "LOADING": "Loading viewings...",
       "EMPTY": "No viewing appointments match the current filter.",
@@ -863,6 +864,19 @@
         "NEXT": "Next",
         "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
       }
+    }
+  },
+  "REVIEW": {
+    "FORM": {
+      "TITLE": "Rate this agent",
+      "LABEL": "Your rating",
+      "STAR": "Select {{rating}} out of 5 stars",
+      "COMMENT": "Comment (optional)",
+      "SUBMIT": "Submit review",
+      "CANCEL": "Cancel",
+      "CHOOSE_RATING": "Choose a rating from 1 to 5.",
+      "SUCCESS": "Thank you for your review.",
+      "ERROR": "Could not submit the review. Please try again."
     }
   }
 }
