@@ -13,6 +13,7 @@
     "PAYMENTS": "Payments",
     "MAINTENANCE": "Maintenance",
     "ROOMMATES": "Roommates",
+    "ROOMMATE_SUGGESTIONS": "Suggested Matches",
     "ADMIN": "Admin",
     "LOGIN": "Sign In",
     "LOGOUT": "Sign Out",
@@ -804,6 +805,64 @@
       "LOCATIONS_LOAD_ERROR": "Could not load locations. Please try again.",
       "ALREADY_EXISTS": "You already have a roommate profile. Loading your existing profile.",
       "SUBMIT_ERROR": "Could not save your roommate profile. Please check your inputs and try again."
+    },
+    "SUGGESTIONS": {
+      "TITLE": "Suggested Matches",
+      "SUBTITLE": "Ranked roommate matches based on your profile preferences.",
+      "SUBNAV_PROFILE": "My Profile",
+      "SUBNAV_SUGGESTIONS": "Suggested Matches",
+      "SCOPE_LABEL": "Search scope",
+      "SCOPE_CITY": "Same city",
+      "SCOPE_ALL": "All cities",
+      "MIN_SCORE_LABEL": "Minimum match score",
+      "MIN_SCORE_ANY": "Any score (0+)",
+      "MIN_SCORE_40": "40+ Fair & above",
+      "MIN_SCORE_60": "60+ Good & above",
+      "MIN_SCORE_80": "80+ Excellent only",
+      "COUNT_SUMMARY": "Showing {{from}}–{{to}} of {{total}} matches",
+      "CITY_FALLBACK": "City #{{id}}",
+      "MOVE_IN_LABEL": "Move-in",
+      "BUDGET_LABEL": "Monthly budget",
+      "CAPPED_BADGE": "Capped",
+      "SCORE_ARIA": "Compatibility score {{score}} out of 100, {{tier}}",
+      "TIERS": {
+        "EXCELLENT": "Excellent",
+        "GOOD": "Good",
+        "FAIR": "Fair",
+        "LOW": "Low"
+      },
+      "LOADING": "Loading suggested matches...",
+      "LOAD_ERROR": "Could not load suggested matches.",
+      "RETRY": "Retry",
+      "EMPTY_TITLE": "No matching roommates found",
+      "EMPTY_DESCRIPTION": "Try expanding your search to find more compatible tenants.",
+      "SEARCH_ALL_CITIES": "Search all cities",
+      "RESET_FILTERS": "Reset filters",
+      "NO_PROFILE_TITLE": "Create your roommate profile first",
+      "NO_PROFILE_DESCRIPTION": "Set up your city, budget, move-in date, and lifestyle tags to see ranked roommate matches.",
+      "NO_PROFILE_CTA": "Create roommate profile",
+      "PAUSE_PROFILE": "Pause profile",
+      "RESUME_PROFILE": "Resume profile",
+      "UPDATING_STATUS": "Updating...",
+      "PAUSED_BANNER": "Your roommate profile is paused. You are hidden from other tenants, but you can still browse matches.",
+      "TOGGLE_ERROR": "Could not update your profile visibility.",
+      "DISMISS": "Dismiss",
+      "BREAKDOWN": {
+        "TOGGLE_SHOW": "Why this score?",
+        "TOGGLE_HIDE": "Hide score details",
+        "CITY": "City match",
+        "BUDGET": "Budget compatibility",
+        "MOVE_IN": "Move-in date",
+        "LIFESTYLE": "Lifestyle habits",
+        "CONFLICT_PENALTY": "Severe lifestyle conflict penalty",
+        "CONFLICT_PENALTY_ARIA": "Conflict penalty: minus {{penalty}} points",
+        "DIFFERENT_CITY_CAP_NOTE": "Capped at {{cap}} because you are in different cities."
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+      }
     }
   }
 }

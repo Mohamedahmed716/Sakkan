@@ -66,6 +66,13 @@ export const routes: Routes = [
             (m) => m.RoommateProfilePageComponent,
           ),
       },
+      {
+        path: 'suggestions',
+        loadComponent: () =>
+          import('./features/roommates/suggested-matches/suggested-matches.component').then(
+            (m) => m.SuggestedMatchesComponent,
+          ),
+      },
     ],
   },
   {

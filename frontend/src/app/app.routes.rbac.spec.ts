@@ -137,6 +137,9 @@ describe('roommates routes (SCRUM-308)', () => {
     expect(roommatesRoute?.children?.some((c) => c.path === 'profile' && !!c.loadComponent)).toBe(
       true,
     );
+    expect(
+      roommatesRoute?.children?.some((c) => c.path === 'suggestions' && !!c.loadComponent),
+    ).toBe(true);
 
     const guard = roommatesRoute!.canMatch![0] as CanMatchFn;
     const segments = [new UrlSegment('roommates', {}), new UrlSegment('profile', {})];
