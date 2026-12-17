@@ -75,9 +75,29 @@ import { AgentDirectoryService } from '../services/agent-directory.service';
           data-testid="agents-empty"
           class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900"
         >
-          <p class="text-base font-bold text-slate-900 dark:text-slate-100">
-            {{ 'AGENTS.EMPTY.TITLE' | transloco }}
-          </p>
+          @if (minRating() !== null) {
+            <p class="text-base font-bold text-slate-900 dark:text-slate-100">
+              {{ 'AGENTS.EMPTY.FILTERED_TITLE' | transloco }}
+            </p>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {{ 'AGENTS.EMPTY.FILTERED_SUBTITLE' | transloco }}
+            </p>
+            <button
+              type="button"
+              data-testid="agents-clear-filters-btn"
+              (click)="clearFilters()"
+              class="mt-4 cursor-pointer rounded-xl bg-emerald-600 ps-4 pe-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            >
+              {{ 'AGENTS.EMPTY.CLEAR_FILTERS' | transloco }}
+            </button>
+          } @else {
+            <p class="text-base font-bold text-slate-900 dark:text-slate-100">
+              {{ 'AGENTS.EMPTY.TITLE' | transloco }}
+            </p>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {{ 'AGENTS.EMPTY.SUBTITLE' | transloco }}
+            </p>
+          }
         </div>
       } @else if (agents().length > 0) {
         <div
@@ -200,6 +220,13 @@ export class AgentsDirectoryComponent implements OnInit {
   onMinRatingChange(event: Event): void {
     const raw = (event.target as HTMLSelectElement).value;
     this.minRating.set(raw === '' ? null : Number(raw));
+    this.page.set(0);
+    this.loadAgents();
+  }
+
+  clearFilters(): void {
+    this.minRating.set(null);
+    this.sort.set('rating,desc');
     this.page.set(0);
     this.loadAgents();
   }
