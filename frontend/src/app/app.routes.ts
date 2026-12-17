@@ -73,6 +73,27 @@ export const routes: Routes = [
             (m) => m.SuggestedMatchesComponent,
           ),
       },
+      {
+        path: 'inbox',
+        loadComponent: () =>
+          import('./features/roommates/roommate-inbox/roommate-inbox.component').then(
+            (m) => m.RoommateInboxComponent,
+          ),
+      },
+      {
+        path: 'conversations/new',
+        loadComponent: () =>
+          import('./features/roommates/roommate-conversation/roommate-conversation.component').then(
+            (m) => m.RoommateConversationComponent,
+          ),
+      },
+      {
+        path: 'conversations/:conversationId',
+        loadComponent: () =>
+          import('./features/roommates/roommate-conversation/roommate-conversation.component').then(
+            (m) => m.RoommateConversationComponent,
+          ),
+      },
     ],
   },
   {
