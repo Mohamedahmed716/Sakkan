@@ -1,5 +1,6 @@
 package com.sakan.review.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -12,6 +13,7 @@ import com.sakan.common.exception.ResourceNotFoundException;
 import com.sakan.common.response.PageResponse;
 import com.sakan.review.domain.Review;
 import com.sakan.review.dto.AgentDirectoryItemResponse;
+import com.sakan.review.dto.AgentDirectorySort;
 import com.sakan.review.dto.AgentProfileResponse;
 import com.sakan.review.dto.AgentReviewItemResponse;
 import com.sakan.review.repository.AgentDirectoryRepository;
@@ -23,6 +25,7 @@ import com.sakan.user.service.UserService;
 public class AgentDirectoryService {
 
     private static final int MAX_PAGE_SIZE = 50;
+    private static final BigDecimal MAX_RATING = BigDecimal.valueOf(5);
 
     private final AgentDirectoryRepository agentDirectoryRepository;
     private final ReviewRepository reviewRepository;
@@ -35,6 +38,22 @@ public class AgentDirectoryService {
         this.agentDirectoryRepository = agentDirectoryRepository;
         this.reviewRepository = reviewRepository;
         this.userService = userService;
+    }
+
+    public PageResponse<AgentDirectoryItemResponse> listAgents(
+            BigDecimal minRating,
+            String sort,
+            int page,
+            int size) {
+        validatePagination(page, size);
+        if (minRating != null
+                && (minRating.compareTo(BigDecimal.ZERO) < 0 || minRating.compareTo(MAX_RATING) > 0)) {
+            throw new IllegalArgumentException("minRating must be between 0 and 5");
+        }
+        AgentDirectorySort parsedSort = AgentDirectorySort.fromParam(sort);
+        Page<AgentDirectoryItemResponse> result = agentDirectoryRepository.findAgents(
+                minRating, parsedSort, PageRequest.of(page, size));
+        return PageResponse.from(result);
     }
 
     public AgentProfileResponse getAgentProfile(Long agentId, int page, int size) {
