@@ -444,7 +444,7 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
               }
             </section>
 
-            @if (prop.agentId != null) {
+            @if (prop.agentId !== null && prop.agentId !== undefined) {
               <section
                 data-testid="detail-agent-card"
                 class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
