@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
 import { Viewing, ViewingPage } from '../models/viewing.model';
 import { ViewingService } from '../services/viewing.service';
+import { ReviewService } from '../../reviews/services/review.service';
 import { MyViewingsComponent } from './my-viewings.component';
 
 const TEST_TRANSLATIONS = {
@@ -13,8 +14,10 @@ const TEST_TRANSLATIONS = {
     VIEWINGS: {
       MY: {
         TITLE: 'My Viewings',
-        SUBTITLE_BUYER: 'Track your requested viewing appointments and cancel if your plans change.',
-        SUBTITLE_MANAGER: 'Review, confirm, complete, or cancel viewing requests on your properties.',
+        SUBTITLE_BUYER:
+          'Track your requested viewing appointments and cancel if your plans change.',
+        SUBTITLE_MANAGER:
+          'Review, confirm, complete, or cancel viewing requests on your properties.',
         MANAGE_AVAILABILITY: 'Manage Availability',
         BROWSE_PROPERTIES: 'Browse Properties',
         FILTER_ALL: 'All',
@@ -33,6 +36,7 @@ const TEST_TRANSLATIONS = {
           CANCELLED: 'Cancelled',
           COMPLETED: 'Completed',
         },
+        RATE_AGENT: 'Rate this agent',
         ACTIONS: {
           CONFIRM: 'Confirm',
           CANCEL: 'Cancel',
@@ -76,6 +80,7 @@ const TEST_TRANSLATIONS = {
           CANCELLED: 'ملغي',
           COMPLETED: 'مكتمل',
         },
+        RATE_AGENT: 'قيّم هذا الوسيط',
         ACTIONS: {
           CONFIRM: 'تأكيد',
           CANCEL: 'إلغاء',
@@ -106,6 +111,10 @@ describe('MyViewingsComponent — Listing 8 (SCRUM-104 / SKN-27)', () => {
     confirmViewing: ReturnType<typeof vi.fn>;
     cancelViewing: ReturnType<typeof vi.fn>;
     completeViewing: ReturnType<typeof vi.fn>;
+  };
+  let reviewServiceSpy: {
+    getMyReviewedViewingIds: ReturnType<typeof vi.fn>;
+    createForViewing: ReturnType<typeof vi.fn>;
   };
 
   const sampleViewings: Viewing[] = [
@@ -142,13 +151,23 @@ describe('MyViewingsComponent — Listing 8 (SCRUM-104 / SKN-27)', () => {
       createdAt: '2026-11-18T09:00:00Z',
       updatedAt: '2026-11-18T12:00:00Z',
     },
+    {
+      id: 4,
+      slotId: 13,
+      propertyId: 100,
+      buyerId: 301,
+      status: 'COMPLETED',
+      notes: null,
+      createdAt: '2026-11-17T09:00:00Z',
+      updatedAt: '2026-11-17T12:00:00Z',
+    },
   ];
 
   const samplePage: ViewingPage = {
     content: sampleViewings,
     page: 0,
     size: 20,
-    totalElements: 3,
+    totalElements: 4,
     totalPages: 1,
   };
 
@@ -158,6 +177,10 @@ describe('MyViewingsComponent — Listing 8 (SCRUM-104 / SKN-27)', () => {
       confirmViewing: vi.fn().mockReturnValue(of({ ...sampleViewings[0], status: 'CONFIRMED' })),
       cancelViewing: vi.fn().mockReturnValue(of({ ...sampleViewings[0], status: 'CANCELLED' })),
       completeViewing: vi.fn().mockReturnValue(of({ ...sampleViewings[1], status: 'COMPLETED' })),
+    };
+    reviewServiceSpy = {
+      getMyReviewedViewingIds: vi.fn().mockReturnValue(of([4])),
+      createForViewing: vi.fn().mockReturnValue(of({ id: 99, viewingId: 3, rating: 5 })),
     };
 
     await TestBed.configureTestingModule({
@@ -171,6 +194,7 @@ describe('MyViewingsComponent — Listing 8 (SCRUM-104 / SKN-27)', () => {
       providers: [
         provideRouter([]),
         { provide: ViewingService, useValue: viewingServiceSpy },
+        { provide: ReviewService, useValue: reviewServiceSpy },
       ],
     }).compileComponents();
 
@@ -221,6 +245,16 @@ describe('MyViewingsComponent — Listing 8 (SCRUM-104 / SKN-27)', () => {
     fixture.detectChanges();
 
     expect(viewingServiceSpy.getMyViewings).toHaveBeenLastCalledWith('CONFIRMED', 0);
+  });
+
+  it('shows a review prompt only for completed viewings that have not been reviewed', async () => {
+    await setupWithRole('BUYER_TENANT');
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(reviewServiceSpy.getMyReviewedViewingIds).toHaveBeenCalledOnce();
+    expect(el.querySelector('[data-testid="review-prompt-3"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="review-prompt-4"]')).toBeFalsy();
+    expect(el.querySelector('[data-testid="review-prompt-1"]')).toBeFalsy();
   });
 
   it('updates viewing status in-place when OWNER confirms a REQUESTED viewing', async () => {
