@@ -44,7 +44,7 @@ import com.sakan.payment.service.ScheduleCommand;
  */
 @Service
 @Transactional
-public class ContractService {
+public class ContractService implements ContractReviewEligibility {
 
     private static final Logger log = LoggerFactory.getLogger(ContractService.class);
     private static final String ACCEPTED_OFFER_STATUS = "ACCEPTED";
@@ -90,6 +90,13 @@ public class ContractService {
     public ContractResponse createFromOffer(CreateContractRequest request) {
         Long currentUserId = currentUserProvider.require().id();
         return createFromOffer(request, currentUserId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Optional<ContractReviewDetails> findReviewDetails(Long contractId) {
+        return contractRepository.findById(contractId).map(contract -> new ContractReviewDetails(
+                contract.getId(), contract.getTenantId(), contract.getPropertyId(), contract.getStatus()));
     }
 
     /** Creates a DRAFT contract from an accepted offer after enforcing all business and ownership rules. */

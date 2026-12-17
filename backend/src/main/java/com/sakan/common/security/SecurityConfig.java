@@ -99,6 +99,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/properties", "/api/properties/*", "/api/properties/*/images").permitAll()
                 // TODO(SCRUM-65): confirm with M3 that slot listing is public (GET /api/properties/*/slots)
                 .requestMatchers(HttpMethod.GET, "/api/properties/*/slots").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/agents", "/api/agents/*").permitAll()
 
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .anyRequest().authenticated())

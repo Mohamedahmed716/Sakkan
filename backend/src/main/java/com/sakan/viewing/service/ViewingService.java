@@ -5,6 +5,8 @@ import com.sakan.common.security.AuthenticatedUser;
 import com.sakan.viewing.domain.ViewingStatus;
 import com.sakan.viewing.dto.RequestViewingRequest;
 import com.sakan.viewing.dto.ViewingResponse;
+import com.sakan.viewing.dto.ViewingReviewDetails;
+import java.util.Optional;
 
 /** Use cases for viewing appointments (FR-17, FR-18, FR-19, FR-20, FR-21). */
 public interface ViewingService {
@@ -19,4 +21,6 @@ public interface ViewingService {
 
     PageResponse<ViewingResponse> listMyViewings(
             AuthenticatedUser actor, ViewingStatus status, int page, int size);
+
+    Optional<ViewingReviewDetails> findReviewDetails(Long viewingId);
 }
