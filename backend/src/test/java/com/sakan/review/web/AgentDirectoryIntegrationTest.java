@@ -26,7 +26,9 @@ import com.sakan.common.security.AuthenticatedUser;
 import com.sakan.review.dto.CreateReviewRequest;
 import com.sakan.review.service.ReviewService;
 import com.sakan.support.AbstractIntegrationTest;
+import com.sakan.support.tags.RegressionTest;
 
+@RegressionTest
 @Transactional
 class AgentDirectoryIntegrationTest extends AbstractIntegrationTest {
 

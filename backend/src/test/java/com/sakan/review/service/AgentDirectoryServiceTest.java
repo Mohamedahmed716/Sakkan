@@ -31,9 +31,11 @@ import com.sakan.review.dto.AgentDirectorySort;
 import com.sakan.review.dto.AgentProfileResponse;
 import com.sakan.review.repository.AgentDirectoryRepository;
 import com.sakan.review.repository.ReviewRepository;
+import com.sakan.support.tags.RegressionTest;
 import com.sakan.support.tags.UnitTest;
 import com.sakan.user.service.UserService;
 
+@RegressionTest
 @UnitTest
 @ExtendWith(MockitoExtension.class)
 class AgentDirectoryServiceTest {
