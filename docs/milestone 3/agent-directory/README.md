@@ -13,6 +13,7 @@ Confluence-ready overview for Member 2's backend deliverables on **Reviews and A
 | `3017` | Database indexes and query tuning for rating sort and role join | [`V38__add_agent_profile_rating_indexes.sql`](../../../backend/src/main/resources/db/migration/V38__add_agent_profile_rating_indexes.sql) |
 | `3018` | Unit, MockMvc controller, and Testcontainers integration tests | [`AgentDirectoryServiceTest.java`](../../../backend/src/test/java/com/sakan/review/service/AgentDirectoryServiceTest.java), [`AgentDirectoryControllerTest.java`](../../../backend/src/test/java/com/sakan/review/web/AgentDirectoryControllerTest.java), [`AgentDirectoryIntegrationTest.java`](../../../backend/src/test/java/com/sakan/review/web/AgentDirectoryIntegrationTest.java) |
 | `3019` | `@RegressionTest` tags, OpenAPI `@Schema` annotations, Flyway & Confluence docs | `./README.md`, `./api-and-security.md`, `./flyway-migrations.md` |
+| `SCRUM-292` (`3020`–`3027`) | Angular Agents Directory (`/agents`), Agent Profile (`/agents/:id`), listing detail link, EN/AR i18n & empty states, Vitest specs, Playwright E2E, and Milestone 3 use cases & flows | [`AgentsDirectoryComponent`](../../../frontend/src/app/features/agents/agents-directory/agents-directory.component.ts), [`AgentProfileComponent`](../../../frontend/src/app/features/agents/agent-profile/agent-profile.component.ts), [`agent-directory-flow.spec.ts`](../../../frontend/e2e/agent-directory-flow.spec.ts), [`use-cases-and-flows.md`](./use-cases-and-flows.md) |
 
 ---
 
