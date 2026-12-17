@@ -41,6 +41,15 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
               >{{ 'NAV.LISTINGS' | transloco }}</a
             >
           </li>
+          <li>
+            <a
+              routerLink="/agents"
+              routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
+              class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              data-testid="nav-agents"
+              >{{ 'NAV.AGENTS' | transloco }}</a
+            >
+          </li>
           @if (canAccessViewings()) {
             <li>
               <a
