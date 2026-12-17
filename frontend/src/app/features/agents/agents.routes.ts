@@ -8,4 +8,9 @@ export const AGENTS_ROUTES: Routes = [
         (m) => m.AgentsDirectoryComponent,
       ),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./agent-profile/agent-profile.component').then((m) => m.AgentProfileComponent),
+  },
 ];
