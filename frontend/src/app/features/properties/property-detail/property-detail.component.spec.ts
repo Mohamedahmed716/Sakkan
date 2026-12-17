@@ -174,6 +174,13 @@ describe('PropertyDetailComponent', () => {
                   PROPERTY_BADGE: 'Property #{{ id }}',
                 },
               },
+              AGENTS: {
+                DETAIL_LINK: {
+                  TITLE: 'Listing agent',
+                  SUBTITLE: 'View this agent public rating summary.',
+                  CTA: 'View agent profile',
+                },
+              },
             },
             ar: {},
           },
@@ -503,5 +510,19 @@ describe('PropertyDetailComponent', () => {
 
     expect(fixture.nativeElement.querySelector('[data-testid="tickets-modal-dialog"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="maintenance-modal-dialog"]')).toBeTruthy();
+  });
+
+  it('renders agent profile link when agentId is present and hides it when absent', () => {
+    expect(fixture.nativeElement.querySelector('[data-testid="detail-agent-card"]')).toBeNull();
+
+    propertyServiceSpy.getProperty.mockReturnValueOnce(of({ ...MOCK_PROPERTY, agentId: 77 }));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector(
+      '[data-testid="detail-agent-link"]',
+    ) as HTMLAnchorElement;
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('/agents/77');
   });
 });

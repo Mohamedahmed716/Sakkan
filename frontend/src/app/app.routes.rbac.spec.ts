@@ -15,7 +15,7 @@ import { ADMIN_ROUTES } from './features/admin/admin.routes';
 import { CONTRACTS_ROUTES } from './features/contracts/contracts.routes';
 import { MAINTENANCE_ROUTES } from './features/maintenance/maintenance.routes';
 
-const PUBLIC_PATHS = ['', 'auth', 'listings', 'error', '**'];
+const PUBLIC_PATHS = ['', 'auth', 'listings', 'agents', 'error', '**'];
 
 function flatten(list: Route[]): Route[] {
   return list.flatMap((r) => [r, ...(r.children ? flatten(r.children) : [])]);
@@ -59,7 +59,7 @@ describe('route RBAC configuration (SCRUM-65)', () => {
   });
 
   it('keeps public routes open', () => {
-    for (const path of ['auth', 'listings', 'error']) {
+    for (const path of ['auth', 'listings', 'agents', 'error']) {
       const route = routes.find((r) => r.path === path);
       expect(route, path).toBeDefined();
       expect(route?.canMatch, path).toBeUndefined();

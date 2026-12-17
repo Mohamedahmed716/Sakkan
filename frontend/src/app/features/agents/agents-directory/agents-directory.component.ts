@@ -25,7 +25,7 @@ import { AgentDirectoryService } from '../services/agent-directory.service';
             <span>{{ 'AGENTS.DIRECTORY.MIN_RATING_LABEL' | transloco }}</span>
             <select
               data-testid="agents-min-rating-select"
-              [value]="minRating() === null ? '' : String(minRating())"
+              [value]="minRatingValue()"
               (change)="onMinRatingChange($event)"
               class="rounded-xl border border-slate-300 bg-white ps-3 pe-8 py-2 text-sm font-medium text-slate-800 shadow-2xs focus:border-emerald-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             >
@@ -215,6 +215,11 @@ export class AgentsDirectoryComponent implements OnInit {
     this.sort.set(value);
     this.page.set(0);
     this.loadAgents();
+  }
+
+  minRatingValue(): string {
+    const val = this.minRating();
+    return val === null ? '' : String(val);
   }
 
   onMinRatingChange(event: Event): void {
