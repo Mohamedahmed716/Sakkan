@@ -26,6 +26,16 @@ import { RouterLink } from '@angular/router';
         </p>
 
         <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-800/60">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ 'REPORTS.ADMIN.TITLE' | transloco }}</h2>
+              <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ 'REPORTS.ADMIN.SUBTITLE' | transloco }}</p>
+            </div>
+            <div class="mt-4">
+              <a routerLink="/admin/reports" data-testid="admin-reports-link" class="inline-flex items-center rounded-xl bg-rose-700 ps-4 pe-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-rose-800">{{ 'REPORTS.ADMIN.OPEN_QUEUE' | transloco }}</a>
+            </div>
+          </div>
+
           <div
             class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-800/60"
           >

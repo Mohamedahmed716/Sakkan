@@ -30,6 +30,7 @@ import {
 import { PropertyImage, PropertyImageService } from '../services/property-image.service';
 import { PropertyService } from '../services/property.service';
 import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.pipe';
+import { ReportListingFormComponent } from '../../reports/report-listing-form.component';
 
 @Component({
   selector: 'app-property-detail',
@@ -44,6 +45,7 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
     MaintenanceTicketsComponent,
     SubmitTicketFormComponent,
     LocalizedCurrencyPipe,
+    ReportListingFormComponent,
   ],
   host: {
     '(document:keydown.escape)': 'closeMaintenanceModals()',
@@ -306,8 +308,8 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
           <!-- Left / Start 2 Columns: Overview, Specs, Description, Amenities -->
           <div
             class="space-y-6"
-            [class.lg:col-span-2]="canManageProperty() || canRequestViewing() || canViewMaintenanceTickets()"
-            [class.lg:col-span-3]="!canManageProperty() && !canRequestViewing() && !canViewMaintenanceTickets()"
+            [class.lg:col-span-2]="canManageProperty() || canRequestViewing() || canViewMaintenanceTickets() || canReportListing()"
+            [class.lg:col-span-3]="!canManageProperty() && !canRequestViewing() && !canViewMaintenanceTickets() && !canReportListing()"
           >
             <!-- Title, Location & Price Card -->
             <section
@@ -524,6 +526,10 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
                   </button>
                 }
 
+                @if (canReportListing()) {
+                  <app-report-listing-form [propertyId]="prop.id" />
+                }
+
                 <div class="mt-4 border-t border-slate-100 pt-4 text-center dark:border-slate-800">
                   <a
                     routerLink="/viewings"
@@ -677,6 +683,10 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
                   </p>
                 }
 
+                @if (canReportListing()) {
+                  <app-report-listing-form [propertyId]="prop.id" />
+                }
+
                 @if (canReportMaintenance()) {
                   <button
                     type="button"
@@ -710,11 +720,12 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
                 </div>
               </div>
             </aside>
-          } @else if (canViewMaintenanceTickets()) {
+          } @else if (canViewMaintenanceTickets() || canReportListing()) {
             <aside class="space-y-6 lg:col-span-1" data-testid="admin-maintenance-panel">
               <div
                 class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
               >
+                @if (canViewMaintenanceTickets()) {
                 <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {{ 'MAINTENANCE.PROPERTY_ENTRY.VIEW_TICKETS' | transloco }}
                 </h2>
@@ -726,6 +737,10 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
                 >
                   {{ 'MAINTENANCE.PROPERTY_ENTRY.VIEW_TICKETS' | transloco }}
                 </button>
+                }
+                @if (canReportListing()) {
+                  <app-report-listing-form [propertyId]="prop.id" />
+                }
               </div>
             </aside>
           }
@@ -907,6 +922,11 @@ export class PropertyDetailComponent implements OnInit {
   });
 
   readonly canSubmitOffer = computed(() => this.tokenStorage.hasRole('BUYER_TENANT') && !this.canManageProperty());
+
+  readonly canReportListing = computed(() => {
+    const prop = this.property();
+    return !!prop && prop.status === 'PUBLISHED' && this.tokenStorage.isAuthenticated();
+  });
 
   readonly canReportMaintenance = computed(() => {
     const prop = this.property();
