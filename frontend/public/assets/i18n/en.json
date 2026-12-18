@@ -1,1 +1,1014 @@
-{}
+{
+  "APP": {
+    "TITLE": "Sakan"
+  },
+  "NAV": {
+    "OFFERS": "Offers",
+    "MAIN": "Main navigation",
+    "LISTINGS": "Listings",
+    "AGENTS": "Agents",
+    "VIEWINGS": "My Viewings",
+    "MY_PROPERTIES": "My Properties",
+    "LEADS": "Leads Inbox",
+    "CONTRACTS": "Contracts",
+    "PAYMENTS": "Payments",
+    "MAINTENANCE": "Maintenance",
+    "ROOMMATES": "Roommates",
+    "ROOMMATE_SUGGESTIONS": "Suggested Matches",
+    "ROOMMATE_INBOX": "Messages",
+    "ROOMMATE_UNREAD_ARIA": "{{count}} unread roommate messages",
+    "ADMIN": "Admin",
+    "LOGIN": "Sign In",
+    "LOGOUT": "Sign Out",
+    "TOGGLE_LANG": "العربية",
+    "TOGGLE_LANG_LABEL": "Switch to Arabic",
+    "TOGGLE_THEME_DARK": "Dark",
+    "TOGGLE_THEME_LIGHT": "Light",
+    "TOGGLE_THEME_LABEL": "Toggle color theme"
+  },
+  "OFFERS": {
+    "TITLE": "Offers and negotiations", "SUBTITLE": "Review the offers you sent and received.", "LOADING": "Loading offers…", "EMPTY": "No offers yet.", "PROPERTY": "Listing", "SENT": "Sent", "RECEIVED": "Received", "EXPIRES": "Expires:", "EXPIRY": "Expiry (optional)", "MAKE_TITLE": "Make an offer", "AMOUNT": "Offer amount", "CURRENCY": "Currency", "MESSAGE": "Message", "SUBMIT": "Send offer", "SUBMITTED": "Your offer was sent.", "COUNTER_AMOUNT": "Counter amount", "ACCEPT": "Accept", "COUNTER": "Counter offer", "REJECT": "Reject", "CREATE_CONTRACT": "Create contract", "STATUS": { "PENDING": "Pending", "COUNTERED": "Countered", "ACCEPTED": "Accepted", "REJECTED": "Rejected", "EXPIRED": "Expired" }, "ERRORS": { "UNAUTHORIZED": "Sign in to view offers.", "FORBIDDEN": "You do not have access to these offers.", "LOAD": "Offers could not be loaded.", "ACTION": "The offer could not be updated.", "SUBMIT": "The offer could not be sent.", "CONFLICT": "An active offer already exists for this listing, or the offer has changed.", "EXPIRY": "Expiry must be a future date and time." }
+  },
+  "AUTH": {
+    "TITLE": "Sign in to Sakan",
+    "PLACEHOLDER": "The login and registration forms will appear here.",
+    "SIGN_IN_TITLE": "Sign in",
+    "WELCOME_BACK": "Welcome back to Sakan",
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "REQUIRED_USERNAME": "Enter your username.",
+    "REQUIRED_PASSWORD": "Enter your password.",
+    "INVALID_CREDENTIALS": "Invalid username or password.",
+    "GOOGLE_ERROR": "Google sign-in could not be completed. Please try again.",
+    "SIGN_IN": "Sign in",
+    "OR": "or",
+    "CONTINUE_GOOGLE": "Continue with Google",
+    "NO_ACCOUNT": "No account?",
+    "SIGN_UP": "Sign up",
+    "ADMIN_PROMPT": "Administrator?",
+    "ADMIN_SIGN_IN": "Administrator sign in",
+    "SIGN_UP_TITLE": "Create account",
+    "SIGN_UP_SUBTITLE": "Join Sakan to browse homes, list properties, and schedule viewings",
+    "USERNAME_RULE": "Use 3–50 letters, digits, dots, dashes, or underscores.",
+    "EMAIL": "Email",
+    "INVALID_EMAIL": "Enter a valid email address.",
+    "PASSWORD_RULE_LABEL": "Password (8+ characters, a letter and a digit)",
+    "PASSWORD_RULE": "Password must be 8–72 characters and include a letter and a digit.",
+    "PHONE_LABEL": "Phone (+201012345678)",
+    "PHONE_RULE": "Enter a phone number in international format, such as +201012345678.",
+    "ROLE_PROMPT": "I am a",
+    "ROLES": {
+      "BUYER_TENANT": "Buyer / Tenant",
+      "OWNER": "Property Owner",
+      "AGENT": "Real Estate Agent"
+    },
+    "ACCOUNT_EXISTS": "This username or email is already registered.",
+    "CREATE_FAILED": "Could not create the account.",
+    "ALREADY_REGISTERED": "Already registered?",
+    "ADMIN_BADGE": "Admin",
+    "RATE_LIMITED": "Too many failed attempts. Please try again later.",
+    "NOT_ADMIN": "Not an administrator?",
+    "NORMAL_SIGN_IN": "Go to the normal sign in",
+    "GOOGLE_LOADING_TITLE": "Signing you in",
+    "GOOGLE_LOADING_DESCRIPTION": "Please wait while we securely finish Google sign-in.",
+    "GOOGLE_CHOOSE_USERNAME": "Choose your username",
+    "GOOGLE_CREATE_ACCOUNT": "Create your Sakan account for",
+    "GOOGLE_FAILED_TITLE": "Google sign-in failed",
+    "GOOGLE_LINK_INVALID": "This sign-in link is invalid or expired. Please try again.",
+    "RETURN_TO_SIGN_IN": "Return to sign in",
+    "GOOGLE_CODE_MISSING": "Google did not return a sign-in code. Please try again.",
+    "GOOGLE_USERNAME_TAKEN": "That username is already taken. Please choose another."
+  },
+  "LISTINGS": {
+    "TITLE": "Property Listings",
+    "PLACEHOLDER": "Browse homes for sale and rent. Listings will appear here.",
+    "FOUND_COUNT": "properties found",
+    "SEARCH": {
+      "LABEL": "Search properties",
+      "PLACEHOLDER": "Search by title, description, or area...",
+      "CLEAR": "Clear search"
+    },
+    "SORT": {
+      "LABEL": "Sort by",
+      "RELEVANCE": "Relevance",
+      "NEWEST": "Newest First",
+      "PRICE_ASC": "Price: Low to High",
+      "PRICE_DESC": "Price: High to Low",
+      "BEDROOMS": "Most Bedrooms",
+      "AREA": "Largest Area"
+    },
+    "FILTERS": {
+      "TITLE": "Filters",
+      "CLEAR": "Clear All",
+      "PURPOSE": "Purpose",
+      "FOR_SALE": "For Sale",
+      "FOR_RENT": "For Rent",
+      "LOCATION": "Location",
+      "SELECT_GOV": "Select Governorate",
+      "SELECT_CITY": "Select City",
+      "SELECT_DISTRICT": "Select District",
+      "SELECT_COMPOUND": "Select Compound",
+      "PRICE_RANGE": "Price Range",
+      "ANY": "Any",
+      "MIN_PRICE": "Min Price",
+      "MAX_PRICE": "Max Price",
+      "TYPE": "Property Type",
+      "ALL_TYPES": "All Types",
+      "BEDROOMS": "Min Bedrooms",
+      "AMENITIES": "Amenities",
+      "APPLY": "Apply Filters"
+    },
+    "CARD": {
+      "NO_IMAGE": "No Image",
+      "FOR_SALE": "For Sale",
+      "FOR_RENT": "For Rent",
+      "BEDS": "Beds",
+      "BATHS": "Baths",
+      "SQM": "m²",
+      "VIEW_DETAILS": "View Details",
+      "REQUEST_VIEWING": "Request Viewing",
+      "YOUR_LISTING": "Your Listing"
+    },
+    "EMPTY": {
+      "TITLE": "No properties found",
+      "DESCRIPTION": "Try adjusting your search or filter criteria.",
+      "CLEAR": "Reset Filters"
+    },
+    "ERROR": {
+      "TITLE": "Error loading properties",
+      "DESCRIPTION": "Could not load property listings. Please try again.",
+      "RETRY": "Try Again"
+    },
+    "PAGINATION": {
+      "PREVIOUS": "Previous",
+      "NEXT": "Next"
+    }
+  },
+  "VIEWINGS": {
+    "TITLE": "My Viewings",
+    "PLACEHOLDER": "Your viewing appointments will appear here.",
+    "AVAILABILITY": {
+      "TITLE": "Manage Viewing Availability",
+      "SUBTITLE": "Add or remove available time slots for property viewings.",
+      "PROPERTY_ID_LABEL": "Property ID",
+      "START_TIME_LABEL": "Start Time",
+      "END_TIME_LABEL": "End Time",
+      "ADD_SLOT": "Add Viewing Slot",
+      "SLOTS_HEADING": "Available Time Slots",
+      "SELECT_PROPERTY_PROMPT": "Enter a property ID above to manage its viewing slots.",
+      "EMPTY_SLOTS": "No viewing slots configured for this property yet.",
+      "REMOVE_SLOT": "Remove",
+      "ERRORS": {
+        "REQUIRED": "Both start time and end time are required.",
+        "INVALID_RANGE": "End time must be after start time.",
+        "PAST_TIME": "Start time must be in the future.",
+        "CONFLICT_409": "This time slot overlaps with an existing slot or the property is not published.",
+        "FORBIDDEN_403": "Only the property owner or assigned agent can manage viewing slots.",
+        "GENERIC": "Could not save the viewing slot. Please try again."
+      }
+    },
+    "REQUEST": {
+      "TITLE": "Request a Viewing",
+      "SUBTITLE": "Select an available time slot to book a viewing for this property.",
+      "PROPERTY_ID_LABEL": "Property ID",
+      "SLOTS_LABEL": "Available Time Slots",
+      "SELECT_PROPERTY_PROMPT": "Enter a property ID above to view its available slots.",
+      "LOADING_SLOTS": "Loading available slots...",
+      "EMPTY_SLOTS": "No viewing slots are currently available for this property.",
+      "NOTES_LABEL": "Notes (optional)",
+      "NOTES_PLACEHOLDER": "Add any preferences or questions for the owner or agent...",
+      "SUBMIT": "Request Viewing",
+      "SUCCESS": "Your viewing request has been submitted and is awaiting confirmation.",
+      "ERRORS": {
+        "SLOT_REQUIRED": "Please select a viewing time slot.",
+        "NOTES_MAXLENGTH": "Notes cannot exceed 1000 characters.",
+        "CONFLICT_409": "This time slot was just booked by another user. Please select a different slot.",
+        "FORBIDDEN_403": "You cannot book a viewing on your own property or with your current role.",
+        "UNAUTHORIZED_401": "Please sign in to request a viewing.",
+        "GENERIC": "Could not submit your viewing request. Please try again."
+      }
+    },
+    "MY": {
+      "TITLE": "My Viewings",
+      "SUBTITLE_BUYER": "Track your requested viewing appointments and cancel if your plans change.",
+      "SUBTITLE_MANAGER": "Review, confirm, complete, or cancel viewing requests on your properties.",
+      "MANAGE_AVAILABILITY": "Manage Availability",
+      "BROWSE_PROPERTIES": "Browse Properties",
+      "RATE_AGENT": "Rate agent",
+      "FILTER_ALL": "All",
+      "LOADING": "Loading viewings...",
+      "EMPTY": "No viewing appointments match the current filter.",
+      "COL_PROPERTY": "Property",
+      "COL_SLOT": "Appointment",
+      "COL_STATUS": "Status",
+      "COL_NOTES": "Notes",
+      "COL_CREATED": "Requested At",
+      "COL_ACTIONS": "Actions",
+      "NO_NOTES": "—",
+      "STATUS": {
+        "REQUESTED": "Requested",
+        "CONFIRMED": "Confirmed",
+        "CANCELLED": "Cancelled",
+        "COMPLETED": "Completed"
+      },
+      "ACTIONS": {
+        "CONFIRM": "Confirm",
+        "CANCEL": "Cancel",
+        "COMPLETE": "Complete"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Could not load your viewings. Please try again.",
+        "CONFLICT_409": "This viewing can no longer be moved to that status.",
+        "FORBIDDEN_403": "You do not have permission to perform this action on this viewing.",
+        "UNAUTHORIZED_401": "Please sign in to view or manage your viewings.",
+        "GENERIC": "Could not update the viewing status. Please try again."
+      }
+    }
+  },
+  "ADMIN": {
+    "TITLE": "Admin Dashboard",
+    "PLACEHOLDER": "Moderation and platform management tools will appear here."
+  },
+  "REPORTS": {
+    "FORM": {
+      "BUTTON": "Report listing",
+      "TITLE": "Why are you reporting this listing?",
+      "REASON": "Reason",
+      "SUBMIT": "Send report",
+      "CANCEL": "Cancel",
+      "REQUIRED": "A reason is required.",
+      "SUCCESS": "Your report was submitted.",
+      "DUPLICATE": "You already have an open report for this listing.",
+      "FAILED": "Could not submit your report. Please try again."
+    },
+    "ADMIN": {
+      "TITLE": "Reported listings",
+      "SUBTITLE": "Review open reports and take moderation action.",
+      "OPEN_QUEUE": "Review reports",
+      "EMPTY": "No open reports.",
+      "REASON": "Report reason",
+      "REPORTER": "Reported by",
+      "VIEW_LISTING": "View listing",
+      "DISMISS": "Dismiss report",
+      "REMOVE": "Remove listing",
+      "CONFIRM_TITLE": "Remove this listing? This will archive it from public view.",
+      "CONFIRM_REMOVE": "Confirm removal",
+      "CANCEL": "Cancel",
+      "DISMISSED": "Report dismissed.",
+      "REMOVED": "Listing removed from public view.",
+      "LOAD_FAILED": "Could not load reports.",
+      "RETRY": "Try again",
+      "ACTION_FAILED": "Could not update this report. Refresh and try again.",
+      "PREVIOUS": "Previous",
+      "NEXT": "Next"
+    }
+  },
+  "ADMIN_USERS": {
+    "TITLE": "Manage users",
+    "SUBTITLE": "Search users and change their roles.",
+    "FILTERS": { "SEARCH": "Search", "ROLE": "Role", "STATUS": "Status", "ALL": "All", "ENABLED": "Enabled", "DISABLED": "Disabled", "APPLY": "Apply" },
+    "TABLE": { "USERNAME": "Username", "EMAIL": "Email", "ROLES": "Roles", "STATUS": "Status", "SEEDED": "Protected admin" },
+    "ROLES": { "BUYER_TENANT": "Buyer/Tenant", "OWNER": "Owner", "AGENT": "Agent", "MAINTENANCE_STAFF": "Maintenance", "ADMIN": "Admin" },
+    "PAGINATION": { "PREVIOUS": "Previous", "NEXT": "Next" },
+    "CREATE_STAFF": { "OPEN": "Create maintenance staff", "TITLE": "Create maintenance staff account", "USERNAME": "Username", "EMAIL": "Email", "PHONE": "Phone (E.164 format)", "PASSWORD": "Temporary password", "PASSWORD_HELP": "Use 8–72 characters with at least one letter and one number.", "SUBMIT": "Create account", "CANCEL": "Cancel", "CREATED": "Maintenance staff account created.", "DUPLICATE": "Username or email is already registered.", "FAILED": "Could not create the maintenance staff account." },
+    "EMPTY": { "TITLE": "No users found", "DESCRIPTION": "Try different filters." },
+    "ERRORS": { "LOAD_FAILED": "Could not load users.", "ACTION_FORBIDDEN": "This change is not allowed.", "ACTION_CONFLICT": "This change conflicts with the current roles.", "ACTION_FAILED": "Could not change the role." }
+  },
+  "ERROR_PAGE": {
+    "DEFAULT_TITLE": "Something went wrong",
+    "DEFAULT_MESSAGE": "An unexpected error occurred while processing your request.",
+    "CODE_LABEL": "Error Code",
+    "DETAILS_LABEL": "Error Details",
+    "BACK_HOME": "Back to Listings",
+    "TRY_AGAIN": "Try Again",
+    "NOT_FOUND_TITLE": "Page Not Found",
+    "NOT_FOUND_MESSAGE": "The page or resource you are looking for does not exist or has been moved.",
+    "FORBIDDEN_TITLE": "Access Denied",
+    "FORBIDDEN_MESSAGE": "You do not have permission to view or perform this action.",
+    "SERVER_ERROR_TITLE": "Internal Server Error",
+    "SERVER_ERROR_MESSAGE": "The server encountered an error. Our team has been notified."
+  },
+  "PROPERTY": {
+    "FORM": {
+      "ADD_TITLE": "Add New Property",
+      "ADD_SUBTITLE": "List a new property for sale or rent.",
+      "EDIT_TITLE": "Edit Property",
+      "EDIT_SUBTITLE": "Update your property listing details.",
+      "CANCEL": "Cancel",
+      "SECTION_BASIC": "Basic Information",
+      "TITLE_LABEL": "Property Title",
+      "DESCRIPTION_LABEL": "Description",
+      "PURPOSE_LABEL": "Purpose",
+      "TYPE_LABEL": "Property Type",
+      "SELECT_TYPE": "Select property type",
+      "SECTION_LOCATION": "Location Details",
+      "SECTION_SPECS": "Pricing & Specifications",
+      "PRICE_LABEL": "Price",
+      "CURRENCY_LABEL": "Currency",
+      "AREA_LABEL": "Area",
+      "BEDROOMS_LABEL": "Bedrooms",
+      "BATHROOMS_LABEL": "Bathrooms",
+      "SECTION_AMENITIES": "Amenities",
+      "CREATE_SUBMIT": "Create Property",
+      "UPDATE_SUBMIT": "Save Changes"
+    },
+    "LOCATION": {
+      "GOVERNORATE": "Governorate",
+      "SELECT_GOVERNORATE": "Select Governorate",
+      "CITY": "City",
+      "SELECT_CITY": "Select City",
+      "DISTRICT": "District",
+      "SELECT_DISTRICT": "Select District",
+      "COMPOUND": "Compound (Optional)",
+      "SELECT_COMPOUND": "Select Compound (Optional)"
+    },
+    "PURPOSE": {
+      "SALE": "For Sale",
+      "RENT": "For Rent"
+    },
+    "STATUS": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "RENTED": "Rented",
+      "SOLD": "Sold",
+      "ARCHIVED": "Archived"
+    },
+    "VALIDATION": {
+      "TITLE_REQUIRED": "Title is required.",
+      "TITLE_MAXLENGTH": "Title cannot exceed 150 characters.",
+      "TYPE_REQUIRED": "Property type is required.",
+      "GOVERNORATE_REQUIRED": "Governorate is required.",
+      "CITY_REQUIRED": "City is required.",
+      "LOCATION_REQUIRED": "District is required.",
+      "PRICE_REQUIRED": "Price is required.",
+      "PRICE_POSITIVE": "Price must be greater than 0.",
+      "AREA_REQUIRED": "Area is required.",
+      "AREA_POSITIVE": "Area must be greater than 0.",
+      "BEDROOMS_MIN": "Bedrooms cannot be negative.",
+      "BEDROOMS_MAX": "Bedrooms cannot exceed 50.",
+      "BATHROOMS_MIN": "Bathrooms cannot be negative.",
+      "BATHROOMS_MAX": "Bathrooms cannot exceed 50."
+    },
+    "ERRORS": {
+      "SAVE_FAILED": "Could not save property. Please try again.",
+      "LOAD_FAILED": "Could not load property details."
+    },
+    "IMAGES": {
+      "TITLE": "Property photos",
+      "HELP": "Upload up to 10 JPEG, PNG, or WebP images. Each file must be 10 MB or smaller.",
+      "CHOOSE": "Choose photos",
+      "REMOVE": "Remove",
+      "PRIMARY": "Cover",
+      "SET_PRIMARY": "Set cover",
+      "UPLOADING": "Uploading",
+      "MAX_COUNT": "A property can have at most 10 photos.",
+      "INVALID_TYPE": "Choose a JPEG, PNG, or WebP image.",
+      "TOO_LARGE": "Each image must be 10 MB or smaller.",
+      "COMPRESSION_FAILED": "This image could not be processed.",
+      "UPLOAD_FAILED": "Photos could not be uploaded. You can retry by editing this property."
+    },
+    "DETAIL": {
+      "BACK_TO_LISTINGS": "Back to Listings",
+      "NO_DESCRIPTION": "No additional description provided for this property.",
+      "NO_AMENITIES": "No specific amenities listed for this property.",
+      "OPEN_FULL_BOOKING": "Open full viewing request page",
+      "OWNER_SLOTS_SUBTITLE": "Manage available viewing time slots and incoming requests for your property.",
+      "CONTACT_WHATSAPP": "Contact via WhatsApp",
+      "OPENING_WHATSAPP": "Opening WhatsApp...",
+      "WHATSAPP_ERROR": "Could not prepare WhatsApp contact. Please try again.",
+      "CONTACT_UNAVAILABLE": "Contact number is currently unavailable.",
+      "MAKE_OFFER": "Make Offer",
+      "OFFER_AMOUNT": "Offer Amount",
+      "OFFER_MESSAGE": "Message (optional)",
+      "SUBMIT_OFFER": "Submit Offer",
+      "CANCEL": "Cancel",
+      "OFFER_SUCCESS": "Your offer has been submitted.",
+      "OFFER_CONFLICT": "You already have an active offer on this listing.",
+      "OFFER_ERROR": "Could not submit your offer. Please try again."
+    }
+  },
+  "MY_PROPERTIES": {
+    "TITLE": "My Properties",
+    "SUBTITLE": "Manage your property listings and status.",
+    "ADD_BUTTON": "Add New Property",
+    "BEDS": "Beds",
+    "BATHS": "Baths",
+    "TABLE": {
+      "TITLE": "Property",
+      "PURPOSE": "Purpose",
+      "PRICE": "Price",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "ACTIONS": {
+      "EDIT": "Edit",
+      "PUBLISH": "Publish",
+      "REPUBLISH": "Republish",
+      "ARCHIVE": "Archive",
+      "AVAILABILITY": "Availability"
+    },
+    "PAGINATION": {
+      "PREVIOUS": "Previous",
+      "NEXT": "Next"
+    },
+    "EMPTY": {
+      "TITLE": "No properties found",
+      "DESCRIPTION": "You have not added any property listings yet."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Could not load your properties. Please try again.",
+      "ACTION_FAILED": "Could not perform this action. Please try again."
+    }
+  },
+  "LEADS": {
+    "TITLE": "Leads Inbox",
+    "SUBTITLE": "Track WhatsApp inquiries on your listings and update their status.",
+    "FILTER_ALL": "All",
+    "TABLE": {
+      "LISTING": "Listing",
+      "USER": "User",
+      "TIME": "Time",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "STATUS": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "CLOSED": "Closed"
+    },
+    "ACTIONS": {
+      "MARK_CONTACTED": "Mark Contacted",
+      "CLOSE": "Close"
+    },
+    "PAGINATION": {
+      "PREVIOUS": "Previous",
+      "NEXT": "Next"
+    },
+    "EMPTY": {
+      "TITLE": "No leads yet",
+      "DESCRIPTION": "WhatsApp inquiries on your listings will appear here."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Could not load leads. Please try again.",
+      "UPDATE_FAILED": "Could not update lead status. Please try again."
+    }
+  },
+  "MAINTENANCE": {
+    "CATEGORIES": {
+      "PLUMBING": "Plumbing",
+      "ELECTRICAL": "Electrical",
+      "HVAC": "HVAC",
+      "APPLIANCE": "Appliance",
+      "STRUCTURAL": "Structural",
+      "PEST_CONTROL": "Pest Control",
+      "GENERAL": "General"
+    },
+    "PRIORITIES": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    },
+    "STATUSES": {
+      "OPEN": "Open",
+      "ASSIGNED": "Assigned",
+      "IN_PROGRESS": "In Progress",
+      "RESOLVED": "Resolved"
+    },
+    "SORT": {
+      "CREATED_AT": "Created Date",
+      "PRIORITY": "Priority Severity",
+      "ASC": "Ascending",
+      "DESC": "Descending"
+    },
+    "FORM": {
+      "TITLE": "Submit Maintenance Request",
+      "SUBTITLE": "Report a maintenance issue for a property under your active lease.",
+      "PROPERTY_BADGE": "Property #{{ id }}",
+      "PROPERTY_ID_LABEL": "Property ID",
+      "PROPERTY_ID_PLACEHOLDER": "Enter your leased property ID",
+      "PROPERTY_ID_HINT": "An active rental contract on this property is required to submit a ticket.",
+      "CATEGORY_LABEL": "Category",
+      "CATEGORY_PLACEHOLDER": "Select a category",
+      "PRIORITY_LABEL": "Priority",
+      "TITLE_LABEL": "Issue Title",
+      "TITLE_PLACEHOLDER": "Brief summary of the issue",
+      "DESCRIPTION_LABEL": "Description",
+      "DESCRIPTION_PLACEHOLDER": "Describe the issue, affected area, and any urgent details",
+      "PREFERRED_VISIT_TIME_LABEL": "Preferred Visit Time (optional)",
+      "PREFERRED_VISIT_TIME_PLACEHOLDER": "e.g., Weekdays 18:00-20:00",
+      "SUBMIT": "Submit Ticket",
+      "SUBMITTING": "Submitting...",
+      "CANCEL": "Cancel",
+      "BACK_TO_TICKETS": "Back to Maintenance Tickets",
+      "SUCCESS": "Maintenance ticket #{{ id }} has been submitted.",
+      "VIEW_TICKETS": "View Maintenance Tickets",
+      "DISMISS": "Dismiss",
+      "VALIDATION": {
+        "PROPERTY_ID_REQUIRED": "Property ID is required.",
+        "PROPERTY_ID_POSITIVE": "Property ID must be a positive whole number.",
+        "CATEGORY_REQUIRED": "Please select a category.",
+        "PRIORITY_REQUIRED": "Please select a priority.",
+        "TITLE_REQUIRED": "Issue title is required.",
+        "TITLE_MAXLENGTH": "Issue title cannot exceed 150 characters.",
+        "DESCRIPTION_REQUIRED": "Description is required.",
+        "DESCRIPTION_MAXLENGTH": "Description cannot exceed 2000 characters.",
+        "VISIT_TIME_MAXLENGTH": "Preferred visit time cannot exceed 200 characters."
+      }
+    },
+    "PROPERTY_ENTRY": {
+      "REPORT_ISSUE": "Report Maintenance Issue",
+      "VIEW_TICKETS": "Maintenance Tickets",
+      "MODAL_TITLE": "Report Maintenance Issue",
+      "TICKETS_MODAL_TITLE": "Maintenance Tickets — Property #{{ id }}",
+      "MODAL_CLOSE": "Close modal",
+      "TICKET_SUBMITTED": "Maintenance ticket #{{ id }} has been submitted for this property.",
+      "VIEW_MY_TICKETS": "View My Tickets",
+      "DISMISS_BANNER": "Dismiss confirmation"
+    },
+    "LIST": {
+      "TITLE": "Maintenance Tickets",
+      "SUBTITLE_TENANT": "Track maintenance requests you have submitted and review status updates.",
+      "SUBTITLE_MANAGER": "Review, filter, and assign maintenance tickets across your managed properties.",
+      "SUBTITLE_STAFF": "Work through maintenance tickets assigned to you and update progress.",
+      "SUBTITLE_ADMIN": "Oversee and coordinate maintenance tickets across all properties.",
+      "PROPERTY_SCOPED_BADGE": "Property #{{ id }}",
+      "LOADING": "Loading maintenance tickets...",
+      "NO_STAFF_AVAILABLE": "No enabled maintenance staff available for assignment.",
+      "NO_ALTERNATE_STAFF": "No other enabled maintenance staff available for reassignment.",
+      "STAFF_LOAD_FAILED": "Could not load assignable maintenance staff list.",
+      "PREFERRED_VISIT_TIME": "Preferred visit:",
+      "EMPTY_TITLE": "No maintenance tickets found",
+      "EMPTY_DESCRIPTION": "No tickets match your current filters or visibility scope.",
+      "FILTERS": {
+        "PROPERTY_ID": "Property ID",
+        "PROPERTY_ID_PLACEHOLDER": "e.g. 50",
+        "INVALID_PROPERTY_ID": "Enter a positive whole number.",
+        "STATUS": "Status",
+        "STATUS_ALL": "All Statuses",
+        "PRIORITY": "Priority",
+        "PRIORITY_ALL": "All Priorities",
+        "CATEGORY": "Category",
+        "CATEGORY_ALL": "All Categories",
+        "SORT_BY": "Sort By",
+        "SORT_DIR": "Direction",
+        "RESET": "Reset Filters"
+      },
+      "COLUMNS": {
+        "PROPERTY": "Property",
+        "ASSIGNEE": "Assigned Staff",
+        "CREATED_AT": "Created",
+        "UNASSIGNED": "Unassigned"
+      },
+      "ACTIONS": {
+        "SELECT_STAFF": "Select staff...",
+        "CONFIRM_ASSIGN": "Assign",
+        "CONFIRM_REASSIGN": "Reassign",
+        "START": "Start Work",
+        "RESOLVE": "Mark Resolved",
+        "VIEW_HISTORY": "View History",
+        "DISMISS": "Dismiss"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "SUMMARY": "Page {{ page }} of {{ totalPages }} ({{ total }} tickets)"
+      },
+      "TOASTS": {
+        "ASSIGNED": "Ticket #{{ id }} assigned successfully.",
+        "REASSIGNED": "Ticket #{{ id }} reassigned successfully.",
+        "STARTED": "Ticket #{{ id }} is now in progress.",
+        "RESOLVED": "Ticket #{{ id }} has been marked as resolved."
+      }
+    },
+    "HISTORY": {
+      "TITLE": "Status History",
+      "SUBTITLE": "Ticket #{{ id }} audit timeline",
+      "LOADING": "Loading ticket history...",
+      "EMPTY": "No status history entries recorded yet.",
+      "CREATED": "Created",
+      "REASSIGNED": "Reassigned",
+      "ASSIGNED_STAFF_LABEL": "Assigned staff",
+      "CHANGED_BY_LABEL": "Changed by",
+      "RETRY": "Retry",
+      "CLOSE": "Close history panel",
+      "ARROW": "→",
+      "ERRORS": {
+        "FORBIDDEN_403": "You do not have permission to view this ticket's history.",
+        "NOT_FOUND_404": "This maintenance ticket was not found.",
+        "GENERIC": "Could not load ticket history. Please try again."
+      }
+    },
+    "ERRORS": {
+      "NO_ACTIVE_CONTRACT": "You need an active rental contract on this property to submit a maintenance ticket.",
+      "VALIDATION_400": "Please check the submitted details and try again.",
+      "UNAUTHORIZED_401": "Please sign in to access maintenance tickets.",
+      "FORBIDDEN_403": "You do not have permission to perform this action.",
+      "NOT_FOUND_404": "The requested maintenance ticket or staff member was not found.",
+      "CONFLICT_409": "This ticket status cannot be changed as requested.",
+      "LOAD_FAILED": "Could not load maintenance tickets. Please try again.",
+      "ACTION_FAILED": "Could not update the maintenance ticket. Please try again.",
+      "GENERIC": "Something went wrong while processing your request. Please try again."
+    }
+  },
+  "CONTRACTS": {
+    "LIST": {
+      "TITLE": "My Contracts",
+      "SUBTITLE": "Review your rental contracts, activate drafts, and track scheduled payments.",
+      "LOADING": "Loading contracts...",
+      "EMPTY_TITLE": "No contracts found",
+      "EMPTY_DESCRIPTION": "Rental contracts will appear here once created from an accepted offer.",
+      "LOCATION_FALLBACK": "Property #{{id}}",
+      "FILTERS": {
+        "STATUS": "Status",
+        "STATUS_ALL": "All statuses",
+        "RESET": "Reset"
+      },
+      "FIELDS": {
+        "ROLE": "Role",
+        "OWNER": "Owner",
+        "TENANT": "Tenant",
+        "PERIOD": "Lease period",
+        "MONTHLY_RENT": "Monthly rent"
+      },
+      "ROLES": {
+        "OWNER": "Owner",
+        "TENANT": "Tenant",
+        "AGENT": "Agent",
+        "ADMIN": "Admin"
+      },
+      "ACTIONS": {
+        "ACTIVATE": "Activate",
+        "VIEW_PAYMENTS": "View payments",
+        "DISMISS": "Dismiss"
+      },
+      "CONFIRM_ACTIVATE": {
+        "TITLE": "Activate contract #{{id}}?",
+        "BODY": "Activating this contract transitions it to ACTIVE and automatically generates the monthly payment schedule.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Confirm activation"
+      },
+      "TOAST": {
+        "ACTIVATED": "Contract #{{id}} has been activated and its monthly payment schedule was created."
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Could not load contracts. Please try again.",
+        "ACTIVATE_FAILED": "Could not activate the contract."
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+      }
+    },
+    "STATUSES": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed",
+      "TERMINATED": "Terminated"
+    },
+    "CREATE": {
+      "TITLE": "Create Rental Contract",
+      "SUBTITLE": "Set the rental period for the accepted offer to create a DRAFT contract.",
+      "LOADING": "Loading offer details...",
+      "BACK_TO_OFFERS": "Back to offers",
+      "OFFER_NOT_FOUND": "This offer could not be found in your offers list.",
+      "OFFER_NOT_ACCEPTED": "A contract can only be created from an ACCEPTED offer.",
+      "OFFER_NOT_RENT": "Rental contracts can only be created for RENT properties.",
+      "SUMMARY_TITLE": "Accepted Offer Summary",
+      "OFFER_ID": "Offer",
+      "PROPERTY_ID": "Property",
+      "TENANT_ID": "Tenant",
+      "MONTHLY_RENT": "Monthly rent",
+      "START_DATE": "Start date",
+      "END_DATE": "End date",
+      "SUBMIT": "Create contract",
+      "SUBMITTING": "Creating...",
+      "CANCEL": "Cancel",
+      "ERRORS": {
+        "START_REQUIRED": "Start date is required.",
+        "START_PAST": "Start date cannot be in the past.",
+        "END_REQUIRED": "End date is required.",
+        "END_BEFORE_START": "End date must be strictly after start date.",
+        "LOAD_FAILED": "Could not load offer details. Please try again.",
+        "SUBMIT_FAILED": "Could not create the contract."
+      }
+    }
+  },
+  "PAYMENTS": {
+    "LIST": {
+      "TITLE": "Payment History",
+      "SUBTITLE": "Track scheduled monthly rent installments and record simulated payments.",
+      "LOADING": "Loading payments...",
+      "EMPTY_TITLE": "No payments found",
+      "EMPTY_DESCRIPTION": "Scheduled installments will appear here once a contract is activated.",
+      "CONTRACT_BADGE": "Contract #{{id}}",
+      "FILTERS": {
+        "STATUS": "Status",
+        "STATUS_ALL": "All statuses",
+        "FROM": "Due from",
+        "TO": "Due to",
+        "RESET": "Reset"
+      },
+      "FIELDS": {
+        "PERIOD": "Billing period",
+        "DUE_DATE": "Due date",
+        "AMOUNT": "Amount",
+        "PAID_AT": "Paid on",
+        "UNPAID": "Not paid yet"
+      },
+      "ACTIONS": {
+        "RECORD_PAYMENT": "Record payment",
+        "DISMISS": "Dismiss"
+      },
+      "CONFIRM_PAY": {
+        "TITLE": "Record payment #{{id}}?",
+        "NOTE": "Simulated payment, no card details are collected or processed.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Confirm payment"
+      },
+      "TOAST": {
+        "PAID": "Payment #{{id}} has been recorded as PAID."
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Could not load payments. Please try again.",
+        "INVALID_FILTER": "Please check your date range or filter values and try again.",
+        "PAY_FAILED": "Could not record the payment."
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+      }
+    },
+    "STATUSES": {
+      "PENDING": "Pending",
+      "PAID": "Paid",
+      "OVERDUE": "Overdue"
+    }
+  },
+  "ROOMMATES": {
+    "PAGE": {
+      "TITLE": "Roommate Profile",
+      "SUBTITLE_CREATE": "Set up your roommate preferences so we can match you with compatible tenants.",
+      "SUBTITLE_VIEW": "Review your saved roommate preferences or update them anytime.",
+      "SUBTITLE_EDIT": "Update your location, budget, move-in date, or lifestyle preferences.",
+      "LOADING": "Loading your roommate profile..."
+    },
+    "STATUS": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused"
+    },
+    "SECTIONS": {
+      "LOCATION": "Preferred Location",
+      "BUDGET_AND_TIMING": "Budget & Move-in Date"
+    },
+    "VIEW": {
+      "CITY_LABEL": "Preferred City",
+      "BUDGET_LABEL": "Monthly Budget Range",
+      "MOVE_IN_LABEL": "Preferred Move-in Date",
+      "LIFESTYLE_LABEL": "Lifestyle Tags",
+      "BIO_LABEL": "Bio",
+      "BIO_EMPTY": "No bio added yet.",
+      "TAGS_EMPTY": "No lifestyle tags selected.",
+      "LAST_UPDATED": "Last updated"
+    },
+    "FORM": {
+      "CREATE_TITLE": "Create Roommate Profile",
+      "CREATE_SUBTITLE": "Tell us your preferred city, monthly budget, move-in date, and lifestyle.",
+      "EDIT_TITLE": "Edit Roommate Profile",
+      "EDIT_SUBTITLE": "Keep your roommate preferences up to date for better matches.",
+      "GOVERNORATE_LABEL": "Governorate",
+      "GOVERNORATE_PLACEHOLDER": "Select a governorate",
+      "CITY_LABEL": "City",
+      "CITY_PLACEHOLDER": "Select a city",
+      "CITY_SELECT_GOVERNORATE_FIRST": "Select a governorate first",
+      "CITY_LOADING": "Loading cities...",
+      "CITY_EMPTY": "No cities available for this governorate",
+      "CURRENCY_LABEL": "Currency",
+      "CURRENCY_EGP": "EGP",
+      "CURRENCY_USD": "USD",
+      "BUDGET_MIN_LABEL": "Minimum Monthly Budget",
+      "BUDGET_MAX_LABEL": "Maximum Monthly Budget",
+      "MOVE_IN_DATE_LABEL": "Preferred Move-in Date",
+      "LIFESTYLE_LABEL": "Lifestyle Tags",
+      "LIFESTYLE_HINT": "Choose tags that describe your living habits. Opposite tags automatically swap.",
+      "TAG_SWAPPED": "Replaced {{removed}} with {{selected}} because they cannot be combined.",
+      "BIO_LABEL": "Short Bio (optional)",
+      "BIO_PLACEHOLDER": "Share a few words about your routine, work or study schedule, and what you look for in a roommate.",
+      "BIO_COUNTER": "{{count}} / 500"
+    },
+    "TAGS": {
+      "NON_SMOKER": "Non-smoker",
+      "SMOKER": "Smoker",
+      "PET_FRIENDLY": "Pet friendly",
+      "NO_PETS": "No pets",
+      "EARLY_BIRD": "Early bird",
+      "NIGHT_OWL": "Night owl",
+      "QUIET": "Quiet",
+      "SOCIAL": "Social",
+      "TIDY": "Tidy",
+      "GUESTS_OK": "Guests OK",
+      "STUDIOUS": "Studious",
+      "WORK_FROM_HOME": "Work from home"
+    },
+    "VALIDATION": {
+      "GOVERNORATE_REQUIRED": "Please select a governorate.",
+      "CITY_REQUIRED": "Please select a city.",
+      "BUDGET_MIN_REQUIRED": "Minimum budget is required.",
+      "BUDGET_MIN_POSITIVE": "Minimum budget must be greater than 0.",
+      "BUDGET_MAX_REQUIRED": "Maximum budget is required.",
+      "BUDGET_MAX_POSITIVE": "Maximum budget must be greater than 0.",
+      "BUDGET_DECIMALS": "Budget can have at most 2 decimal places.",
+      "BUDGET_RANGE": "Maximum budget must be greater than or equal to minimum budget.",
+      "MOVE_IN_REQUIRED": "Move-in date is required.",
+      "MOVE_IN_PAST": "Move-in date must be today or in the future.",
+      "BIO_MAX_LENGTH": "Bio cannot exceed 500 characters.",
+      "CONTRADICTORY_TAGS": "Selected lifestyle tags contain a contradictory pair."
+    },
+    "ACTIONS": {
+      "CREATE_SUBMIT": "Create Profile",
+      "SAVE_CHANGES": "Save Changes",
+      "SAVING": "Saving...",
+      "EDIT_PROFILE": "Edit Profile",
+      "CANCEL": "Cancel",
+      "RETRY": "Retry"
+    },
+    "FEEDBACK": {
+      "CREATED_SUCCESS": "Your roommate profile has been created.",
+      "UPDATED_SUCCESS": "Your roommate profile has been updated."
+    },
+    "ERRORS": {
+      "LOAD_ERROR": "Could not load your roommate profile. Please try again.",
+      "LOCATIONS_LOAD_ERROR": "Could not load locations. Please try again.",
+      "ALREADY_EXISTS": "You already have a roommate profile. Loading your existing profile.",
+      "SUBMIT_ERROR": "Could not save your roommate profile. Please check your inputs and try again."
+    },
+    "SUGGESTIONS": {
+      "TITLE": "Suggested Matches",
+      "SUBTITLE": "Ranked roommate matches based on your profile preferences.",
+      "SUBNAV_PROFILE": "My Profile",
+      "SUBNAV_SUGGESTIONS": "Suggested Matches",
+      "SUBNAV_INBOX": "Messages",
+      "CONTACT_BTN": "Message",
+      "SCOPE_LABEL": "Search scope",
+      "SCOPE_CITY": "Same city",
+      "SCOPE_ALL": "All cities",
+      "MIN_SCORE_LABEL": "Minimum match score",
+      "MIN_SCORE_ANY": "Any score (0+)",
+      "MIN_SCORE_40": "40+ Fair & above",
+      "MIN_SCORE_60": "60+ Good & above",
+      "MIN_SCORE_80": "80+ Excellent only",
+      "COUNT_SUMMARY": "Showing {{from}}–{{to}} of {{total}} matches",
+      "CITY_FALLBACK": "City #{{id}}",
+      "MOVE_IN_LABEL": "Move-in",
+      "BUDGET_LABEL": "Monthly budget",
+      "CAPPED_BADGE": "Capped",
+      "SCORE_ARIA": "Compatibility score {{score}} out of 100, {{tier}}",
+      "TIERS": {
+        "EXCELLENT": "Excellent",
+        "GOOD": "Good",
+        "FAIR": "Fair",
+        "LOW": "Low"
+      },
+      "LOADING": "Loading suggested matches...",
+      "LOAD_ERROR": "Could not load suggested matches.",
+      "RETRY": "Retry",
+      "EMPTY_TITLE": "No matching roommates found",
+      "EMPTY_DESCRIPTION": "Try expanding your search to find more compatible tenants.",
+      "SEARCH_ALL_CITIES": "Search all cities",
+      "RESET_FILTERS": "Reset filters",
+      "NO_PROFILE_TITLE": "Create your roommate profile first",
+      "NO_PROFILE_DESCRIPTION": "Set up your city, budget, move-in date, and lifestyle tags to see ranked roommate matches.",
+      "NO_PROFILE_CTA": "Create roommate profile",
+      "PAUSE_PROFILE": "Pause profile",
+      "RESUME_PROFILE": "Resume profile",
+      "UPDATING_STATUS": "Updating...",
+      "PAUSED_BANNER": "Your roommate profile is paused. You are hidden from other tenants, but you can still browse matches.",
+      "TOGGLE_ERROR": "Could not update your profile visibility.",
+      "DISMISS": "Dismiss",
+      "BREAKDOWN": {
+        "TOGGLE_SHOW": "Why this score?",
+        "TOGGLE_HIDE": "Hide score details",
+        "CITY": "City match",
+        "BUDGET": "Budget compatibility",
+        "MOVE_IN": "Move-in date",
+        "LIFESTYLE": "Lifestyle habits",
+        "CONFLICT_PENALTY": "Severe lifestyle conflict penalty",
+        "CONFLICT_PENALTY_ARIA": "Conflict penalty: minus {{penalty}} points",
+        "DIFFERENT_CITY_CAP_NOTE": "Capped at {{cap}} because you are in different cities."
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+      }
+    },
+    "INBOX": {
+      "TITLE": "Roommate Messages",
+      "SUBTITLE": "Direct conversations with compatible tenants.",
+      "TOTAL_UNREAD": "{{count}} unread",
+      "BROWSE_MATCHES": "Browse matches",
+      "LOADING": "Loading conversations...",
+      "LOAD_ERROR": "Could not load your conversations. Please try again.",
+      "EMPTY_TITLE": "No messages yet",
+      "EMPTY_DESCRIPTION": "Start a conversation from your suggested matches to connect with compatible roommates.",
+      "EMPTY_CTA": "Find compatible roommates",
+      "PARTICIPANT_LABEL": "Tenant #{{id}}",
+      "UNREAD_BADGE_ARIA": "{{count}} unread messages",
+      "YOU_PREFIX": "You: ",
+      "OPEN_THREAD": "Open"
+    },
+    "CONVERSATION": {
+      "BACK_TO_INBOX": "Back to inbox",
+      "TITLE_FALLBACK": "Conversation",
+      "SUBTITLE": "Direct messages with your roommate match.",
+      "LOADING": "Loading messages...",
+      "LOAD_OLDER": "Load older messages",
+      "LOADING_OLDER": "Loading older...",
+      "EMPTY": "No messages yet. Say hello to start the conversation!",
+      "INPUT_LABEL": "Message",
+      "INPUT_PLACEHOLDER": "Write a message to your match...",
+      "CHAR_COUNTER": "{{count}} / {{max}}",
+      "SEND_BUTTON": "Send",
+      "SENDING": "Sending...",
+      "VALIDATION": {
+        "BODY_REQUIRED": "Enter a message before sending.",
+        "BODY_MAX_LENGTH": "Message cannot exceed 2000 characters."
+      },
+      "ERRORS": {
+        "NOT_FOUND": "Conversation not found.",
+        "RECIPIENT_MISSING": "No recipient specified for this conversation.",
+        "LOAD_ERROR": "Could not load messages. Please try again.",
+        "RATE_LIMITED": "You can send at most 5 messages per minute. Please wait a moment.",
+        "RECIPIENT_NOT_FOUND": "Recipient roommate profile not found.",
+        "INVALID_MESSAGE": "Message could not be sent.",
+        "SEND_FAILED": "Could not send message. Please try again."
+      }
+    }
+  },
+  "REVIEW": {
+    "FORM": {
+      "TITLE": "Rate this agent",
+      "LABEL": "Your rating",
+      "STAR": "Select {{rating}} out of 5 stars",
+      "COMMENT": "Comment (optional)",
+      "SUBMIT": "Submit review",
+      "CANCEL": "Cancel",
+      "CHOOSE_RATING": "Choose a rating from 1 to 5.",
+      "SUCCESS": "Thank you for your review.",
+      "ERROR": "Could not submit the review. Please try again."
+    }
+  },
+  "AGENTS": {
+    "REVIEW_COUNT": "{{count}} reviews",
+    "VIEW_PROFILE": "View profile",
+    "DIRECTORY": {
+      "TITLE": "Agents directory",
+      "SUBTITLE": "Browse verified agents ranked by tenant and buyer ratings.",
+      "MIN_RATING_LABEL": "Minimum rating",
+      "MIN_RATING_ALL": "All ratings",
+      "MIN_RATING_4": "4.0+ stars",
+      "MIN_RATING_3": "3.0+ stars",
+      "MIN_RATING_2": "2.0+ stars",
+      "MIN_RATING_1": "1.0+ stars",
+      "SORT_LABEL": "Sort by",
+      "SORT_RATING_DESC": "Highest rated",
+      "SORT_RATING_ASC": "Lowest rated",
+      "SORT_REVIEWS_DESC": "Most reviewed",
+      "LOADING": "Loading agents...",
+      "LOAD_ERROR": "Could not load the agents directory right now. Please try again."
+    },
+    "EMPTY": {
+      "TITLE": "No agents available yet",
+      "SUBTITLE": "Enabled agent profiles will appear here once registered.",
+      "FILTERED_TITLE": "No agents match this rating filter",
+      "FILTERED_SUBTITLE": "Try lowering the minimum rating or clearing your filters.",
+      "CLEAR_FILTERS": "Clear filters"
+    },
+    "PAGINATION": {
+      "PREVIOUS": "Previous",
+      "NEXT": "Next",
+      "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+    },
+    "PROFILE": {
+      "BACK_TO_DIRECTORY": "Back to agents directory",
+      "LOADING": "Loading agent profile...",
+      "NOT_FOUND_TITLE": "Agent profile not found",
+      "NOT_FOUND_SUBTITLE": "This profile may be unavailable or does not belong to an active agent.",
+      "LOAD_ERROR": "Could not load this agent profile right now. Please try again.",
+      "REVIEWS_HEADING": "Reviews",
+      "NO_REVIEWS_TITLE": "No reviews yet",
+      "NO_REVIEWS_SUBTITLE": "Completed viewings and contracts reviewed by tenants will appear here."
+    },
+    "DETAIL_LINK": {
+      "TITLE": "Listing agent",
+      "SUBTITLE": "View this agent's public rating summary and past client reviews.",
+      "CTA": "View agent profile"
+    }
+  }
+}

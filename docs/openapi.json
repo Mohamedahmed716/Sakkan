@@ -1,0 +1,6539 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Sakan API",
+    "description" : "Sakan Real Estate Platform REST API documentation. Provides listing, viewing, user, and authentication services. All HTTP requests may include X-Request-ID; the server echoes a valid value or generates one and returns it in the response header. Request logs include this ID.",
+    "contact" : {
+      "name" : "Sakan Support",
+      "email" : "support@sakan.com"
+    },
+    "license" : {
+      "name" : "Apache 2.0",
+      "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "name" : "Offers",
+    "description" : "Offer submission and negotiation"
+  }, {
+    "name" : "Roommate Suggestions",
+    "description" : "Ranked roommate suggestions and discoverability toggle (FR-43)"
+  }, {
+    "name" : "Agents",
+    "description" : "Public agent directory and agent profiles"
+  }, {
+    "name" : "Roommate Messaging",
+    "description" : "Direct messaging between tenants with roommate profiles"
+  }, {
+    "name" : "Payments",
+    "description" : "Rental payment recording and payment history (FR-33, FR-34)"
+  }, {
+    "name" : "Viewings",
+    "description" : "Request and manage property viewing appointments (Form 6, FR-17, FR-18)"
+  }, {
+    "name" : "Listing Reports",
+    "description" : "Report a listing and moderate submitted reports (FR-49, FR-50)"
+  }, {
+    "name" : "Viewing Slots",
+    "description" : "Owner/agent viewing availability for a property (Form 7, FR-16)"
+  }, {
+    "name" : "Leads",
+    "description" : "Lead capture, owner and agent leads inbox, and status management"
+  }, {
+    "name" : "Contracts",
+    "description" : "Rental contract creation, activation, and management (FR-30, FR-31, FR-32)"
+  }, {
+    "name" : "Maintenance Tickets",
+    "description" : "Submit and manage property maintenance tickets (FR-35, FR-36, FR-37)"
+  }, {
+    "name" : "Admin Listing Reports",
+    "description" : "Review, dismiss, or remove listings reported by users"
+  }, {
+    "name" : "Roommate Profiles",
+    "description" : "Create, retrieve, and update tenant roommate profiles (FR-41)"
+  }, {
+    "name" : "Reviews",
+    "description" : "Submit immutable feedback for eligible agents"
+  }, {
+    "name" : "Locations",
+    "description" : "Public, cascading English and Arabic location data"
+  } ],
+  "paths" : {
+    "/api/roommates/profile/me" : {
+      "get" : {
+        "tags" : [ "Roommate Profiles" ],
+        "summary" : "Get my roommate profile",
+        "description" : "Returns the authenticated tenant's roommate profile with localized city name.",
+        "operationId" : "getMyProfile",
+        "parameters" : [ {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Roommate profile returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Roommate profile not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Roommate Profiles" ],
+        "summary" : "Update my roommate profile",
+        "description" : "Updates the authenticated tenant's roommate profile.",
+        "operationId" : "updateMyProfile",
+        "parameters" : [ {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpsertRoommateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Roommate profile updated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation error, invalid city, past move-in date, or contradictory tags",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Roommate profile not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{id}" : {
+      "get" : {
+        "tags" : [ "property-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "property-controller" ],
+        "operationId" : "update",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PropertyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{id}/images/order" : {
+      "put" : {
+        "tags" : [ "Property images" ],
+        "summary" : "Reorder active property images",
+        "operationId" : "reorder",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "integer",
+                  "format" : "int64"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/viewings" : {
+      "post" : {
+        "tags" : [ "Viewings" ],
+        "summary" : "Request a property viewing",
+        "description" : "Books an available viewing slot with pessimistic locking and conflict detection",
+        "operationId" : "requestViewing",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestViewingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Viewing request created with status REQUESTED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation error (missing slotId or notes too long)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not authenticated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Role not allowed or self-booking own property",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Viewing slot or property not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Slot already has an active REQUESTED or CONFIRMED viewing",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/profile" : {
+      "post" : {
+        "tags" : [ "Roommate Profiles" ],
+        "summary" : "Create roommate profile",
+        "description" : "Creates the authenticated tenant's single roommate profile.",
+        "operationId" : "createProfile",
+        "parameters" : [ {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpsertRoommateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Roommate profile created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation error, invalid city, past move-in date, or contradictory tags",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Tenant already has a roommate profile",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/messages" : {
+      "post" : {
+        "tags" : [ "Roommate Messaging" ],
+        "summary" : "Send a roommate message",
+        "description" : "Creates a direct conversation when needed and sends a message.",
+        "operationId" : "send",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendRoommateMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Message sent",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid recipient or message body, or self-messaging",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller has no roommate profile or is not a tenant",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recipient roommate profile not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Five messages have already been sent in the last minute",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reviews" : {
+      "post" : {
+        "tags" : [ "Reviews" ],
+        "summary" : "Submit an agent review",
+        "description" : "Submit one 1–5 rating for a completed viewing or completed contract. Exactly one source ID is required.",
+        "operationId" : "submit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Review created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid source, rating, or comment",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not the tenant associated with the source",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Viewing, contract, property, or agent profile not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Source is not complete or already has a review",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports" : {
+      "post" : {
+        "tags" : [ "Listing Reports" ],
+        "summary" : "Report a published listing",
+        "description" : "Creates an open report for the published listing. Each authenticated user may have one open report per listing.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateListingReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Listing report created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "A reason is required and may not exceed 2000 characters",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Published listing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "The caller already has an open report for this listing",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties" : {
+      "get" : {
+        "tags" : [ "property-controller" ],
+        "summary" : "Browse and search properties",
+        "description" : "Public endpoint for browsing published properties with full-text search across titles and descriptions, multi-criteria filtering, sorting, and pagination",
+        "operationId" : "browse",
+        "parameters" : [ {
+          "name" : "locationId",
+          "in" : "query",
+          "description" : "Governorate, city, district, or compound location ID",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "minPrice",
+          "in" : "query",
+          "description" : "Minimum price filter",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "name" : "maxPrice",
+          "in" : "query",
+          "description" : "Maximum price filter",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "name" : "currency",
+          "in" : "query",
+          "description" : "Currency filter (e.g. EGP, USD)",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          }
+        }, {
+          "name" : "propertyTypeId",
+          "in" : "query",
+          "description" : "Property type ID",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "purpose",
+          "in" : "query",
+          "description" : "Listing purpose (SALE or RENT)",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SALE", "RENT" ]
+          }
+        }, {
+          "name" : "minBedrooms",
+          "in" : "query",
+          "description" : "Minimum bedrooms filter",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "amenityIds",
+          "in" : "query",
+          "description" : "List of required amenity IDs",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "description" : "Full-text search query across title and description (supports Arabic and English)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Page number (0-indexed)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (1 to 50)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 12
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sort field and direction (e.g. createdAt,desc; price,asc; relevance,desc)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Listings matching criteria returned successfully",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePropertySummaryResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid criteria or search parameter exceeding 100 characters",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePropertySummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "property-controller" ],
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PropertyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{propertyId}/slots" : {
+      "get" : {
+        "tags" : [ "Viewing Slots" ],
+        "summary" : "List viewing slots of a property",
+        "description" : "Public for PUBLISHED properties; ordered by start time",
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "propertyId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Slots returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ViewingSlotResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Property not found or not visible",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ViewingSlotResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Viewing Slots" ],
+        "summary" : "Add a viewing slot",
+        "description" : "Property owner or assigned agent only; property must be PUBLISHED",
+        "operationId" : "create_2",
+        "parameters" : [ {
+          "name" : "propertyId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateViewingSlotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Slot created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingSlotResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid or past time range",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingSlotResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not authenticated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingSlotResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not the property owner or assigned agent",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingSlotResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Overlaps an existing slot, or property is not PUBLISHED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingSlotResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{id}/publish" : {
+      "post" : {
+        "tags" : [ "property-controller" ],
+        "operationId" : "publish",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{id}/images" : {
+      "get" : {
+        "tags" : [ "Property images" ],
+        "summary" : "List active property images (visibility follows the property)",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PropertyImageResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Property images" ],
+        "summary" : "Upload property images (maximum 10 active)",
+        "operationId" : "upload",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "files" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string",
+                      "format" : "binary"
+                    }
+                  }
+                },
+                "required" : [ "files" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PropertyImageResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{id}/archive" : {
+      "post" : {
+        "tags" : [ "property-controller" ],
+        "operationId" : "archive",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/{id}/pay" : {
+      "post" : {
+        "tags" : [ "Payments" ],
+        "summary" : "Record a simulated payment for a PENDING or OVERDUE installment",
+        "description" : "Transitions a PENDING or OVERDUE payment to PAID and sets paidAt using the server's UTC clock (FR-33). Simulated payment: accepts no request body and no card or bank details. Restricted to BUYER_TENANT or OWNER users who are a party to that payment's contract (403 otherwise; 404 if not found). Acquires a PESSIMISTIC_WRITE row lock so concurrent or repeated pay requests cleanly return 409 Conflict without double-paying. Does not re-check contract status. Publishes a StatusChangedEvent on transition. Note: 'today' for overdue detection and 'paidAt' timestamps are always computed in UTC.",
+        "operationId" : "pay",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Payment recorded as PAID",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT/OWNER or is not a party to this payment's contract",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Payment not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Payment is already PAID",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/offers" : {
+      "post" : {
+        "tags" : [ "Offers" ],
+        "summary" : "Submit an offer on a published listing",
+        "description" : "Creates a PENDING offer for the authenticated buyer/tenant. A buyer may have only one active offer per listing. If expiresAt is omitted, the configured default expiration is used. A scheduled job moves due PENDING or COUNTERED offers to EXPIRED when expiresAt is at or before the job's UTC clock time.",
+        "operationId" : "createOffer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateOfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Offer created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid offer fields",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Only buyers/tenants may submit offers",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Listing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Listing is not published or an active offer already exists",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/tickets" : {
+      "get" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "List maintenance tickets in caller scope",
+        "description" : "Returns a paginated, filterable list of maintenance tickets scoped to the authenticated user's role.",
+        "operationId" : "listTickets",
+        "parameters" : [ {
+          "name" : "propertyId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED" ]
+          }
+        }, {
+          "name" : "priority",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH", "URGENT" ]
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PLUMBING", "ELECTRICAL", "HVAC", "APPLIANCE", "STRUCTURAL", "PEST_CONTROL", "GENERAL" ]
+          }
+        }, {
+          "name" : "sortBy",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "CREATED_AT",
+            "enum" : [ "CREATED_AT", "PRIORITY" ]
+          }
+        }, {
+          "name" : "sortDir",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "DESC",
+            "enum" : [ "ASC", "DESC" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated maintenance tickets returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseMaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid filter, sort, or pagination query parameter",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseMaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseMaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not authorized or requested an out-of-scope propertyId",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseMaintenanceTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "Submit a maintenance ticket",
+        "description" : "Creates an OPEN maintenance ticket for a property on which the authenticated tenant holds an ACTIVE rental contract.",
+        "operationId" : "submitTicket",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateMaintenanceTicketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Maintenance ticket created with status OPEN",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation error or invalid enum value",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT or has no ACTIVE contract on the property",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads" : {
+      "get" : {
+        "tags" : [ "Leads" ],
+        "summary" : "List leads inbox for owner or agent",
+        "description" : "Returns paginated leads for listings owned by or assigned to the authenticated owner/agent",
+        "operationId" : "listInbox",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Optional lead status filter (NEW, CONTACTED, CLOSED)",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NEW", "CONTACTED", "CLOSED" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Page number (0-indexed)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (1 to 50)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Leads inbox returned successfully",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseLeadResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseLeadResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Owner or agent role required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseLeadResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Leads" ],
+        "summary" : "Record a WhatsApp contact",
+        "description" : "Persists a NEW lead for a published listing and returns its WhatsApp deep link.",
+        "operationId" : "record",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordLeadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Lead recorded",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecordLeadResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid property ID",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecordLeadResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Published listing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecordLeadResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Listing has no valid contact phone",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecordLeadResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Too many lead requests",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecordLeadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contracts" : {
+      "get" : {
+        "tags" : [ "Contracts" ],
+        "summary" : "List rental contracts scoped to the caller's role",
+        "description" : "Returns paginated contracts sorted newest first. BUYER_TENANT sees contracts where they are tenant; OWNER and AGENT see contracts for properties they own or manage; ADMIN sees all contracts. Supports optional status filter (DRAFT, ACTIVE, COMPLETED, TERMINATED) and page/size pagination (default page=0, size=20, max size=100).",
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Optional contract status filter (DRAFT, ACTIVE, COMPLETED, TERMINATED)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (default 0)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (default 20, max 100)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated contracts list",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseContractResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid status filter or pagination parameters (page < 0 or size > 100)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseContractResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseContractResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller role is not allowed to list contracts",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseContractResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Contracts" ],
+        "summary" : "Create a DRAFT rental contract from an accepted offer",
+        "description" : "Converts an ACCEPTED offer into a DRAFT rental contract. Restricted to the property OWNER or assigned AGENT; enforces one contract per offer.",
+        "operationId" : "createFromOffer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateContractRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Draft contract created successfully",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request body or contract dates",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not an OWNER/AGENT or does not manage the offer's property",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Offer not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Offer is not ACCEPTED or already has a contract",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contracts/{id}/activate" : {
+      "post" : {
+        "tags" : [ "Contracts" ],
+        "summary" : "Activate a DRAFT rental contract and generate its monthly payment schedule",
+        "description" : "Transitions a DRAFT contract to ACTIVE and atomically creates its monthly payment schedule in the same transaction (FR-32). Restricted to the property OWNER or assigned AGENT of this specific property (any other owner/agent receives 403). Acquires a pessimistic write lock so concurrent or repeated activations cleanly return 409 Conflict without duplicating payments. Schedule rules: (1) full months n = MONTHS.between(startDate, endDate); (2) if startDate.plusMonths(n) < endDate, adds one additional full-rent installment (no proration) with periodEnd capped at endDate; (3) each periodStart = startDate.plusMonths(i) (no month-end drift, e.g. 31 Jan -> 28 Feb -> 31 Mar -> 30 Apr), periodEnd = min(startDate.plusMonths(i+1) - 1 day, endDate), and dueDate = periodStart; (4) all installments start PENDING with amount = monthlyRent, currency = contract currency, and paidAt = null. Contracts whose startDate is already in the past at activation time are still allowed to activate; their installments start PENDING and are subsequently marked OVERDUE by the scheduled overdue job (SCRUM-169).",
+        "operationId" : "activate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Contract activated and payment schedule created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not an OWNER/AGENT or does not manage the contract's property",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Contract not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Contract is not in DRAFT status (e.g., already ACTIVE)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Register as BUYER_TENANT, OWNER or AGENT (no token is returned)",
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Login with username and password, returns a JWT (HS256, 24 h)",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "401" : {
+            "description" : "Invalid credentials",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Too many failed login attempts; retry after the Retry-After interval.",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds before another login attempt is accepted.",
+                "style" : "simple",
+                "schema" : { }
+              }
+            },
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/exchange" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Exchange a one-time Google login code for a Sakan JWT or username registration step",
+        "operationId" : "exchangeGoogleCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoogleCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoogleExchangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/complete" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Complete a new Google account with a unique username",
+        "operationId" : "completeGoogleRegistration",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoogleRegistrationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/admin/login" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Admin sign-in (form 2): username and password of an ADMIN, returns a JWT (HS256, 24 h)",
+        "operationId" : "adminLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "401" : {
+            "description" : "Invalid credentials or account is not an enabled administrator",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Too many failed login attempts; retry after the Retry-After interval.",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds before another login attempt is accepted.",
+                "style" : "simple",
+                "schema" : { }
+              }
+            },
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users" : {
+      "get" : {
+        "tags" : [ "Admin users" ],
+        "summary" : "List users with optional filters and pagination",
+        "operationId" : "list_3",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "role",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BUYER_TENANT", "OWNER", "AGENT", "MAINTENANCE_STAFF", "ADMIN" ]
+          }
+        }, {
+          "name" : "enabled",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "username,asc"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAdminUserResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Admin users" ],
+        "summary" : "Create an enabled maintenance staff account",
+        "description" : "Creates a LOCAL account with the MAINTENANCE_STAFF role. The role is assigned by the server.",
+        "operationId" : "createMaintenanceStaff",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateMaintenanceStaffRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Maintenance staff account created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Request validation failed",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Administrator access required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Username or email is already registered",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/roles" : {
+      "post" : {
+        "tags" : [ "Admin users" ],
+        "summary" : "Grant an additional role to a user",
+        "operationId" : "grant",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoleChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/viewings/{id}/confirm" : {
+      "patch" : {
+        "tags" : [ "Viewings" ],
+        "summary" : "Confirm a requested viewing",
+        "description" : "Property owner or assigned agent only (REQUESTED -> CONFIRMED)",
+        "operationId" : "confirmViewing",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Viewing confirmed",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not authenticated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not the property owner or assigned agent",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Viewing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Invalid status transition",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/viewings/{id}/complete" : {
+      "patch" : {
+        "tags" : [ "Viewings" ],
+        "summary" : "Mark a confirmed viewing as completed",
+        "description" : "Property owner or assigned agent only (CONFIRMED -> COMPLETED)",
+        "operationId" : "completeViewing",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Viewing completed",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not authenticated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not the property owner or assigned agent",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Viewing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Invalid status transition",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/viewings/{id}/cancel" : {
+      "patch" : {
+        "tags" : [ "Viewings" ],
+        "summary" : "Cancel a viewing",
+        "description" : "Requesting buyer or property owner/assigned agent (REQUESTED/CONFIRMED -> CANCELLED)",
+        "operationId" : "cancelViewing",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Viewing cancelled",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not authenticated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not the buyer, property owner, or assigned agent",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Viewing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Invalid status transition",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ViewingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/profile/me/active" : {
+      "patch" : {
+        "tags" : [ "Roommate Suggestions" ],
+        "summary" : "Pause or resume my roommate profile discoverability",
+        "description" : "Idempotently sets whether the authenticated tenant's roommate profile appears in other users' suggestions. No-op calls do not bump updatedAt.",
+        "operationId" : "setMyProfileActive",
+        "parameters" : [ {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateRoommateActiveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Updated roommate profile returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Missing or null active field",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Caller does not have a roommate profile yet",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoommateProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/conversations/{conversationId}/read" : {
+      "patch" : {
+        "tags" : [ "Roommate Messaging" ],
+        "summary" : "Mark a roommate conversation read",
+        "operationId" : "markRead",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Conversation marked read"
+          },
+          "401" : {
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "description" : "Caller is not a participant"
+          },
+          "404" : {
+            "description" : "Conversation not found"
+          }
+        }
+      }
+    },
+    "/api/offers/{id}/reject" : {
+      "patch" : {
+        "tags" : [ "Offers" ],
+        "summary" : "Reject an offer as its authorized responding party",
+        "description" : "The listing owner or assigned agent may reject a PENDING offer. Only its buyer may reject a COUNTERED offer.",
+        "operationId" : "reject",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Offer rejected",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not authorized to respond",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Offer not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Offer is expired or already resolved",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/offers/{id}/counter" : {
+      "patch" : {
+        "tags" : [ "Offers" ],
+        "summary" : "Counter a pending offer as the listing owner or assigned agent",
+        "description" : "Moves a PENDING offer to COUNTERED. Only the property's owner or assigned agent may counter.",
+        "operationId" : "counter",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Counter offer saved",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid counter amount, currency, or expiry",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller does not manage this listing",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Offer not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Offer is expired or cannot be countered",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/offers/{id}/accept" : {
+      "patch" : {
+        "tags" : [ "Offers" ],
+        "summary" : "Accept an offer as its authorized responding party",
+        "description" : "The listing owner or assigned agent may accept a PENDING offer. Only its buyer may accept a COUNTERED offer.",
+        "operationId" : "accept",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Offer accepted",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not authorized to respond",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Offer not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Offer is expired or already resolved",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/tickets/{id}/start" : {
+      "patch" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "Start work on an assigned maintenance ticket",
+        "description" : "Transitions an ASSIGNED maintenance ticket to IN_PROGRESS. Restricted to the assigned MAINTENANCE_STAFF member.",
+        "operationId" : "startTicket",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Ticket transitioned to IN_PROGRESS",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not the assigned MAINTENANCE_STAFF member",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Maintenance ticket not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Ticket status does not allow starting work",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/tickets/{id}/resolve" : {
+      "patch" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "Resolve an in-progress maintenance ticket",
+        "description" : "Transitions an IN_PROGRESS maintenance ticket to RESOLVED. Restricted to the assigned MAINTENANCE_STAFF member.",
+        "operationId" : "resolveTicket",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Ticket transitioned to RESOLVED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not the assigned MAINTENANCE_STAFF member",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Maintenance ticket not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Ticket status does not allow resolving",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/tickets/{id}/assign" : {
+      "patch" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "Assign or reassign a maintenance ticket",
+        "description" : "Assigns an OPEN ticket (or reassigns an ASSIGNED ticket to a different staff member) to an enabled MAINTENANCE_STAFF user.",
+        "operationId" : "assignTicket",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignMaintenanceTicketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Ticket assigned with status ASSIGNED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid staffId or target user is disabled / not MAINTENANCE_STAFF",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not the property owner, assigned agent, or ADMIN",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Maintenance ticket or target staff user not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Ticket status does not allow assignment or already assigned to the same staff member",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/status" : {
+      "patch" : {
+        "tags" : [ "Leads" ],
+        "summary" : "Update lead status",
+        "description" : "Transitions a lead's status (NEW -> CONTACTED -> CLOSED) for a listing owned or managed by the actor",
+        "operationId" : "updateStatus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLeadStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Lead status updated successfully",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request body",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Owner or agent of the listing required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Lead not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Invalid lead status transition",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me/profile" : {
+      "patch" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Complete user profile with E.164 phone number and optional self-service role",
+        "operationId" : "completeProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompleteProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/enabled" : {
+      "patch" : {
+        "tags" : [ "Admin users" ],
+        "summary" : "Enable or disable a user account",
+        "operationId" : "setEnabled",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetUserEnabledRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/{id}/remove" : {
+      "patch" : {
+        "tags" : [ "Admin Listing Reports" ],
+        "summary" : "Remove a reported listing",
+        "description" : "Archives the listing instead of deleting it and closes the open report as REMOVED.",
+        "operationId" : "removeListing",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Listing archived and report closed",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Administrator access required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Report or listing not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Report is no longer open or listing cannot be archived",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/{id}/dismiss" : {
+      "patch" : {
+        "tags" : [ "Admin Listing Reports" ],
+        "summary" : "Dismiss an open listing report",
+        "description" : "Closes an open report without changing the listing status.",
+        "operationId" : "dismiss",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Report dismissed",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Administrator access required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Report not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Report is no longer open",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListingReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/viewings/my" : {
+      "get" : {
+        "tags" : [ "Viewings" ],
+        "summary" : "List my viewings",
+        "description" : "Returns paginated viewings filtered by caller role (buyer: requested viewings; owner/agent: viewings on managed properties) and optional status",
+        "operationId" : "listMyViewings",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REQUESTED", "CONFIRMED", "CANCELLED", "COMPLETED" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated viewings returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseViewingResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not authenticated",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseViewingResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Role not allowed",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseViewingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/suggestions" : {
+      "get" : {
+        "tags" : [ "Roommate Suggestions" ],
+        "summary" : "Get ranked roommate suggestions",
+        "description" : "Returns paginated, privacy-safe roommate suggestions ranked deterministically by totalScore DESC, cityScore DESC, updatedAt DESC, profileId ASC within a bounded pool of up to 500 active, enabled candidates. A paused caller (active=false) may still view suggestions read-only while remaining hidden from others. When differentCityCapApplied is true, totalScore is scaled proportionally into [0, differentCityCap] (30).",
+        "operationId" : "getSuggestions",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (default 0)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (default 20, max 50)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "name" : "scope",
+          "in" : "query",
+          "description" : "Search scope: 'city' (default when omitted) or 'all'",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "minScore",
+          "in" : "query",
+          "description" : "Minimum total compatibility score filter (0..100, default 0)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated ranked roommate suggestions returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateSuggestionResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid page, size (>50 or <1), minScore (outside 0..100), or scope",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateSuggestionResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateSuggestionResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a BUYER_TENANT",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateSuggestionResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Caller does not have a roommate profile yet",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateSuggestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/conversations" : {
+      "get" : {
+        "tags" : [ "Roommate Messaging" ],
+        "summary" : "List my roommate conversations",
+        "operationId" : "listConversations",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated conversation inbox returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateConversationResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateConversationResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a tenant",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateConversationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roommates/conversations/{conversationId}/messages" : {
+      "get" : {
+        "tags" : [ "Roommate Messaging" ],
+        "summary" : "List messages in a conversation",
+        "description" : "Only conversation participants may read its messages.",
+        "operationId" : "listMessages",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated messages returned, newest first",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller is not a participant",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateMessageResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Conversation not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseRoommateMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reviews/my/viewings" : {
+      "get" : {
+        "tags" : [ "Reviews" ],
+        "summary" : "List viewing IDs already reviewed by the caller",
+        "operationId" : "myReviewedViewings",
+        "responses" : {
+          "200" : {
+            "description" : "Viewing IDs already reviewed by the tenant",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "integer",
+                    "format" : "int64"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/property-images/{key}" : {
+      "get" : {
+        "tags" : [ "Property images" ],
+        "operationId" : "image",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/mine" : {
+      "get" : {
+        "tags" : [ "property-controller" ],
+        "operationId" : "mine",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments" : {
+      "get" : {
+        "tags" : [ "Payments" ],
+        "summary" : "Query paginated payment history with role scoping and optional filters",
+        "description" : "Returns paginated rental payments sorted by dueDate ASC (FR-34). Role scoping: BUYER_TENANT sees only payments for contracts where they are tenant; OWNER and AGENT see only payments for contracts they own or manage; ADMIN sees all payments. Filtering by a contractId outside the caller's scope returns an empty page (200 OK) without leaking contract existence. Optional filters: status (PENDING, PAID, OVERDUE), contractId, and inclusive ISO-8601 dueDate bounds 'from' and 'to' (YYYY-MM-DD in UTC). Pagination defaults to page=0, size=20 (max size=100; size > 100 or invalid filters return 400). Overdue status is updated daily in UTC by an idempotent bulk job (property sakan.payments.overdue-cron, default '0 0 2 * * *' UTC) for PENDING payments strictly before UTC today (dueDate < today UTC; payments due today remain PENDING).",
+        "operationId" : "history",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Optional payment status filter (PENDING, PAID, OVERDUE)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "contractId",
+          "in" : "query",
+          "description" : "Optional contract ID filter",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "Optional inclusive dueDate lower bound (ISO-8601 YYYY-MM-DD, UTC)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Optional inclusive dueDate upper bound (ISO-8601 YYYY-MM-DD, UTC)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (default 0)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (default 20, max 100)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Paginated payment history",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePaymentResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid filter value (status, ISO date, from > to, negative page, or size > 100)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePaymentResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePaymentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/offers/my" : {
+      "get" : {
+        "tags" : [ "Offers" ],
+        "summary" : "List the authenticated user's sent and received offers",
+        "operationId" : "myOffers",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OfferResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/tickets/{id}" : {
+      "get" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "Get a maintenance ticket by ID",
+        "description" : "Returns a single maintenance ticket if it is within the authenticated user's role visibility scope.",
+        "operationId" : "getTicketById",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Maintenance ticket returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Ticket is outside the caller's visibility scope",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Maintenance ticket not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/tickets/{id}/history" : {
+      "get" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "Get status transition history for a maintenance ticket",
+        "description" : "Returns the chronological audit trail of status transitions for a ticket in descending occurredAt, id order.",
+        "operationId" : "getTicketHistory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Maintenance ticket history returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceTicketHistoryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceTicketHistoryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Ticket is outside the caller's visibility scope",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceTicketHistoryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Maintenance ticket not found",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceTicketHistoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/staff" : {
+      "get" : {
+        "tags" : [ "Maintenance Tickets" ],
+        "summary" : "List assignable maintenance staff",
+        "description" : "Returns enabled MAINTENANCE_STAFF users (id and username only) sorted alphabetically for ticket assignment.",
+        "operationId" : "listAvailableStaff",
+        "responses" : {
+          "200" : {
+            "description" : "Enabled maintenance staff list returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceStaffOptionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceStaffOptionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller must hold OWNER, AGENT, or ADMIN role",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MaintenanceStaffOptionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations/governorates" : {
+      "get" : {
+        "tags" : [ "Locations" ],
+        "summary" : "List governorates",
+        "description" : "Returns root locations with names localized by Accept-Language.",
+        "operationId" : "governorates",
+        "parameters" : [ {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "description" : "Preferred name language; supports English and Arabic",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "ar"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Governorates returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations/districts" : {
+      "get" : {
+        "tags" : [ "Locations" ],
+        "summary" : "List districts by city",
+        "description" : "Returns only districts whose parent is the specified city.",
+        "operationId" : "districts",
+        "parameters" : [ {
+          "name" : "parentId",
+          "in" : "query",
+          "description" : "City ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "description" : "Preferred name language; supports English and Arabic",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "ar"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Districts returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "parentId is required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations/compounds" : {
+      "get" : {
+        "tags" : [ "Locations" ],
+        "summary" : "List compounds by district",
+        "description" : "Returns only compounds whose parent is the specified district.",
+        "operationId" : "compounds",
+        "parameters" : [ {
+          "name" : "parentId",
+          "in" : "query",
+          "description" : "District ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "description" : "Preferred name language; supports English and Arabic",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "ar"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Compounds returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "parentId is required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations/cities" : {
+      "get" : {
+        "tags" : [ "Locations" ],
+        "summary" : "List cities by governorate",
+        "description" : "Returns only cities whose parent is the specified governorate.",
+        "operationId" : "cities",
+        "parameters" : [ {
+          "name" : "parentId",
+          "in" : "query",
+          "description" : "Governorate ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "Accept-Language",
+          "in" : "header",
+          "description" : "Preferred name language; supports English and Arabic",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "ar"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Cities returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "parentId is required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me" : {
+      "get" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Current user, from the JWT",
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents" : {
+      "get" : {
+        "tags" : [ "Agents" ],
+        "summary" : "Browse agents directory",
+        "description" : "Returns enabled agents sorted by average rating descending by default, with optional minimum rating filter and pagination.",
+        "operationId" : "listAgents",
+        "parameters" : [ {
+          "name" : "minRating",
+          "in" : "query",
+          "description" : "Optional minimum average rating between 0 and 5",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sort order (rating,desc; rating,asc; reviews,desc)",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "rating,desc"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Page number (0-indexed)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (1 to 50)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 12
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Agents directory page returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAgentDirectoryItemResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid filter, sort, or pagination parameters",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAgentDirectoryItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{id}" : {
+      "get" : {
+        "tags" : [ "Agents" ],
+        "summary" : "Get an agent public profile",
+        "description" : "Returns public agent details, average rating, review count, and paginated review history.",
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Agent user ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Page number (0-indexed)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "Page size (1 to 50)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Agent profile returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentProfileResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid pagination parameters",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentProfileResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Agent not found or disabled",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports" : {
+      "get" : {
+        "tags" : [ "Admin Listing Reports" ],
+        "summary" : "List listing reports",
+        "description" : "Returns a paginated moderation queue filtered by report status (OPEN by default).",
+        "operationId" : "listReports",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "OPEN",
+            "enum" : [ "OPEN", "DISMISSED", "REMOVED" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Filtered reports returned",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseListingReportQueueItemResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid page or size",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseListingReportQueueItemResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseListingReportQueueItemResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Administrator access required",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseListingReportQueueItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/_probe/admin" : {
+      "get" : {
+        "tags" : [ "security-probe-controller" ],
+        "operationId" : "admin",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/properties/{propertyId}/slots/{slotId}" : {
+      "delete" : {
+        "tags" : [ "Viewing Slots" ],
+        "summary" : "Remove a viewing slot",
+        "description" : "Property owner or assigned agent only",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "propertyId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "slotId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Slot removed"
+          },
+          "403" : {
+            "description" : "Not the property owner or assigned agent"
+          },
+          "404" : {
+            "description" : "Slot not found on this property"
+          }
+        }
+      }
+    },
+    "/api/properties/{id}/images/{imageId}" : {
+      "delete" : {
+        "tags" : [ "Property images" ],
+        "summary" : "Archive a property image",
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "imageId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/roles/{role}" : {
+      "delete" : {
+        "tags" : [ "Admin users" ],
+        "summary" : "Revoke a role from a user",
+        "operationId" : "revoke",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "role",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BUYER_TENANT", "OWNER", "AGENT", "MAINTENANCE_STAFF", "ADMIN" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "UpsertRoommateProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cityId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "budgetMin" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "budgetMax" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "budgetCurrency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "moveInDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lifestyleTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NON_SMOKER", "SMOKER", "PET_FRIENDLY", "NO_PETS", "EARLY_BIRD", "NIGHT_OWL", "QUIET", "SOCIAL", "TIDY", "GUESTS_OK", "STUDIOUS", "WORK_FROM_HOME" ]
+            },
+            "uniqueItems" : true
+          },
+          "bio" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "budgetCurrency", "budgetMax", "budgetMin", "cityId", "moveInDate" ]
+      },
+      "RoommateProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "tenantId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cityId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "governorateId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cityName" : {
+            "type" : "string"
+          },
+          "budgetMin" : {
+            "type" : "number"
+          },
+          "budgetMax" : {
+            "type" : "number"
+          },
+          "budgetCurrency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "moveInDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lifestyleTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NON_SMOKER", "SMOKER", "PET_FRIENDLY", "NO_PETS", "EARLY_BIRD", "NIGHT_OWL", "QUIET", "SOCIAL", "TIDY", "GUESTS_OK", "STUDIOUS", "WORK_FROM_HOME" ]
+            },
+            "uniqueItems" : true
+          },
+          "bio" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PropertyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "SALE", "RENT" ]
+          },
+          "propertyTypeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "locationId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "bedrooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 0
+          },
+          "bathrooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 0
+          },
+          "areaSqm" : {
+            "type" : "number"
+          },
+          "amenityIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "uniqueItems" : true
+          },
+          "agentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "areaSqm", "bathrooms", "bedrooms", "currency", "locationId", "price", "propertyTypeId", "purpose", "title" ]
+      },
+      "PropertyImageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "mimeType" : {
+            "type" : "string"
+          },
+          "fileSize" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "primary" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PropertyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ownerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "agentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "SALE", "RENT" ]
+          },
+          "propertyTypeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "locationId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "bedrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bathrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "areaSqm" : {
+            "type" : "number"
+          },
+          "amenityIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "uniqueItems" : true
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "SOLD", "ARCHIVED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "locationName" : {
+            "type" : "string"
+          },
+          "amenityNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "images" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PropertyImageResponse"
+            }
+          },
+          "contactPhone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RequestViewingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "slotId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "ID of the available viewing slot to book",
+            "example" : 42
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Optional note for the property owner or agent",
+            "example" : "Prefer afternoon call before arrival",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "slotId" ]
+      },
+      "ViewingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "slotId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "buyerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "REQUESTED", "CONFIRMED", "CANCELLED", "COMPLETED" ]
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "slotStartTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "slotEndTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "propertyTitle" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SendRoommateMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "recipientId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "body" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "body", "recipientId" ]
+      },
+      "RoommateMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "conversationId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "senderId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "viewingId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "sourceValid" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "rating" ]
+      },
+      "ReviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reviewerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "agentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewingId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateListingReportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "ID of the published listing being reported",
+            "example" : 50
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "Why the listing should be reviewed",
+            "example" : "The listing appears to be fraudulent",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "propertyId", "reason" ]
+      },
+      "ListingReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reporterId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DISMISSED", "REMOVED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateViewingSlotRequest" : {
+        "type" : "object",
+        "properties" : {
+          "startTime" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Slot start (ISO-8601, UTC)",
+            "example" : "2026-12-01T10:00:00Z"
+          },
+          "endTime" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Slot end (ISO-8601, UTC), must be after startTime",
+            "example" : "2026-12-01T11:00:00Z"
+          }
+        },
+        "required" : [ "endTime", "startTime" ]
+      },
+      "ViewingSlotResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdBy" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PaymentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Payment ID",
+            "example" : 7
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Parent contract ID",
+            "example" : 42
+          },
+          "periodStart" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Billing period start date (inclusive)",
+            "example" : "2026-12-01"
+          },
+          "periodEnd" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Billing period end date (inclusive)",
+            "example" : "2026-12-31"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Payment due date (UTC date)",
+            "example" : "2026-12-01"
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Installment amount",
+            "example" : 15000.0
+          },
+          "currency" : {
+            "type" : "string",
+            "description" : "Currency code (EGP or USD)",
+            "enum" : [ "EGP", "USD" ],
+            "example" : "EGP"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Current payment status",
+            "enum" : [ "PENDING", "PAID", "OVERDUE" ],
+            "example" : "PENDING"
+          },
+          "paidAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "UTC timestamp when payment was recorded, or null if unpaid"
+          }
+        }
+      },
+      "OfferResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "buyerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "COUNTERED", "ACCEPTED", "REJECTED", "EXPIRED" ]
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "locationName" : {
+            "type" : "string"
+          },
+          "amenityNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CreateOfferRequest" : {
+        "type" : "object",
+        "properties" : {
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amount", "currency", "propertyId" ]
+      },
+      "CreateMaintenanceTicketRequest" : {
+        "type" : "object",
+        "properties" : {
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "ID of the leased property",
+            "example" : 50
+          },
+          "category" : {
+            "type" : "string",
+            "description" : "Issue category",
+            "enum" : [ "PLUMBING", "ELECTRICAL", "HVAC", "APPLIANCE", "STRUCTURAL", "PEST_CONTROL", "GENERAL" ],
+            "example" : "PLUMBING"
+          },
+          "priority" : {
+            "type" : "string",
+            "description" : "Urgency priority",
+            "enum" : [ "LOW", "MEDIUM", "HIGH", "URGENT" ],
+            "example" : "HIGH"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Short issue summary",
+            "example" : "Leaking kitchen sink pipe",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Detailed issue description",
+            "example" : "Water drips continuously from the trap under the kitchen sink.",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "preferredVisitTime" : {
+            "type" : "string",
+            "description" : "Optional tenant preferred visit window",
+            "example" : "Weekdays 18:00-20:00",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "category", "description", "priority", "propertyId", "title" ]
+      },
+      "MaintenanceTicketResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "tenantId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "assignedStaffId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "PLUMBING", "ELECTRICAL", "HVAC", "APPLIANCE", "STRUCTURAL", "PEST_CONTROL", "GENERAL" ]
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH", "URGENT" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "preferredVisitTime" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "RecordLeadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "propertyId" ]
+      },
+      "RecordLeadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "leadId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "whatsappUrl" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CreateContractRequest" : {
+        "type" : "object",
+        "properties" : {
+          "offerId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "ID of the accepted offer to convert into a contract",
+            "example" : 100
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Contract start date (today or in the future)",
+            "example" : "2026-12-01"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Contract end date (must be after startDate)",
+            "example" : "2027-12-01"
+          }
+        },
+        "required" : [ "endDate", "offerId", "startDate" ]
+      },
+      "ContractResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Contract ID",
+            "example" : 1
+          },
+          "offerId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Accepted offer ID",
+            "example" : 100
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Property ID",
+            "example" : 50
+          },
+          "ownerId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Owner/lessor user ID",
+            "example" : 10
+          },
+          "tenantId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Tenant/lessee user ID",
+            "example" : 20
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Contract start date",
+            "example" : "2026-12-01"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Contract end date",
+            "example" : "2027-12-01"
+          },
+          "monthlyRent" : {
+            "type" : "number",
+            "description" : "Agreed monthly rent",
+            "example" : 15000.0
+          },
+          "currency" : {
+            "type" : "string",
+            "description" : "Currency code (EGP or USD)",
+            "example" : "EGP"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Current lifecycle status",
+            "enum" : [ "DRAFT", "ACTIVE", "COMPLETED", "TERMINATED" ],
+            "example" : "DRAFT"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Creation timestamp"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Last update timestamp"
+          },
+          "locationName" : {
+            "type" : "string",
+            "description" : "Localised property location name"
+          },
+          "amenityNames" : {
+            "type" : "array",
+            "description" : "Localised property amenity names",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "RegisterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "username" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 3,
+            "pattern" : "^[A-Za-z0-9_.-]+$"
+          },
+          "email" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 72,
+            "minLength" : 8,
+            "pattern" : "^(?=.*[A-Za-z])(?=.*\\d).+$"
+          },
+          "phone" : {
+            "type" : "string",
+            "pattern" : "^\\+[1-9]\\d{1,14}$"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "BUYER_TENANT", "OWNER", "AGENT", "MAINTENANCE_STAFF", "ADMIN" ]
+          }
+        },
+        "required" : [ "email", "password", "phone", "role", "username" ]
+      },
+      "UserSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "username" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BUYER_TENANT", "OWNER", "AGENT", "MAINTENANCE_STAFF", "ADMIN" ]
+            },
+            "uniqueItems" : true
+          }
+        }
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "username" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "username" ]
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          }
+        }
+      },
+      "GoogleCodeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "GoogleExchangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "registrationRequired" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "tokenType" : {
+            "type" : "string"
+          }
+        }
+      },
+      "GoogleRegistrationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "username" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 3,
+            "pattern" : "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "required" : [ "code", "username" ]
+      },
+      "LoginResponse" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "tokenType" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CreateMaintenanceStaffRequest" : {
+        "type" : "object",
+        "properties" : {
+          "username" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 3,
+            "pattern" : "^[A-Za-z0-9_.-]+$"
+          },
+          "email" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 72,
+            "minLength" : 8,
+            "pattern" : "^(?=.*[A-Za-z])(?=.*\\d).+$"
+          },
+          "phone" : {
+            "type" : "string",
+            "pattern" : "^\\+[1-9]\\d{1,14}$"
+          }
+        },
+        "required" : [ "email", "password", "phone", "username" ]
+      },
+      "AdminUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "username" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "seededAdmin" : {
+            "type" : "boolean"
+          },
+          "authProvider" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RoleChangeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "BUYER_TENANT", "OWNER", "AGENT", "MAINTENANCE_STAFF", "ADMIN" ]
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "UpdateRoommateActiveRequest" : {
+        "type" : "object",
+        "description" : "Toggle whether the caller's roommate profile is active (discoverable) or paused",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "true to appear in roommate suggestions, false to pause discoverability",
+            "example" : false
+          }
+        },
+        "required" : [ "active" ]
+      },
+      "OfferActionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amount", "currency" ]
+      },
+      "AssignMaintenanceTicketRequest" : {
+        "type" : "object",
+        "properties" : {
+          "staffId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "ID of the enabled MAINTENANCE_STAFF user to assign",
+            "example" : 42
+          }
+        },
+        "required" : [ "staffId" ]
+      },
+      "UpdateLeadStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NEW", "CONTACTED", "CLOSED" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "LeadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyTitle" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "userEmail" : {
+            "type" : "string"
+          },
+          "userPhone" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NEW", "CONTACTED", "CLOSED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CompleteProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "phone" : {
+            "type" : "string",
+            "pattern" : "^\\+[1-9]\\d{1,14}$"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "BUYER_TENANT", "OWNER", "AGENT", "MAINTENANCE_STAFF", "ADMIN" ]
+          }
+        },
+        "required" : [ "phone" ]
+      },
+      "SetUserEnabledRequest" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "enabled" ]
+      },
+      "PageResponseViewingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ViewingResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseRoommateSuggestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoommateSuggestionResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RoommateScoreBreakdown" : {
+        "type" : "object",
+        "description" : "Compatibility score breakdown with per-dimension maxima and penalty details",
+        "properties" : {
+          "totalScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Final clamped compatibility score (0-100)",
+            "example" : 92
+          },
+          "cityScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "City match score",
+            "example" : 35
+          },
+          "cityMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum possible city score",
+            "example" : 35
+          },
+          "budgetScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Budget overlap/proximity score",
+            "example" : 27
+          },
+          "budgetMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum possible budget score",
+            "example" : 30
+          },
+          "moveInScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Move-in date proximity score",
+            "example" : 20
+          },
+          "moveInMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum possible move-in date score",
+            "example" : 20
+          },
+          "lifestyleScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lifestyle tags similarity score (after mild conflicts)",
+            "example" : 10
+          },
+          "lifestyleMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum possible lifestyle score",
+            "example" : 15
+          },
+          "conflictPenalty" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Total penalty deducted for severe lifestyle conflicts",
+            "example" : 0
+          },
+          "differentCityCapApplied" : {
+            "type" : "boolean",
+            "description" : "True when candidates are in different cities and totalScore is scaled into [0, differentCityCap]",
+            "example" : false
+          },
+          "differentCityCap" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Maximum totalScore allowed when differentCityCapApplied is true",
+            "example" : 30
+          }
+        }
+      },
+      "RoommateSuggestionResponse" : {
+        "type" : "object",
+        "description" : "Ranked roommate suggestion with privacy-safe profile details and score breakdown",
+        "properties" : {
+          "profileId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Roommate profile ID",
+            "example" : 42
+          },
+          "tenantId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Candidate tenant user ID",
+            "example" : 17
+          },
+          "displayName" : {
+            "type" : "string",
+            "description" : "Safe display name (username, never email or phone)",
+            "example" : "sara_m"
+          },
+          "cityId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Preferred city location ID",
+            "example" : 5
+          },
+          "cityName" : {
+            "type" : "string",
+            "description" : "Localized city name according to Accept-Language",
+            "example" : "Maadi"
+          },
+          "budgetMin" : {
+            "type" : "number",
+            "description" : "Minimum monthly budget",
+            "example" : 6000.0
+          },
+          "budgetMax" : {
+            "type" : "number",
+            "description" : "Maximum monthly budget",
+            "example" : 9000.0
+          },
+          "budgetCurrency" : {
+            "type" : "string",
+            "description" : "Budget currency code",
+            "enum" : [ "EGP", "USD" ],
+            "example" : "EGP"
+          },
+          "moveInDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Target move-in date",
+            "example" : "2027-02-01"
+          },
+          "lifestyleTags" : {
+            "type" : "array",
+            "description" : "Selected lifestyle tags",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NON_SMOKER", "SMOKER", "PET_FRIENDLY", "NO_PETS", "EARLY_BIRD", "NIGHT_OWL", "QUIET", "SOCIAL", "TIDY", "GUESTS_OK", "STUDIOUS", "WORK_FROM_HOME" ]
+            },
+            "uniqueItems" : true
+          },
+          "bio" : {
+            "type" : "string",
+            "description" : "Optional roommate bio (max 500 chars)",
+            "example" : "Quiet software engineer."
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Profile last updated timestamp (UTC)"
+          },
+          "score" : {
+            "$ref" : "#/components/schemas/RoommateScoreBreakdown",
+            "description" : "Detailed compatibility score breakdown"
+          }
+        }
+      },
+      "PageResponseRoommateConversationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoommateConversationResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RoommateConversationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "otherParticipantId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastMessage" : {
+            "$ref" : "#/components/schemas/RoommateMessageResponse"
+          },
+          "unreadCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastMessageAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PageResponseRoommateMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoommateMessageResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponsePropertySummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PropertySummaryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PropertySummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ownerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "agentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "SALE", "RENT" ]
+          },
+          "propertyTypeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "locationId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "EGP", "USD" ]
+          },
+          "bedrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bathrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "areaSqm" : {
+            "type" : "number"
+          },
+          "amenityIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "uniqueItems" : true
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "SOLD", "ARCHIVED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "locationName" : {
+            "type" : "string"
+          },
+          "amenityNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PageResponsePropertyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PropertyResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponsePaymentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseMaintenanceTicketResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MaintenanceTicketResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MaintenanceTicketHistoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ticketId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "previousStatus" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED" ]
+          },
+          "newStatus" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED" ]
+          },
+          "assignedStaffId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "changedBy" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MaintenanceStaffOptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LocationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "parentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "GOVERNORATE", "CITY", "DISTRICT", "COMPOUND" ]
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PageResponseLeadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LeadResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseContractResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContractResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AgentDirectoryItemResponse" : {
+        "type" : "object",
+        "description" : "Public agent summary entry in the agents directory",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Agent user ID",
+            "example" : 42
+          },
+          "username" : {
+            "type" : "string",
+            "description" : "Agent public username",
+            "example" : "agent_karim"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Agent contact phone number",
+            "example" : "+201012345678"
+          },
+          "averageRating" : {
+            "type" : "number",
+            "description" : "Average rating from 0.00 to 5.00; 0.00 when unrated",
+            "example" : 4.75
+          },
+          "reviewCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total number of submitted reviews",
+            "example" : 12
+          }
+        }
+      },
+      "PageResponseAgentDirectoryItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgentDirectoryItemResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AgentProfileResponse" : {
+        "type" : "object",
+        "description" : "Public agent profile with aggregate rating and paginated review history",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Agent user ID",
+            "example" : 42
+          },
+          "username" : {
+            "type" : "string",
+            "description" : "Agent public username",
+            "example" : "agent_karim"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Agent contact phone number",
+            "example" : "+201012345678"
+          },
+          "averageRating" : {
+            "type" : "number",
+            "description" : "Average rating from 0.00 to 5.00; 0.00 when unrated",
+            "example" : 4.75
+          },
+          "reviewCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total number of submitted reviews",
+            "example" : 12
+          },
+          "reviews" : {
+            "$ref" : "#/components/schemas/PageResponseAgentReviewItemResponse",
+            "description" : "Paginated review history ordered newest first"
+          }
+        }
+      },
+      "AgentReviewItemResponse" : {
+        "type" : "object",
+        "description" : "Public review item displayed on an agent profile",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Review identifier",
+            "example" : 105
+          },
+          "reviewerId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Reviewer user identifier",
+            "example" : 18
+          },
+          "reviewerName" : {
+            "type" : "string",
+            "description" : "Sanitized public reviewer display name",
+            "example" : "nadia"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Star rating between 1 and 5",
+            "example" : 5
+          },
+          "comment" : {
+            "type" : "string",
+            "description" : "Optional review comment",
+            "example" : "Very responsive and helpful during viewing."
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "UTC timestamp when the review was created"
+          }
+        }
+      },
+      "PageResponseAgentReviewItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgentReviewItemResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageResponseAdminUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminUserResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ListingReportQueueItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "propertyTitle" : {
+            "type" : "string"
+          },
+          "reporterId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DISMISSED", "REMOVED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PageResponseListingReportQueueItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ListingReportQueueItemResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "description" : "Enter JWT Bearer token to authorize requests.",
+        "name" : "bearerAuth",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+name: PR Jira key
+
+# SCRUM-13: every PR must reference a Jira key (scrum + number) in its title or branch name
+on:
+  pull_request:
+    branches: [dev, stage, main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  jira-key:
+    name: PR title has Jira key
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title or branch name
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "PR title: $TITLE"
+          echo "Branch:   $BRANCH"
+          # case-insensitive; requires SCRUM-<num> or SKN-<num> in PR title (matches pull_request_template.md)
+          if echo "$TITLE" | grep -Eiq '(scrum|skn)[-_ ]?[0-9]+'; then
+            echo "Jira key found in PR title."
+          else
+            echo "::error::PR title must contain a Jira key like 'SCRUM-10' or 'SKN-10'."
+            exit 1
+          fi

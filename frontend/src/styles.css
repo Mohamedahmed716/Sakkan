@@ -1,2 +1,27 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles and Tailwind CSS v4 configuration */
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html.dark select {
+    color-scheme: dark;
+  }
+
+  html.dark select option,
+  html.dark select optgroup {
+    background-color: var(--color-slate-800);
+    color: var(--color-slate-100);
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100;
+  }
+}
