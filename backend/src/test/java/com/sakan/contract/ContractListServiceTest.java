@@ -3,8 +3,10 @@ package com.sakan.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -98,7 +100,7 @@ class ContractListServiceTest {
         assertThat(response.content()).hasSize(1);
         assertThat(response.content().getFirst().id()).isEqualTo(1L);
         assertThat(response.content().getFirst().tenantId()).isEqualTo(20L);
-        verifyNoInteractions(propertyOwnershipChecker);
+        verify(propertyOwnershipChecker, never()).findManagedPropertyIds(anyLong());
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
         verify(contractRepository).findByTenantIdAndOptionalStatus(eq(20L), isNull(), pageableCaptor.capture());
@@ -142,7 +144,7 @@ class ContractListServiceTest {
 
         assertThat(response.content()).hasSize(1);
         assertThat(response.totalElements()).isEqualTo(1);
-        verifyNoInteractions(propertyOwnershipChecker);
+        verify(propertyOwnershipChecker, never()).findManagedPropertyIds(anyLong());
         verify(contractRepository).findByOptionalStatus(eq(ContractStatus.ACTIVE), any(Pageable.class));
     }
 

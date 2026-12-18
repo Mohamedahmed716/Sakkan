@@ -47,10 +47,16 @@ public class OfferService {
     private final StatusTransitionService statusTransitionService;
     private final Clock clock;
     private LocalisedCatalogLookup catalogLookup;
+    private com.sakan.property.service.PropertyService propertyService;
 
     @Autowired(required = false)
     public void setCatalogLookup(LocalisedCatalogLookup catalogLookup) {
         this.catalogLookup = catalogLookup;
+    }
+
+    @Autowired(required = false)
+    public void setPropertyService(com.sakan.property.service.PropertyService propertyService) {
+        this.propertyService = propertyService;
     }
 
     @Autowired
@@ -106,19 +112,37 @@ public class OfferService {
             throw new ForbiddenOperationException("Only buyers, owners, or agents can view offers");
         }
         java.util.Map<Long, Offer> results = new java.util.LinkedHashMap<>();
+        java.util.Map<Long, com.sakan.property.domain.PropertyPurpose> purposesByPropertyId = new java.util.HashMap<>();
         if (actor.hasRole(AuthenticatedUser.BUYER_TENANT)) {
             offerRepository.findByBuyerIdAndArchivedFalseOrderByCreatedAtDesc(actor.id())
                     .forEach(offer -> results.put(offer.getId(), offer));
         }
         if (actor.canManageListings()) {
-            var propertyIds = propertyRepository.findByOwnerIdOrAgentId(actor.id(), actor.id()).stream()
-                    .map(com.sakan.property.domain.Property::getId).toList();
+            var managedProperties = propertyRepository.findByOwnerIdOrAgentId(actor.id(), actor.id());
+            var propertyIds = new java.util.ArrayList<Long>(managedProperties.size());
+            for (var p : managedProperties) {
+                propertyIds.add(p.getId());
+                if (p.getPurpose() != null) {
+                    purposesByPropertyId.put(p.getId(), p.getPurpose());
+                }
+            }
             if (!propertyIds.isEmpty()) {
                 offerRepository.findByPropertyIdInAndArchivedFalseOrderByCreatedAtDesc(propertyIds)
                         .forEach(offer -> results.put(offer.getId(), offer));
             }
         }
-        return results.values().stream().map(this::toOfferActionResponse).toList();
+        if (propertyService != null && !results.isEmpty()) {
+            java.util.Set<Long> missingPropertyIds = results.values().stream()
+                    .map(Offer::getPropertyId)
+                    .filter(id -> id != null && !purposesByPropertyId.containsKey(id))
+                    .collect(java.util.stream.Collectors.toSet());
+            if (!missingPropertyIds.isEmpty()) {
+                purposesByPropertyId.putAll(propertyService.findPurposesByIds(missingPropertyIds));
+            }
+        }
+        return results.values().stream()
+                .map(offer -> toOfferActionResponse(offer, purposesByPropertyId.get(offer.getPropertyId())))
+                .toList();
     }
 
     public OfferResponse counterOffer(Long offerId, OfferActionRequest request, AuthenticatedUser actor) {
@@ -254,13 +278,22 @@ public class OfferService {
         return new OfferResponse(offer.getId(), offer.getPropertyId(), offer.getBuyerId(),
                 offer.getAmount(), offer.getCurrency(), offer.getMessage(), offer.getStatus(),
                 offer.getExpiresAt(), offer.getCreatedAt(), offer.getUpdatedAt(),
-                locationName, amenityNames);
+                locationName, amenityNames, property != null ? property.getPurpose() : null);
     }
 
     /** Maps offers created by the offer-action endpoints without requiring property lookup data. */
     private OfferResponse toOfferActionResponse(Offer offer) {
+        com.sakan.property.domain.PropertyPurpose purpose = null;
+        if (propertyService != null && offer.getPropertyId() != null) {
+            purpose = propertyService.findPurposesByIds(List.of(offer.getPropertyId())).get(offer.getPropertyId());
+        }
+        return toOfferActionResponse(offer, purpose);
+    }
+
+    private OfferResponse toOfferActionResponse(Offer offer, com.sakan.property.domain.PropertyPurpose purpose) {
         return new OfferResponse(offer.getId(), offer.getPropertyId(), offer.getBuyerId(),
                 offer.getAmount(), offer.getCurrency(), offer.getMessage(), offer.getStatus(),
-                offer.getExpiresAt(), offer.getCreatedAt(), offer.getUpdatedAt());
+                offer.getExpiresAt(), offer.getCreatedAt(), offer.getUpdatedAt(),
+                null, List.of(), purpose);
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +58,7 @@ public class PropertyService implements PropertyReviewEligibility {
     private final PropertyImageRepository imageRepository;
     private LocalisedCatalogLookup catalogLookup;
     private UserService userService;
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired(required = false)
     public void setCatalogLookup(LocalisedCatalogLookup catalogLookup) {
@@ -66,6 +68,11 @@ public class PropertyService implements PropertyReviewEligibility {
     @Autowired(required = false)
     public void setUserService(UserService userService) {
         this.userService = userService;
+    }
+
+    @Autowired(required = false)
+    public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Autowired
@@ -103,9 +110,16 @@ public class PropertyService implements PropertyReviewEligibility {
     @Transactional(readOnly = true)
     public PageResponse<PropertySummaryResponse> browse(PropertySearchCriteria criteria) {
         Sort sort = sortValidator.validateAndBuildSort(criteria.sort());
-        Pageable pageable = (sort.getOrderFor("relevance") != null)
-                ? PageRequest.of(criteria.page(), criteria.size(), Sort.unsorted())
-                : PageRequest.of(criteria.page(), criteria.size(), sort);
+        boolean hasQuery = criteria.q() != null && !criteria.q().isBlank();
+        Pageable pageable;
+        if (sort.getOrderFor("relevance") != null) {
+            pageable = hasQuery
+                    ? PageRequest.of(criteria.page(), criteria.size(), Sort.unsorted())
+                    : PageRequest.of(criteria.page(), criteria.size(),
+                            Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        } else {
+            pageable = PageRequest.of(criteria.page(), criteria.size(), sort);
+        }
 
         Specification<Property> spec = PropertySpecifications.isPublished();
 
@@ -164,24 +178,55 @@ public class PropertyService implements PropertyReviewEligibility {
         if (!actor.canManageListings()) {
             throw new ForbiddenOperationException("Only owners and agents can create listings");
         }
+        validateCatalogReferences(request);
+        Long resolvedAgentId = resolveAssignedAgentId(request != null ? request.agentId() : null, actor, null);
         Property property = mapper.toEntity(request);
         property.setOwnerId(actor.id());
-        if (actor.hasRole(AuthenticatedUser.AGENT)) {
-            property.setAgentId(actor.id());
-        }
+        property.setAgentId(resolvedAgentId);
         property.setStatus(PropertyStatus.DRAFT);
         Property saved = repository.save(property);
         log.info("Property {} created by user {}", saved.getId(), actor.id());
         return mapper.toResponse(saved);
     }
 
-    public record PropertyOwnership(Long ownerId, Long agentId) {
+    public record PropertyOwnership(
+            Long ownerId,
+            Long agentId,
+            com.sakan.property.domain.PropertyPurpose purpose,
+            PropertyStatus status,
+            com.sakan.common.domain.Currency currency) {
+        public PropertyOwnership(Long ownerId, Long agentId) {
+            this(ownerId, agentId, com.sakan.property.domain.PropertyPurpose.RENT, PropertyStatus.PUBLISHED, null);
+        }
     }
 
     @Transactional(readOnly = true)
     public Optional<PropertyOwnership> findOwnership(Long id) {
         return repository.findById(id)
-                .map(p -> new PropertyOwnership(p.getOwnerId(), p.getAgentId()));
+                .map(p -> new PropertyOwnership(
+                        p.getOwnerId(), p.getAgentId(), p.getPurpose(), p.getStatus(), p.getCurrency()));
+    }
+
+    /** Batch lookup of property purposes by IDs so cross-module callers (e.g. OfferService) avoid N+1 queries. */
+    @Transactional(readOnly = true)
+    public Map<Long, com.sakan.property.domain.PropertyPurpose> findPurposesByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, com.sakan.property.domain.PropertyPurpose> result = new HashMap<>();
+        repository.findAllById(ids).forEach(p -> result.put(p.getId(), p.getPurpose()));
+        return result;
+    }
+
+    /** Batch lookup of property titles by IDs so cross-module callers (e.g. ContractService) avoid N+1 queries. */
+    @Transactional(readOnly = true)
+    public Map<Long, String> findTitlesByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> result = new HashMap<>();
+        repository.findAllById(ids).forEach(p -> result.put(p.getId(), p.getTitle()));
+        return result;
     }
 
     @Override
@@ -203,6 +248,8 @@ public class PropertyService implements PropertyReviewEligibility {
     public PropertyResponse getById(Long id, AuthenticatedUser viewer) {
         Property property = findOrThrow(id);
         boolean visible = property.getStatus() == PropertyStatus.PUBLISHED
+                || property.getStatus() == PropertyStatus.RENTED
+                || property.getStatus() == PropertyStatus.SOLD
                 || (viewer != null && (viewer.hasRole(AuthenticatedUser.ADMIN) || isManager(property, viewer)));
         if (!visible) {
             throw notFound(id);
@@ -259,6 +306,10 @@ public class PropertyService implements PropertyReviewEligibility {
             throw new InvalidStatusTransitionException(
                     "A " + property.getStatus() + " listing cannot be edited");
         }
+        validateCatalogReferences(request);
+        if (request != null && request.agentId() != null) {
+            property.setAgentId(resolveAssignedAgentId(request.agentId(), actor, property.getAgentId()));
+        }
         mapper.updateEntity(request, property);
         return mapper.toResponse(repository.save(property));
     }
@@ -275,11 +326,85 @@ public class PropertyService implements PropertyReviewEligibility {
         Property property = findOrThrow(id);
         requireManager(property, actor);
         PropertyStatus current = property.getStatus();
+        enforceRepublishGuards(id, current, target);
         statusTransitionService.transition("Property", id, current, target, "user:" + actor.id(),
                 PROPERTY_TRANSITIONS, property::setStatus);
         Property saved = repository.save(property);
         log.info("Property {} moved {} -> {} by user {}", id, current, target, actor.id());
         return mapper.toResponse(saved);
+    }
+
+    private void enforceRepublishGuards(Long propertyId, PropertyStatus current, PropertyStatus target) {
+        if (jdbcTemplate == null || target != PropertyStatus.PUBLISHED) {
+            return;
+        }
+        if (current == PropertyStatus.ARCHIVED) {
+            Boolean moderated = jdbcTemplate.queryForObject(
+                    "SELECT EXISTS (SELECT 1 FROM listing_report WHERE property_id = ? AND status = 'REMOVED')",
+                    Boolean.class, propertyId);
+            if (Boolean.TRUE.equals(moderated)) {
+                throw new InvalidStatusTransitionException(
+                        "A listing removed by moderation cannot be republished");
+            }
+        }
+        if (current == PropertyStatus.RENTED) {
+            Boolean hasActiveContract = jdbcTemplate.queryForObject(
+                    "SELECT EXISTS (SELECT 1 FROM contract WHERE property_id = ? AND status = 'ACTIVE')",
+                    Boolean.class, propertyId);
+            if (Boolean.TRUE.equals(hasActiveContract)) {
+                throw new InvalidStatusTransitionException(
+                        "A rented listing with an active contract cannot be republished");
+            }
+        }
+    }
+
+    private Long resolveAssignedAgentId(Long requestedAgentId, AuthenticatedUser actor, Long existingAgentId) {
+        if (requestedAgentId != null) {
+            if (userService != null) {
+                var agentUser = userService.findById(requestedAgentId)
+                        .filter(com.sakan.user.domain.User::isEnabled)
+                        .filter(u -> u.getRoles().stream()
+                                .anyMatch(r -> r.getName() == com.sakan.user.domain.RoleName.AGENT))
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Assigned agent " + requestedAgentId + " must be an active AGENT user"));
+                return agentUser.getId();
+            }
+            return requestedAgentId;
+        }
+        if (existingAgentId != null) {
+            return existingAgentId;
+        }
+        return actor.hasRole(AuthenticatedUser.AGENT) ? actor.id() : null;
+    }
+
+    private void validateCatalogReferences(PropertyRequest request) {
+        if (jdbcTemplate == null || request == null) {
+            return;
+        }
+        List<String> locTypes = jdbcTemplate.queryForList(
+                "SELECT location_type FROM location WHERE id = ?", String.class, request.locationId());
+        if (locTypes.isEmpty()) {
+            throw new IllegalArgumentException("Location " + request.locationId() + " does not exist");
+        }
+        String locType = locTypes.getFirst();
+        if (!"DISTRICT".equals(locType) && !"COMPOUND".equals(locType)) {
+            throw new IllegalArgumentException("Property location must be a DISTRICT or COMPOUND, not " + locType);
+        }
+        Boolean typeExists = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM property_type WHERE id = ?)", Boolean.class, request.propertyTypeId());
+        if (!Boolean.TRUE.equals(typeExists)) {
+            throw new IllegalArgumentException("Property type " + request.propertyTypeId() + " does not exist");
+        }
+        if (request.amenityIds() != null && !request.amenityIds().isEmpty()) {
+            String placeholders = String.join(",", java.util.Collections.nCopies(request.amenityIds().size(), "?"));
+            Long count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM amenity WHERE id IN (" + placeholders + ")",
+                    Long.class,
+                    request.amenityIds().toArray());
+            if (count == null || count != request.amenityIds().size()) {
+                throw new IllegalArgumentException("One or more amenityIds do not exist");
+            }
+        }
     }
 
     private Property findOrThrow(Long id) {

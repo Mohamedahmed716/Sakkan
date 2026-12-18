@@ -384,6 +384,10 @@ export class CreateContractFormComponent implements OnInit {
           this.unavailableKey.set('CONTRACTS.CREATE.OFFER_NOT_ACCEPTED');
           return;
         }
+        if (match.propertyPurpose && match.propertyPurpose !== 'RENT') {
+          this.unavailableKey.set('CONTRACTS.CREATE.OFFER_NOT_RENT');
+          return;
+        }
         this.offer.set(match);
       },
       error: () => {

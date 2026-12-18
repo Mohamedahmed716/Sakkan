@@ -112,13 +112,25 @@
         <div class="inline-flex rounded-lg shadow-2xs">
           <button
             type="button"
+            (click)="currency.set(null)"
+            [class]="
+              currency() === null
+                ? 'bg-slate-800 text-white dark:bg-emerald-600'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            "
+            class="cursor-pointer rounded-s-lg ps-2.5 pe-2.5 py-1 text-xs font-semibold transition"
+          >
+            {{ 'LISTINGS.FILTERS.ANY' | transloco }}
+          </button>
+          <button
+            type="button"
             (click)="currency.set('EGP')"
             [class]="
               currency() === 'EGP'
                 ? 'bg-slate-800 text-white dark:bg-emerald-600'
                 : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
             "
-            class="cursor-pointer rounded-s-lg ps-2.5 pe-2.5 py-1 text-xs font-semibold transition"
+            class="cursor-pointer ps-2.5 pe-2.5 py-1 text-xs font-semibold transition"
           >
             EGP
           </button>

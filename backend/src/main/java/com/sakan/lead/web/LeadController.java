@@ -17,8 +17,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sakan.common.exception.RateLimitExceededException;
 import com.sakan.common.response.PageResponse;
 import com.sakan.common.security.CurrentUserProvider;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.concurrent.ConcurrentHashMap;
 import com.sakan.lead.domain.LeadStatus;
 import com.sakan.lead.dto.LeadResponse;
 import com.sakan.lead.dto.RecordLeadRequest;
@@ -39,8 +45,12 @@ import jakarta.validation.Valid;
 @Tag(name = "Leads", description = "Lead capture, owner and agent leads inbox, and status management")
 public class LeadController {
 
+    private static final int MAX_LEADS_PER_MINUTE = 20;
+    private static final long LEAD_WINDOW_SECONDS = 60L;
+
     private final LeadService leadService;
     private final CurrentUserProvider currentUser;
+    private final ConcurrentHashMap<String, Deque<Instant>> leadRateWindows = new ConcurrentHashMap<>();
 
     public LeadController(LeadService leadService, CurrentUserProvider currentUser) {
         this.leadService = leadService;
@@ -53,10 +63,29 @@ public class LeadController {
     @ApiResponse(responseCode = "400", description = "Invalid property ID")
     @ApiResponse(responseCode = "404", description = "Published listing not found")
     @ApiResponse(responseCode = "409", description = "Listing has no valid contact phone")
-    public ResponseEntity<RecordLeadResponse> record(@Valid @RequestBody RecordLeadRequest request) {
+    @ApiResponse(responseCode = "429", description = "Too many lead requests")
+    public ResponseEntity<RecordLeadResponse> record(@Valid @RequestBody RecordLeadRequest request,
+                                                     HttpServletRequest httpRequest) {
+        enforceLeadRateLimit(httpRequest);
         Long visitorId = currentUser.find().map(user -> user.id()).orElse(null);
         RecordLeadResponse response = leadService.record(request.propertyId(), visitorId);
         return ResponseEntity.created(URI.create("/api/leads/" + response.leadId())).body(response);
+    }
+
+    private void enforceLeadRateLimit(HttpServletRequest request) {
+        String key = request != null && request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
+        Instant now = Instant.now();
+        Instant cutoff = now.minusSeconds(LEAD_WINDOW_SECONDS);
+        Deque<Instant> timestamps = leadRateWindows.computeIfAbsent(key, k -> new ArrayDeque<>());
+        synchronized (timestamps) {
+            while (!timestamps.isEmpty() && timestamps.peekFirst().isBefore(cutoff)) {
+                timestamps.pollFirst();
+            }
+            if (timestamps.size() >= MAX_LEADS_PER_MINUTE) {
+                throw new RateLimitExceededException("Too many WhatsApp contact requests. Please try again shortly.");
+            }
+            timestamps.addLast(now);
+        }
     }
 
     @Operation(

@@ -48,6 +48,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public AdminUserResponse grantRole(long actorId, long targetId, RoleName role) {
         User current = requireUser(targetId);
+        if (current.isSeededAdmin()) throw new ForbiddenOperationException("The seeded admin cannot be demoted or changed");
         if (current.getRoles().stream().anyMatch(r -> r.getName() == role)) return mapper.toResponse(current);
         return mapper.toResponse(userService.grantRole(targetId, role, actorId));
     }
@@ -62,6 +63,18 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (role == RoleName.ADMIN && userService.countByRole(RoleName.ADMIN) <= 1)
             throw new RoleConflictException("The last admin cannot be demoted");
         return mapper.toResponse(userService.revokeRole(targetId, role));
+    }
+
+    @Override
+    public AdminUserResponse setEnabled(long actorId, long targetId, boolean enabled) {
+        User current = requireUser(targetId);
+        if (current.isSeededAdmin()) {
+            throw new ForbiddenOperationException("The seeded admin cannot be disabled");
+        }
+        if (!enabled && actorId == targetId) {
+            throw new ForbiddenOperationException("An admin cannot disable themselves");
+        }
+        return mapper.toResponse(userService.setEnabled(targetId, enabled));
     }
 
     @Override

@@ -109,6 +109,7 @@
       "SELECT_DISTRICT": "Select District",
       "SELECT_COMPOUND": "Select Compound",
       "PRICE_RANGE": "Price Range",
+      "ANY": "Any",
       "MIN_PRICE": "Min Price",
       "MAX_PRICE": "Max Price",
       "TYPE": "Property Type",
@@ -629,6 +630,8 @@
       },
       "FIELDS": {
         "ROLE": "Role",
+        "OWNER": "Owner",
+        "TENANT": "Tenant",
         "PERIOD": "Lease period",
         "MONTHLY_RENT": "Monthly rent"
       },
@@ -675,6 +678,7 @@
       "BACK_TO_OFFERS": "Back to offers",
       "OFFER_NOT_FOUND": "This offer could not be found in your offers list.",
       "OFFER_NOT_ACCEPTED": "A contract can only be created from an ACCEPTED offer.",
+      "OFFER_NOT_RENT": "Rental contracts can only be created for RENT properties.",
       "SUMMARY_TITLE": "Accepted Offer Summary",
       "OFFER_ID": "Offer",
       "PROPERTY_ID": "Property",

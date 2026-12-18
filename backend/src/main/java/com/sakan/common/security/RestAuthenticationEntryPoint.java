@@ -12,9 +12,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
-    private static final String BODY =
-            "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication required\"}";
-
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
@@ -22,6 +19,11 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setHeader("WWW-Authenticate", "Bearer");
         response.setContentType("application/problem+json");
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.getWriter().write(BODY);
+        String instance = request != null && request.getRequestURI() != null
+                ? request.getRequestURI().replace("\"", "\\\"")
+                : "";
+        response.getWriter().write(
+                "{\"type\":\"https://api.sakan.com/errors/unauthorized\",\"title\":\"Unauthorized\","
+                        + "\"status\":401,\"detail\":\"Authentication required\",\"instance\":\"" + instance + "\"}");
     }
 }

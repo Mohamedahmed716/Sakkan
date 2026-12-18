@@ -1,9 +1,14 @@
 package com.sakan.viewing.service;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,9 +21,10 @@ import com.sakan.common.security.AuthenticatedUser;
 import com.sakan.property.domain.PropertyStatus;
 import com.sakan.property.dto.PropertyResponse;
 import com.sakan.property.service.PropertyService;
+import com.sakan.viewing.domain.ViewingSlot;
 import com.sakan.viewing.dto.CreateViewingSlotRequest;
 import com.sakan.viewing.dto.ViewingSlotResponse;
-import com.sakan.viewing.domain.ViewingSlot;
+import com.sakan.viewing.repository.ViewingRepository;
 import com.sakan.viewing.repository.ViewingSlotRepository;
 
 @Service
@@ -30,14 +36,31 @@ public class ViewingSlotServiceImpl implements ViewingSlotService {
     private final ViewingSlotRepository slotRepository;
     private final PropertyService propertyService;
     private final ViewingSlotMapper mapper;
+    private final Clock clock;
+    private ViewingRepository viewingRepository;
+
+    @Autowired(required = false)
+    public void setViewingRepository(ViewingRepository viewingRepository) {
+        this.viewingRepository = viewingRepository;
+    }
+
+    @Autowired
+    public ViewingSlotServiceImpl(
+            ViewingSlotRepository slotRepository,
+            PropertyService propertyService,
+            ViewingSlotMapper mapper,
+            Clock clock) {
+        this.slotRepository = slotRepository;
+        this.propertyService = propertyService;
+        this.mapper = mapper;
+        this.clock = clock;
+    }
 
     public ViewingSlotServiceImpl(
             ViewingSlotRepository slotRepository,
             PropertyService propertyService,
             ViewingSlotMapper mapper) {
-        this.slotRepository = slotRepository;
-        this.propertyService = propertyService;
-        this.mapper = mapper;
+        this(slotRepository, propertyService, mapper, Clock.systemUTC());
     }
 
     @Override
@@ -45,6 +68,9 @@ public class ViewingSlotServiceImpl implements ViewingSlotService {
         requireListingRole(actor);
         if (!request.endTime().isAfter(request.startTime())) {
             throw new IllegalArgumentException("endTime must be after startTime");
+        }
+        if (!request.startTime().isAfter(Instant.now(clock))) {
+            throw new IllegalArgumentException("startTime must be in the future");
         }
 
         PropertyResponse property = propertyService.getById(propertyId, actor);
@@ -64,7 +90,14 @@ public class ViewingSlotServiceImpl implements ViewingSlotService {
         slot.setCreatedBy(actor.id());
         slot.setStartTime(request.startTime());
         slot.setEndTime(request.endTime());
-        ViewingSlot saved = slotRepository.save(slot);
+        ViewingSlot saved;
+        try {
+            saved = slotRepository.save(slot);
+            slotRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new SlotConflictException(
+                    "Viewing slot overlaps with an existing slot on property " + propertyId);
+        }
         log.info("Viewing slot {} created on property {} by user {}", saved.getId(), propertyId, actor.id());
         return mapper.toResponse(saved);
     }
@@ -73,8 +106,21 @@ public class ViewingSlotServiceImpl implements ViewingSlotService {
     @Transactional(readOnly = true)
     public List<ViewingSlotResponse> listSlotsForProperty(Long propertyId, AuthenticatedUser viewer) {
         // Reuses M2's visibility rules: 404 unless PUBLISHED or the viewer manages the property.
-        propertyService.getById(propertyId, viewer);
-        return slotRepository.findByPropertyIdOrderByStartTimeAsc(propertyId).stream()
+        PropertyResponse property = propertyService.getById(propertyId, viewer);
+        boolean viewerIsManager = viewer != null
+                && (viewer.id().equals(property.ownerId()) || viewer.id().equals(property.agentId()));
+        List<ViewingSlot> allSlots = slotRepository.findByPropertyIdOrderByStartTimeAsc(propertyId);
+        if (viewerIsManager) {
+            return allSlots.stream().map(mapper::toResponse).toList();
+        }
+        Instant now = Instant.now(clock);
+        Set<Long> occupied = viewingRepository != null
+                ? new HashSet<>(viewingRepository.findOccupiedSlotIdsByPropertyId(
+                        propertyId, ViewingConflictChecker.ACTIVE_STATUSES))
+                : Set.of();
+        return allSlots.stream()
+                .filter(s -> s.getStartTime() == null || s.getStartTime().isAfter(now))
+                .filter(s -> !occupied.contains(s.getId()))
                 .map(mapper::toResponse)
                 .toList();
     }
@@ -87,6 +133,11 @@ public class ViewingSlotServiceImpl implements ViewingSlotService {
         ViewingSlot slot = slotRepository.findByIdAndPropertyId(slotId, propertyId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Viewing slot " + slotId + " not found on property " + propertyId));
+        if (viewingRepository != null
+                && viewingRepository.existsBySlotIdAndStatusIn(slotId, ViewingConflictChecker.ACTIVE_STATUSES)) {
+            throw new SlotConflictException(
+                    "Cannot delete viewing slot " + slotId + " because it has associated viewings");
+        }
         try {
             slotRepository.delete(slot);
             slotRepository.flush();

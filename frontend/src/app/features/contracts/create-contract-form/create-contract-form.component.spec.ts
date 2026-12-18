@@ -68,6 +68,7 @@ describe('CreateContractFormComponent (SCRUM-180)', () => {
         BACK_TO_OFFERS: 'Back to offers',
         OFFER_NOT_FOUND: 'Offer not found or unavailable.',
         OFFER_NOT_ACCEPTED: 'Contracts can only be created from an ACCEPTED offer.',
+        OFFER_NOT_RENT: 'Rental contracts can only be created for RENT properties.',
         SUMMARY_TITLE: 'Accepted Offer Summary',
         OFFER_ID: 'Offer',
         PROPERTY_ID: 'Property',
@@ -105,8 +106,9 @@ describe('CreateContractFormComponent (SCRUM-180)', () => {
       imports: [
         CreateContractFormComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: enTranslations },
+          langs: { en: enTranslations, ar: {} },
           translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: 'en' },
+          preloadLangs: true,
         }),
       ],
       providers: [
@@ -152,6 +154,12 @@ describe('CreateContractFormComponent (SCRUM-180)', () => {
     await createComponent({ offerId: '999' });
     expect(fixture.nativeElement.querySelector('[data-testid="create-contract-form"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="offer-unavailable"]').textContent).toContain('not found');
+
+    TestBed.resetTestingModule();
+    const saleOffer: OfferSummary = { ...acceptedOffer, id: 102, propertyPurpose: 'SALE' };
+    await createComponent({ offerId: '102' }, [acceptedOffer, pendingOffer, saleOffer]);
+    expect(fixture.nativeElement.querySelector('[data-testid="create-contract-form"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="offer-unavailable"]').textContent).toContain('RENT');
   });
 
   it('blocks submission when startDate is in the past or endDate <= startDate', async () => {

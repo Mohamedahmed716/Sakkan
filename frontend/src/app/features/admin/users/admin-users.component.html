@@ -155,16 +155,21 @@
               </td>
               <td class="ps-4 pe-4 py-3.5 text-slate-600 dark:text-slate-300">{{ user.email }}</td>
               <td class="ps-4 pe-4 py-3.5">
-                <span
-                  class="inline-flex rounded-full ps-2.5 pe-2.5 py-0.5 text-xs font-semibold"
+                <button
+                  type="button"
+                  class="inline-flex cursor-pointer rounded-full ps-2.5 pe-2.5 py-0.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60"
                   [class]="
                     user.enabled
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
                   "
+                  [disabled]="user.seededAdmin || isSelf(user)"
+                  [attr.aria-pressed]="user.enabled"
+                  data-testid="enabled-toggle"
+                  (click)="toggleEnabled(user)"
                 >
                   {{ user.enabled ? t('ADMIN_USERS.FILTERS.ENABLED') : t('ADMIN_USERS.FILTERS.DISABLED') }}
-                </span>
+                </button>
               </td>
               <td class="ps-4 pe-4 py-3.5">
                 @if (user.seededAdmin) {
@@ -185,7 +190,7 @@
                         ? 'border-emerald-600 bg-emerald-600 text-white'
                         : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     "
-                    [disabled]="user.seededAdmin"
+                    [disabled]="isRoleToggleDisabled(user, role)"
                     [attr.aria-pressed]="hasRole(user, role)"
                     [attr.data-testid]="'role-toggle-' + role"
                     (click)="toggle(user, role)"

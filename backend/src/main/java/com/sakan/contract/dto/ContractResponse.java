@@ -25,7 +25,29 @@ public record ContractResponse(
         @Schema(description = "Creation timestamp") Instant createdAt,
         @Schema(description = "Last update timestamp") Instant updatedAt,
         @Schema(description = "Localised property location name") String locationName,
-        @Schema(description = "Localised property amenity names") List<String> amenityNames) {
+        @Schema(description = "Localised property amenity names") List<String> amenityNames,
+        @Schema(description = "Property title") String propertyTitle,
+        @Schema(description = "Tenant display/username") String tenantName,
+        @Schema(description = "Owner display/username") String ownerName) {
+
+    public ContractResponse(
+            Long id,
+            Long offerId,
+            Long propertyId,
+            Long ownerId,
+            Long tenantId,
+            LocalDate startDate,
+            LocalDate endDate,
+            BigDecimal monthlyRent,
+            String currency,
+            ContractStatus status,
+            Instant createdAt,
+            Instant updatedAt,
+            String locationName,
+            List<String> amenityNames) {
+        this(id, offerId, propertyId, ownerId, tenantId, startDate, endDate, monthlyRent, currency,
+                status, createdAt, updatedAt, locationName, amenityNames, null, null, null);
+    }
 
     public ContractResponse(
             Long id,
@@ -41,14 +63,24 @@ public record ContractResponse(
             Instant createdAt,
             Instant updatedAt) {
         this(id, offerId, propertyId, ownerId, tenantId, startDate, endDate, monthlyRent, currency,
-                status, createdAt, updatedAt, null, List.of());
+                status, createdAt, updatedAt, null, List.of(), null, null, null);
     }
 
     public static ContractResponse from(Contract contract) {
-        return from(contract, null, List.of());
+        return from(contract, null, List.of(), null, null, null);
     }
 
     public static ContractResponse from(Contract contract, String locationName, List<String> amenityNames) {
+        return from(contract, locationName, amenityNames, null, null, null);
+    }
+
+    public static ContractResponse from(
+            Contract contract,
+            String locationName,
+            List<String> amenityNames,
+            String propertyTitle,
+            String tenantName,
+            String ownerName) {
         return new ContractResponse(
                 contract.getId(),
                 contract.getOfferId(),
@@ -63,6 +95,9 @@ public record ContractResponse(
                 contract.getCreatedAt(),
                 contract.getUpdatedAt(),
                 locationName,
-                amenityNames == null ? List.of() : amenityNames);
+                amenityNames == null ? List.of() : amenityNames,
+                propertyTitle,
+                tenantName,
+                ownerName);
     }
 }

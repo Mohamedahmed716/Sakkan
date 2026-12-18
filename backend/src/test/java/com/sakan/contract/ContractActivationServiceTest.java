@@ -190,6 +190,32 @@ class ContractActivationServiceTest {
         verifyNoInteractions(paymentScheduleService);
     }
 
+    @Test
+    void shouldRejectActivation_whenPropertyIsSaleOrNotPublished() {
+        Contract draft = draftContract(1L, 50L, 10L, 20L);
+        when(currentUserProvider.require()).thenReturn(
+                new com.sakan.common.security.AuthenticatedUser(10L, java.util.Set.of("OWNER")));
+        when(contractRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(draft));
+
+        // SALE property -> 409 Conflict
+        when(propertyOwnershipChecker.findParties(50L, 10L)).thenReturn(Optional.of(new PropertyParties(
+                10L, null, com.sakan.property.domain.PropertyPurpose.SALE,
+                com.sakan.property.domain.PropertyStatus.PUBLISHED, Currency.EGP)));
+        assertThatThrownBy(() -> contractService.activate(1L))
+                .isInstanceOf(com.sakan.common.exception.ContractConflictException.class)
+                .hasMessageContaining("RENT");
+
+        // Already RENTED property -> 409 Conflict
+        when(propertyOwnershipChecker.findParties(50L, 10L)).thenReturn(Optional.of(new PropertyParties(
+                10L, null, com.sakan.property.domain.PropertyPurpose.RENT,
+                com.sakan.property.domain.PropertyStatus.RENTED, Currency.EGP)));
+        assertThatThrownBy(() -> contractService.activate(1L))
+                .isInstanceOf(com.sakan.common.exception.ContractConflictException.class)
+                .hasMessageContaining("not available");
+
+        verifyNoInteractions(paymentScheduleService);
+    }
+
     private static Contract draftContract(Long id, Long propertyId, Long ownerId, Long tenantId) {
         Contract contract = new Contract();
         contract.setId(id);

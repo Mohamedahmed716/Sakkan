@@ -159,7 +159,7 @@ export class ListingsPageComponent implements OnInit {
   }
 
   onFilterChanged(filters: PropertyFilterCriteria): void {
-    this.syncParamsToUrl({ ...filters, page: 0 });
+    this.syncParamsToUrl({ ...filters, q: this.searchQuery() || null, page: 0 });
   }
 
   onSearchChanged(newQuery: string): void {

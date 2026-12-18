@@ -12,6 +12,7 @@ public interface AdminUserService {
     PageResponse<AdminUserResponse> search(AdminUserSearchCriteria criteria, Pageable pageable);
     AdminUserResponse grantRole(long actorId, long targetId, RoleName role);
     AdminUserResponse revokeRole(long actorId, long targetId, RoleName role);
+    AdminUserResponse setEnabled(long actorId, long targetId, boolean enabled);
     AdminUserResponse createMaintenanceStaff(long actorId, CreateMaintenanceStaffRequest request);
     void assertDeletable(long targetId);
 }

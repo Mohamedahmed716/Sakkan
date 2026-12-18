@@ -5,8 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-sakan}
       POSTGRES_USER: ${DB_USER:-sakan}
-      # DEV ONLY fallback — set a strong DB_PASSWORD in .env for non-dev environments
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     ports:
       - "${DB_PORT:-5433}:5432"
     volumes:
@@ -29,17 +28,17 @@ services:
       # Inside the Compose network the DB host is `db` and container port is 5432
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-sakan}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-sakan}
-      # DEV ONLY fallbacks below — override in .env for real deployments
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-change_me}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-in-production-min-32-chars}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (min 32 chars)}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@sakan.local}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change_me}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-local-google-client-id}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-local-google-client-secret}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:${API_PORT:-8080}/login/oauth2/code/google}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       IMAGE_STORAGE_ROOT: /app/uploads
     ports:
       - "${API_PORT:-8080}:8080"

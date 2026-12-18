@@ -80,9 +80,7 @@ export class PropertyService {
       return of(this.cachedLocations);
     }
     return this.http
-      .get<LocationApiDto[]>('/api/locations/governorates', {
-        headers: { 'Accept-Language': 'en' }
-      })
+      .get<LocationApiDto[]>('/api/locations/governorates')
       .pipe(
         switchMap((govs) => {
           if (!govs || govs.length === 0) {
@@ -91,8 +89,7 @@ export class PropertyService {
           const cityRequests = govs.map((g) =>
             this.http
               .get<LocationApiDto[]>('/api/locations/cities', {
-                params: new HttpParams().set('parentId', g.id.toString()),
-                headers: { 'Accept-Language': 'en' }
+                params: new HttpParams().set('parentId', g.id.toString())
               })
               .pipe(catchError(() => of([] as LocationApiDto[])))
           );
@@ -114,8 +111,7 @@ export class PropertyService {
           const districtRequests = cities.map((c) =>
             this.http
               .get<LocationApiDto[]>('/api/locations/districts', {
-                params: new HttpParams().set('parentId', c.id.toString()),
-                headers: { 'Accept-Language': 'en' }
+                params: new HttpParams().set('parentId', c.id.toString())
               })
               .pipe(catchError(() => of([] as LocationApiDto[])))
           );
@@ -138,8 +134,7 @@ export class PropertyService {
           const compoundRequests = districts.map((d) =>
             this.http
               .get<LocationApiDto[]>('/api/locations/compounds', {
-                params: new HttpParams().set('parentId', d.id.toString()),
-                headers: { 'Accept-Language': 'en' }
+                params: new HttpParams().set('parentId', d.id.toString())
               })
               .pipe(catchError(() => of([] as LocationApiDto[])))
           );

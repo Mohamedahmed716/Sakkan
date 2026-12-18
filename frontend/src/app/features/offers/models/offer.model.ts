@@ -30,6 +30,7 @@ export interface OfferResponse {
   updatedAt: string;
   locationName?: string | null;
   amenityNames?: string[];
+  propertyPurpose?: 'SALE' | 'RENT' | null;
 }
 
 export type Offer = OfferResponse;

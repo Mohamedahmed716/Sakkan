@@ -74,12 +74,15 @@ export class PropertyFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadReferenceData();
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.isEditMode.set(true);
       this.propertyId.set(Number(idParam));
-      this.loadProperty(Number(idParam));
+      this.propertyService.getPropertyTypes().subscribe((types) => this.propertyTypes.set(types));
+      this.propertyService.getAmenities().subscribe((ams) => this.amenities.set(ams));
+      this.loadPropertyWithLocations(Number(idParam));
+    } else {
+      this.loadReferenceData();
     }
   }
 
@@ -89,18 +92,29 @@ export class PropertyFormComponent implements OnInit {
     this.propertyService.getAmenities().subscribe((ams) => this.amenities.set(ams));
   }
 
+  private loadPropertyWithLocations(id: number): void {
+    this.isLoading.set(true);
+    this.propertyService.getLocations().subscribe({
+      next: (locs) => {
+        this.locations.set(locs);
+        this.loadProperty(id);
+      },
+      error: () => {
+        this.loadProperty(id);
+      }
+    });
+  }
+
   loadProperty(id: number): void {
     this.isLoading.set(true);
     this.propertyService.getProperty(id).subscribe({
       next: (prop) => {
         this.isLoading.set(false);
-        this.resolveHierarchyForLocation(prop.locationId);
         this.form.patchValue({
           title: prop.title,
           description: prop.description,
           purpose: prop.purpose,
           propertyTypeId: prop.propertyTypeId,
-          locationId: prop.locationId,
           price: prop.price,
           currency: prop.currency,
           bedrooms: prop.bedrooms,
@@ -108,6 +122,7 @@ export class PropertyFormComponent implements OnInit {
           areaSqm: prop.areaSqm,
           amenityIds: prop.amenityIds || []
         });
+        this.resolveHierarchyForLocation(prop.locationId);
         this.imageService.list(id).subscribe(images => this.propertyImages.set(images));
       },
       error: () => {

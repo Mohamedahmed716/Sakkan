@@ -69,7 +69,7 @@ import { LocalizedCurrencyPipe } from '../../shared/pipes/localized-currency.pip
                   <button type="button" (click)="decide(offer, 'reject')" [disabled]="busyId() === offer.id" class="rounded-lg bg-rose-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ 'OFFERS.REJECT' | transloco }}</button>
                 </div>
               }
-              @if (!sentByMe(offer) && canManageReceived() && offer.status === 'ACCEPTED') {
+              @if (!sentByMe(offer) && canManageReceived() && offer.status === 'ACCEPTED' && offer.propertyPurpose === 'RENT') {
                 <div class="flex gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <a
                     routerLink="/contracts/new"

@@ -14,4 +14,6 @@ public interface PropertyImageRepository extends JpaRepository<PropertyImage, Lo
     long countByPropertyIdAndArchivedFalse(Long propertyId);
 
     Optional<PropertyImage> findByIdAndPropertyIdAndArchivedFalse(Long id, Long propertyId);
+
+    Optional<PropertyImage> findByStoragePathOrThumbnailPath(String storagePath, String thumbnailPath);
 }

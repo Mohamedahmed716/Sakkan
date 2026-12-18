@@ -141,11 +141,25 @@ public class ViewingServiceImpl implements ViewingService {
         if (actor.canManageListings()) {
             propertyTitles = loadManagedPropertyTitles(actor);
             if (propertyTitles.isEmpty()) {
-                return PageResponse.from(Page.empty(pageable));
+                result = (status != null)
+                        ? viewingRepository.findByBuyerIdAndStatus(actor.id(), status, pageable)
+                        : viewingRepository.findByBuyerId(actor.id(), pageable);
+                if (result == null) {
+                    result = Page.empty(pageable);
+                }
+                propertyTitles = resolveDistinctPropertyTitles(result, actor);
+            } else {
+                result = (status != null)
+                        ? viewingRepository.findByBuyerIdOrPropertyIdInAndStatus(
+                                actor.id(), propertyTitles.keySet(), status, pageable)
+                        : viewingRepository.findByBuyerIdOrPropertyIdIn(
+                                actor.id(), propertyTitles.keySet(), pageable);
+                if (result == null) {
+                    result = Page.empty(pageable);
+                }
+                Map<Long, String> extraTitles = resolveDistinctPropertyTitles(result, actor);
+                extraTitles.forEach(propertyTitles::putIfAbsent);
             }
-            result = (status != null)
-                    ? viewingRepository.findByPropertyIdInAndStatus(propertyTitles.keySet(), status, pageable)
-                    : viewingRepository.findByPropertyIdIn(propertyTitles.keySet(), pageable);
         } else {
             result = (status != null)
                     ? viewingRepository.findByBuyerIdAndStatus(actor.id(), status, pageable)
@@ -154,8 +168,9 @@ public class ViewingServiceImpl implements ViewingService {
         }
 
         Map<Long, ViewingSlot> slotsById = loadSlotsById(result);
+        final Map<Long, String> resolvedTitles = propertyTitles;
         Page<ViewingResponse> mapped = result.map(v -> mapper.toResponse(
-                v, slotsById.get(v.getSlotId()), propertyTitles.get(v.getPropertyId())));
+                v, slotsById.get(v.getSlotId()), resolvedTitles.get(v.getPropertyId())));
         return PageResponse.from(mapped);
     }
 

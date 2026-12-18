@@ -63,10 +63,16 @@ public class ContractService implements ContractReviewEligibility {
     private final StatusTransitionService statusTransitionService;
     private final PaymentScheduleService paymentScheduleService;
     private LocalisedCatalogLookup catalogLookup;
+    private com.sakan.user.service.UserService userService;
 
     @Autowired(required = false)
     public void setCatalogLookup(LocalisedCatalogLookup catalogLookup) {
         this.catalogLookup = catalogLookup;
+    }
+
+    @Autowired(required = false)
+    public void setUserService(com.sakan.user.service.UserService userService) {
+        this.userService = userService;
     }
 
     public ContractService(
@@ -115,6 +121,10 @@ public class ContractService implements ContractReviewEligibility {
                     "Only the property owner or assigned agent can create a contract for this offer");
         }
 
+        if (parties.purpose() != null && parties.purpose() != com.sakan.property.domain.PropertyPurpose.RENT) {
+            throw new ContractConflictException("Rental contracts can only be created for RENT properties");
+        }
+
         if (!ACCEPTED_OFFER_STATUS.equalsIgnoreCase(offer.status())) {
             throw new ContractConflictException(
                     "Contract can only be created from an ACCEPTED offer (current status: " + offer.status() + ")");
@@ -130,6 +140,9 @@ public class ContractService implements ContractReviewEligibility {
         }
 
         Currency currency = parseCurrency(offer.currency());
+        if (parties.currency() != null && parties.currency() != currency) {
+            throw new IllegalArgumentException("Offer currency must match property currency");
+        }
 
         Contract contract = new Contract();
         contract.setOfferId(offer.offerId());
@@ -173,6 +186,15 @@ public class ContractService implements ContractReviewEligibility {
         if (parties == null || !parties.isOwnerOrAgent(currentUserId)) {
             throw new ForbiddenOperationException(
                     "Only the property owner or assigned agent can activate this contract");
+        }
+
+        if (parties.purpose() != null && parties.purpose() != com.sakan.property.domain.PropertyPurpose.RENT) {
+            throw new ContractConflictException("Rental contracts can only be created for RENT properties");
+        }
+
+        if (parties.status() != null && parties.status() != com.sakan.property.domain.PropertyStatus.PUBLISHED) {
+            throw new ContractConflictException(
+                    "Property is not available for rental activation (current status: " + parties.status() + ")");
         }
 
         statusTransitionService.transition(
@@ -229,7 +251,26 @@ public class ContractService implements ContractReviewEligibility {
             contracts = contractRepository.findByTenantIdAndOptionalStatus(actor.id(), status, validated);
         }
 
-        return PageResponse.from(contracts.map(this::toLocalisedResponse));
+        java.util.List<Contract> pageContent = contracts.getContent();
+        java.util.Set<Long> propertyIds = new java.util.HashSet<>();
+        java.util.Set<Long> userIds = new java.util.HashSet<>();
+        for (Contract c : pageContent) {
+            if (c.getPropertyId() != null) propertyIds.add(c.getPropertyId());
+            if (c.getOwnerId() != null) userIds.add(c.getOwnerId());
+            if (c.getTenantId() != null) userIds.add(c.getTenantId());
+        }
+        java.util.Map<Long, String> titlesByPropertyId = propertyIds.isEmpty()
+                ? java.util.Map.of()
+                : propertyOwnershipChecker.findPropertyTitlesByIds(propertyIds);
+        java.util.Map<Long, String> usernamesById = (userService == null || userIds.isEmpty())
+                ? java.util.Map.of()
+                : userService.findEnabledUsernamesByIds(userIds);
+
+        return PageResponse.from(contracts.map(c -> toLocalisedResponse(
+                c,
+                titlesByPropertyId.get(c.getPropertyId()),
+                usernamesById.get(c.getTenantId()),
+                usernamesById.get(c.getOwnerId()))));
     }
 
     public static ContractStatus parseStatus(String rawStatus) {
@@ -261,13 +302,36 @@ public class ContractService implements ContractReviewEligibility {
     }
 
     private ContractResponse toLocalisedResponse(Contract contract) {
+        String propertyTitle = contract.getPropertyId() != null
+                ? propertyOwnershipChecker.findPropertyTitlesByIds(List.of(contract.getPropertyId()))
+                        .get(contract.getPropertyId())
+                : null;
+        java.util.Map<Long, String> usernames = java.util.Map.of();
+        if (userService != null) {
+            java.util.List<Long> ids = new java.util.ArrayList<>(2);
+            if (contract.getTenantId() != null) ids.add(contract.getTenantId());
+            if (contract.getOwnerId() != null) ids.add(contract.getOwnerId());
+            if (!ids.isEmpty()) {
+                usernames = userService.findEnabledUsernamesByIds(ids);
+            }
+        }
+        return toLocalisedResponse(
+                contract,
+                propertyTitle,
+                usernames.get(contract.getTenantId()),
+                usernames.get(contract.getOwnerId()));
+    }
+
+    private ContractResponse toLocalisedResponse(
+            Contract contract, String propertyTitle, String tenantName, String ownerName) {
         if (catalogLookup == null) {
-            return ContractResponse.from(contract);
+            return ContractResponse.from(contract, null, List.of(), propertyTitle, tenantName, ownerName);
         }
         boolean arabic = AcceptLanguageResolver.prefersArabicFromCurrentRequest();
         LocalisedCatalogLookup.LocalisedNames names =
                 catalogLookup.findNamesForProperty(contract.getPropertyId(), arabic);
-        return ContractResponse.from(contract, names.locationName(), names.amenityNames());
+        return ContractResponse.from(
+                contract, names.locationName(), names.amenityNames(), propertyTitle, tenantName, ownerName);
     }
 
     private void validateRequestDates(CreateContractRequest request) {

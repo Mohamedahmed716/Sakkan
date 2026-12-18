@@ -1,5 +1,6 @@
 package com.sakan.auth.web;
 
+import com.sakan.auth.dto.CompleteProfileRequest;
 import com.sakan.auth.dto.LoginRequest;
 import com.sakan.auth.dto.GoogleCodeRequest;
 import com.sakan.auth.dto.GoogleExchangeResponse;
@@ -23,6 +24,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -84,5 +86,12 @@ public class AuthController {
     @PreAuthorize("isAuthenticated()")
     public UserSummaryResponse me() {
         return authService.currentUser(currentUserProvider.require().id());
+    }
+
+    @PatchMapping("/me/profile")
+    @Operation(summary = "Complete user profile with E.164 phone number and optional self-service role")
+    @PreAuthorize("isAuthenticated()")
+    public UserSummaryResponse completeProfile(@Valid @RequestBody CompleteProfileRequest request) {
+        return authService.completeProfile(currentUserProvider.require().id(), request);
     }
 }

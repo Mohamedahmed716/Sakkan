@@ -3,6 +3,7 @@ package com.sakan.admin.web;
 import com.sakan.admin.dto.AdminUserSearchCriteria;
 import com.sakan.admin.dto.AdminUserResponse;
 import com.sakan.admin.dto.RoleChangeRequest;
+import com.sakan.admin.dto.SetUserEnabledRequest;
 import com.sakan.admin.dto.CreateMaintenanceStaffRequest;
 import com.sakan.admin.service.AdminUserService;
 import com.sakan.common.response.PageResponse;
@@ -79,5 +80,14 @@ public class AdminUserController {
         long actorId = currentUser.require().id();
         service.assertAdmin(actorId);
         return ResponseEntity.ok(service.revokeRole(actorId, id, role));
+    }
+
+    @PatchMapping("/{id}/enabled")
+    @Operation(summary = "Enable or disable a user account")
+    public ResponseEntity<AdminUserResponse> setEnabled(@PathVariable long id,
+                                                        @Valid @RequestBody SetUserEnabledRequest request) {
+        long actorId = currentUser.require().id();
+        service.assertAdmin(actorId);
+        return ResponseEntity.ok(service.setEnabled(actorId, id, request.enabled()));
     }
 }

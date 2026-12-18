@@ -171,16 +171,41 @@ const PAGE_SIZE = 10;
                     </div>
 
                     <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
-                      @if (contract.locationName) {
-                        {{ contract.locationName }}
-                      } @else {
-                        {{ 'CONTRACTS.LIST.LOCATION_FALLBACK' | transloco: { id: contract.propertyId } }}
-                      }
+                      <a
+                        [routerLink]="['/listings', contract.propertyId]"
+                        [attr.data-testid]="'contract-property-link-' + contract.id"
+                        class="transition hover:text-emerald-700 hover:underline dark:hover:text-emerald-300"
+                      >
+                        @if (contract.propertyTitle) {
+                          {{ contract.propertyTitle }}
+                        } @else if (contract.locationName) {
+                          {{ contract.locationName }}
+                        } @else {
+                          {{ 'CONTRACTS.LIST.LOCATION_FALLBACK' | transloco: { id: contract.propertyId } }}
+                        }
+                      </a>
                     </h2>
+
+                    @if (contract.propertyTitle && contract.locationName) {
+                      <p
+                        [attr.data-testid]="'contract-location-' + contract.id"
+                        class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                      >
+                        {{ contract.locationName }}
+                      </p>
+                    }
 
                     <div
                       class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-300"
                     >
+                      @if (counterparty(contract); as party) {
+                        <span [attr.data-testid]="'contract-counterparty-' + contract.id">
+                          {{ party.labelKey | transloco }}:
+                          <strong class="font-semibold text-slate-800 dark:text-slate-100">
+                            {{ party.name }}
+                          </strong>
+                        </span>
+                      }
                       <span>
                         {{ 'CONTRACTS.LIST.FIELDS.PERIOD' | transloco }}:
                         <strong class="font-semibold text-slate-800 dark:text-slate-100">
@@ -430,6 +455,20 @@ export class MyContractsComponent implements OnInit {
       return 'CONTRACTS.LIST.ROLES.OWNER';
     }
     return 'CONTRACTS.LIST.ROLES.TENANT';
+  }
+
+  protected counterparty(
+    contract: ContractResponse,
+  ): { labelKey: string; name: string } | null {
+    const isTenantViewer = this.viewerRoleKey(contract) === 'CONTRACTS.LIST.ROLES.TENANT';
+    if (isTenantViewer) {
+      return contract.ownerName
+        ? { labelKey: 'CONTRACTS.LIST.FIELDS.OWNER', name: contract.ownerName }
+        : null;
+    }
+    return contract.tenantName
+      ? { labelKey: 'CONTRACTS.LIST.FIELDS.TENANT', name: contract.tenantName }
+      : null;
   }
 
   protected formatMoney(amount: number, currency: string): string {

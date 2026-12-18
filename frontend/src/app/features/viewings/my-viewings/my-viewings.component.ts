@@ -336,12 +336,17 @@ export class MyViewingsComponent implements OnInit {
     this.loadViewings();
   }
 
+  private isBuyerOnRow(viewing: Viewing): boolean {
+    const me = this.tokenStorage.currentUserId();
+    return me !== null && viewing.buyerId === me;
+  }
+
   canConfirm(viewing: Viewing): boolean {
-    return this.isManager() && viewing.status === 'REQUESTED';
+    return this.isManager() && !this.isBuyerOnRow(viewing) && viewing.status === 'REQUESTED';
   }
 
   canComplete(viewing: Viewing): boolean {
-    return this.isManager() && viewing.status === 'CONFIRMED';
+    return this.isManager() && !this.isBuyerOnRow(viewing) && viewing.status === 'CONFIRMED';
   }
 
   canCancel(viewing: Viewing): boolean {

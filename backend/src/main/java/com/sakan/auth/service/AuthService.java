@@ -1,6 +1,7 @@
 
 package com.sakan.auth.service;
 
+import com.sakan.auth.dto.CompleteProfileRequest;
 import com.sakan.auth.dto.LoginRequest;
 import com.sakan.auth.dto.LoginResponse;
 import com.sakan.auth.dto.RegisterRequest;
@@ -54,9 +55,16 @@ public class AuthService {
         if (userService.existsByEmail(email)) {
             throw new DuplicateEmailException();
         }
-        User user = userService.createLocalUser(request.username(), email,
-                passwordEncoder.encode(request.password()), request.phone(), request.role());
-        return toSummary(user);
+        try {
+            User user = userService.createLocalUser(request.username(), email,
+                    passwordEncoder.encode(request.password()), request.phone(), request.role());
+            return toSummary(user);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            if (userService.existsByUsername(request.username())) {
+                throw new DuplicateUsernameException();
+            }
+            throw new DuplicateEmailException();
+        }
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -73,8 +81,9 @@ public class AuthService {
         String hash = (user != null && user.getPasswordHash() != null) ? user.getPasswordHash() : dummyHash;
         boolean passwordOk = passwordEncoder.matches(request.password(), hash);
 
-        boolean roleOk = !adminOnly || (user != null && user.getRoles().stream()
-                .anyMatch(r -> r.getName() == RoleName.ADMIN));
+        boolean isAdmin = user != null && user.getRoles().stream()
+                .anyMatch(r -> r.getName() == RoleName.ADMIN);
+        boolean roleOk = adminOnly ? isAdmin : !isAdmin;
 
         if (user == null || !passwordOk || !user.isEnabled()
                 || user.getAuthProvider() != AuthProvider.LOCAL || !roleOk) {
@@ -88,6 +97,15 @@ public class AuthService {
                 .filter(User::isEnabled)
                 .map(AuthService::toSummary)
                 .orElseThrow(InvalidCredentialsException::new);
+    }
+
+    @Transactional
+    public UserSummaryResponse completeProfile(Long userId, CompleteProfileRequest request) {
+        if (request.role() != null && !SELF_SERVICE_ROLES.contains(request.role())) {
+            throw new RoleNotAllowedException();
+        }
+        User updated = userService.updatePhoneAndOptionalRole(userId, request.phone().trim(), request.role());
+        return toSummary(updated);
     }
 
     private static UserSummaryResponse toSummary(User user) {
