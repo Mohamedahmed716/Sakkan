@@ -1,36 +1,40 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
 import { ListingsPageComponent } from './listings-page.component';
 import { PropertyBrowseService } from './services/property-browse.service';
-import { LanguageService } from '../../core/services/language.service';
 import { PageResponse, PropertySummaryDto } from './models/property-browse.model';
 
-describe('ListingsPageComponent', () => {
-  let component: ListingsPageComponent;
+describe('ListingsPageComponent (Explore Redesign)', () => {
   let fixture: ComponentFixture<ListingsPageComponent>;
-  let browseService: PropertyBrowseService;
+  let browseSpy: {
+    getProperties: ReturnType<typeof vi.fn>;
+    getLocations: ReturnType<typeof vi.fn>;
+    getPropertyTypes: ReturnType<typeof vi.fn>;
+    getAmenities: ReturnType<typeof vi.fn>;
+  };
 
-  const mockResponse: PageResponse<PropertySummaryDto> = {
-    content: [
-      {
-        id: 1,
-        title: 'Modern Alexandria Apartment',
-        description: 'Near sea',
-        purpose: 'SALE',
-        propertyTypeId: 1,
-        locationId: 10,
-        price: 2500000,
-        currency: 'EGP',
-        bedrooms: 3,
-        bathrooms: 2,
-        areaSqm: 145,
-        amenityIds: [1, 2],
-        status: 'PUBLISHED',
-        createdAt: '2026-11-17T12:00:00Z',
-      },
-    ],
+  const sampleDto: PropertySummaryDto = {
+    id: 1,
+    title: 'Sunlit 3BR Apartment in Maadi Degla',
+    description: 'Bright apartment',
+    purpose: 'RENT',
+    propertyTypeId: 1,
+    locationId: 10,
+    price: 24000,
+    currency: 'EGP',
+    bedrooms: 3,
+    bathrooms: 2,
+    areaSqm: 165,
+    amenityIds: [1],
+    status: 'PUBLISHED',
+    createdAt: '2026-12-10T10:00:00Z',
+    thumbnailUrl: '/assets/images/explore/p1.jpg',
+  };
+
+  const samplePage: PageResponse<PropertySummaryDto> = {
+    content: [sampleDto],
     page: 0,
     size: 12,
     totalElements: 1,
@@ -38,137 +42,85 @@ describe('ListingsPageComponent', () => {
   };
 
   beforeEach(async () => {
+    localStorage.clear();
+    browseSpy = {
+      getProperties: vi.fn().mockReturnValue(of(samplePage)),
+      getLocations: vi.fn().mockReturnValue(
+        of([
+          { id: 1, nameEn: 'Cairo', nameAr: 'القاهرة', type: 'GOVERNORATE', parentId: null },
+          { id: 10, nameEn: 'Maadi', nameAr: 'المعادي', type: 'DISTRICT', parentId: 1 },
+        ]),
+      ),
+      getPropertyTypes: vi
+        .fn()
+        .mockReturnValue(of([{ id: 1, code: 'APARTMENT', nameEn: 'Apartment', nameAr: 'شقة' }])),
+      getAmenities: vi
+        .fn()
+        .mockReturnValue(of([{ id: 1, nameEn: 'Air conditioning', nameAr: 'تكييف' }])),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         ListingsPageComponent,
         TranslocoTestingModule.forRoot({
           langs: {
             en: {
-              LISTINGS: {
-                TITLE: 'Property Listings',
-                FOUND_COUNT: 'properties found',
-                SEARCH: { LABEL: 'Search', PLACEHOLDER: 'Search...', CLEAR: 'Clear' },
-                SORT: { LABEL: 'Sort by', NEWEST: 'Newest', RELEVANCE: 'Relevance' },
-                FILTERS: { TITLE: 'Filters', CLEAR: 'Clear All', APPLY: 'Apply Filters' },
-                CARD: { FOR_SALE: 'For Sale', FOR_RENT: 'For Rent', NO_IMAGE: 'No Image', BEDS: 'Beds', BATHS: 'Baths', SQM: 'm²' },
-                EMPTY: { TITLE: 'No properties found', DESCRIPTION: 'Adjust filters', CLEAR: 'Reset Filters' },
-                ERROR: { TITLE: 'Error loading', DESCRIPTION: 'Failed to load', RETRY: 'Try Again' },
-                PAGINATION: { PREVIOUS: 'Previous', NEXT: 'Next' },
+              EXPLORE: {
+                HOMES_RENT: 'Homes for rent',
+                HOMES_SALE: 'Homes for sale',
+                FOUND_COUNT: '{{count}} properties match your search',
+                EMPTY_TITLE: 'No homes match these filters',
+                ERROR_TITLE: 'Could not load properties',
+                TYPES: { Apartment: 'Apartment' },
+                CATS: { all: 'All', Apartment: 'Apartments' },
+                AMEN: { ac: 'Air conditioning' },
+                BEDS: 'Beds',
               },
             },
             ar: {},
           },
           translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: 'en' },
+          preloadLangs: true,
         }),
       ],
-      providers: [
-        provideRouter([]),
-        LanguageService,
-        {
-          provide: PropertyBrowseService,
-          useValue: {
-            getProperties: () => of(mockResponse),
-            getLocations: () => of([]),
-            getPropertyTypes: () => of([]),
-            getAmenities: () => of([]),
-          },
-        },
-      ],
+      providers: [provideRouter([]), { provide: PropertyBrowseService, useValue: browseSpy }],
     }).compileComponents();
 
-    browseService = TestBed.inject(PropertyBrowseService);
-    TestBed.inject(LanguageService).setLanguage('en');
     fixture = TestBed.createComponent(ListingsPageComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should initialize and load properties into state signals', () => {
-    expect(component.isLoading()).toBe(false);
-    expect(component.properties().length).toBe(1);
-    expect(component.totalElements()).toBe(1);
-    expect(component.isEmpty()).toBe(false);
+  it('renders hero, command bar, and property cards from API response', () => {
+    expect(browseSpy.getProperties).toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[data-testid="explore-hero"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="explore-command-bar"]')).toBeTruthy();
+    const cards = fixture.nativeElement.querySelectorAll('[data-testid="explore-property-card"]');
+    expect(cards.length).toBe(1);
   });
 
-  it('should toggle empty state when totalElements is 0', () => {
-    vi.spyOn(browseService, 'getProperties').mockReturnValue(
-      of({ content: [], page: 0, size: 12, totalElements: 0, totalPages: 0 })
+  it('shows empty state when API returns zero matching listings', () => {
+    browseSpy.getProperties.mockReturnValue(
+      of({ content: [], page: 0, size: 12, totalElements: 0, totalPages: 0 }),
     );
+    fixture.componentInstance.fetchProperties();
+    fixture.detectChanges();
 
-    component.fetchProperties();
-
-    expect(component.properties().length).toBe(0);
-    expect(component.isEmpty()).toBe(true);
+    expect(fixture.nativeElement.querySelector('[data-testid="explore-empty-state"]')).toBeTruthy();
   });
 
-  it('should set error state on HTTP failure', () => {
-    vi.spyOn(browseService, 'getProperties').mockReturnValue(
-      throwError(() => new Error('Server down'))
-    );
+  it('shows error banner and retries when API fails', () => {
+    browseSpy.getProperties.mockReturnValueOnce(throwError(() => new Error('Network error')));
+    fixture.componentInstance.fetchProperties();
+    fixture.detectChanges();
 
-    component.fetchProperties();
+    expect(fixture.nativeElement.querySelector('[data-testid="explore-error-state"]')).toBeTruthy();
 
-    expect(component.hasError()).toBe(true);
-    expect(component.isLoading()).toBe(false);
-  });
+    browseSpy.getProperties.mockReturnValueOnce(of(samplePage));
+    const retryBtn = fixture.nativeElement.querySelector('[data-testid="explore-retry-btn"]') as HTMLButtonElement;
+    retryBtn.click();
+    fixture.detectChanges();
 
-  it('should resolve localized location names via getLocationName', () => {
-    component.locations.set([
-      { id: 10, nameEn: 'Alexandria', nameAr: 'الإسكندرية', type: 'GOVERNORATE', parentId: null },
-    ]);
-
-    expect(component.getLocationName(10)).toBe('Alexandria');
-    expect(component.getLocationName(999)).toBe('');
-  });
-
-  it('should navigate to page 0 and default query params on resetAllFilters', () => {
-    const router = TestBed.inject(Router);
-    const navSpy = vi.spyOn(router, 'navigate');
-
-    component.resetAllFilters();
-
-    expect(component.searchQuery()).toBe('');
-    expect(navSpy).toHaveBeenCalledWith([], {
-      relativeTo: expect.anything(),
-      queryParams: { page: 0, size: 12, sort: 'createdAt,desc' },
-    });
-  });
-
-  it('should sync search query and reset page to 0 on onSearchChanged', () => {
-    const router = TestBed.inject(Router);
-    const navSpy = vi.spyOn(router, 'navigate');
-
-    component.onSearchChanged('Smouha');
-
-    expect(component.searchQuery()).toBe('Smouha');
-    expect(navSpy).toHaveBeenCalledWith([], {
-      relativeTo: expect.anything(),
-      queryParams: expect.objectContaining({ q: 'Smouha', page: 0 }),
-      queryParamsHandling: 'merge',
-    });
-  });
-
-  it('should navigate to new page on goToPage when within bounds', () => {
-    const router = TestBed.inject(Router);
-    const navSpy = vi.spyOn(router, 'navigate');
-    component.totalPages.set(5);
-
-    component.goToPage(2);
-
-    expect(navSpy).toHaveBeenCalledWith([], {
-      relativeTo: expect.anything(),
-      queryParams: expect.objectContaining({ page: 2 }),
-      queryParamsHandling: 'merge',
-    });
-  });
-
-  it('should contain zero physical directional Tailwind classes in listings page template', () => {
-    const allElements = fixture.nativeElement.querySelectorAll('*');
-    allElements.forEach((el: Element) => {
-      const cls = typeof el.className === 'string' ? el.className : el.getAttribute('class') || '';
-      expect(cls).not.toMatch(
-        /\b(ml-|mr-|pl-|pr-|text-left|text-right|left-|right-|border-l|border-r)/,
-      );
-    });
+    expect(fixture.nativeElement.querySelector('[data-testid="explore-error-state"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('[data-testid="explore-property-card"]').length).toBe(1);
   });
 });

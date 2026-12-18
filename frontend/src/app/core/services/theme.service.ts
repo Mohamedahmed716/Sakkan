@@ -35,16 +35,22 @@ export class ThemeService {
       }
       const win = this.document.defaultView;
       if (win && typeof win.matchMedia === 'function') {
-        return win.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (win.matchMedia('(prefers-color-scheme: light)').matches) {
+          return 'light';
+        }
+        if (win.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
       }
     } catch {
       // Storage or matchMedia may be unavailable in restricted contexts.
     }
-    return 'light';
+    return 'dark';
   }
 
   private applyTheme(theme: AppTheme, persist: boolean): void {
     const html = this.document.documentElement;
+    html.dataset['theme'] = theme;
     if (theme === 'dark') {
       html.classList.add('dark');
     } else {
