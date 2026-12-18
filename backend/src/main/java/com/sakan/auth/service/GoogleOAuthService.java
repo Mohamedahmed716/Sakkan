@@ -80,14 +80,8 @@ public class GoogleOAuthService {
 
         User byEmail = users.findByEmailIgnoreCase(handoff.email()).orElse(null);
         if (byEmail != null) {
-            if (!byEmail.isEnabled() || byEmail.getAuthProvider() != AuthProvider.LOCAL
-                    || !isGoogleAuthoritative(handoff)) {
-                throw new DuplicateEmailException();
-            }
-            byEmail.setGoogleSub(handoff.googleSub());
-            User linked = users.saveAndFlush(byEmail);
-            deleteHandoff(code);
-            return GoogleExchangeResponse.authenticated(jwtService.generateToken(linked));
+            // M1-P1-02: Never silently link an existing LOCAL or ADMIN account by email without password confirmation.
+            throw new DuplicateEmailException();
         }
 
         return GoogleExchangeResponse.registration(handoff.email());

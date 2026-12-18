@@ -60,6 +60,7 @@ class ArchitectureRulesTest {
             "offer",
             "payment",
             "property",
+            "report",
             "review",
             "roommate",
             "user",

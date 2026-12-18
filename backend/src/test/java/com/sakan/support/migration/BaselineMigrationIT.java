@@ -13,7 +13,10 @@ import org.flywaydb.core.Flyway;
 
 import com.sakan.support.AbstractIntegrationTest;
 
-/** Verifies the baseline and reference data against a clean PostGIS Testcontainer. */
+/**
+ * Verifies the baseline and reference data against a clean PostGIS
+ * Testcontainer.
+ */
 class BaselineMigrationIT extends AbstractIntegrationTest {
 
     @Autowired
@@ -33,7 +36,7 @@ class BaselineMigrationIT extends AbstractIntegrationTest {
         assertThat(count("roles")).isEqualTo(5);
         assertThat(count("property_type")).isEqualTo(6);
         assertThat(count("amenity")).isEqualTo(10);
-        assertThat(count("location")).isEqualTo(22);
+        assertThat(count("location")).isEqualTo(24);
 
         Map<String, Integer> locationsByType = jdbc.query(
                 "select location_type, count(*) as total from location group by location_type",
@@ -47,7 +50,7 @@ class BaselineMigrationIT extends AbstractIntegrationTest {
         assertThat(locationsByType)
                 .containsEntry("GOVERNORATE", 3)
                 .containsEntry("CITY", 6)
-                .containsEntry("DISTRICT", 8)
+                .containsEntry("DISTRICT", 10)
                 .containsEntry("COMPOUND", 5);
 
         Integer locationsMissingTranslation = jdbc.queryForObject(
@@ -82,7 +85,7 @@ class BaselineMigrationIT extends AbstractIntegrationTest {
 
         assertThat(count("scrum23_legacy.property_type")).isEqualTo(6);
         assertThat(count("scrum23_legacy.amenity")).isEqualTo(10);
-        assertThat(count("scrum23_legacy.location")).isEqualTo(22);
+        assertThat(count("scrum23_legacy.location")).isEqualTo(24);
         assertThat(jdbc.queryForObject(
                 "select count(*) from scrum23_legacy.flyway_schema_history where version = '32' and success",
                 Integer.class)).isEqualTo(1);

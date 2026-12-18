@@ -1,9 +1,11 @@
 package com.sakan.common.statemachine;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
@@ -13,9 +15,16 @@ import com.sakan.common.event.StatusChangedEvent;
 @Component
 public class StatusTransitionService {
     private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    @Autowired
+    public StatusTransitionService(ApplicationEventPublisher events, Clock clock) {
+        this.events = Objects.requireNonNull(events);
+        this.clock = Objects.requireNonNull(clock);
+    }
 
     public StatusTransitionService(ApplicationEventPublisher events) {
-        this.events = Objects.requireNonNull(events);
+        this(events, Clock.systemUTC());
     }
 
     public <S extends Enum<S>> void transition(
@@ -26,7 +35,7 @@ public class StatusTransitionService {
             String actor,
             StatusTransitions<S> transitions,
             Consumer<S> applyStatus) {
-        transitionAt(entityType, entityId, previous, target, actor, transitions, Instant.now(), applyStatus);
+        transitionAt(entityType, entityId, previous, target, actor, transitions, Instant.now(clock), applyStatus);
     }
 
     /** Transition and publish using a caller-supplied timestamp, typically from the shared Clock. */
@@ -47,7 +56,7 @@ public class StatusTransitionService {
     /** Publish the first status once a newly created entity has been persisted and has an identifier. */
     public <S extends Enum<S>> void publishInitialStatus(String entityType, Object entityId, S target, String actor) {
         Objects.requireNonNull(target, "target status must not be null");
-        publish(entityType, entityId, null, target, actor, Instant.now());
+        publish(entityType, entityId, null, target, actor, Instant.now(clock));
     }
 
     private void publish(String entityType, Object entityId, Enum<?> previous, Enum<?> target, String actor,

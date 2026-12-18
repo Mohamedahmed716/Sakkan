@@ -25,9 +25,27 @@ public record PropertyRequest(
         @NotNull @Min(0) @Max(50) Integer bedrooms,
         @NotNull @Min(0) @Max(50) Integer bathrooms,
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal areaSqm,
-        Set<Long> amenityIds) {
+        Set<Long> amenityIds,
+        @Positive Long agentId) {
 
     public PropertyRequest {
         amenityIds = amenityIds == null ? Set.of() : Set.copyOf(amenityIds);
+    }
+
+    /** Convenience 11-argument constructor retained for callers not assigning an agent. */
+    public PropertyRequest(
+            String title,
+            String description,
+            PropertyPurpose purpose,
+            Long propertyTypeId,
+            Long locationId,
+            BigDecimal price,
+            Currency currency,
+            Integer bedrooms,
+            Integer bathrooms,
+            BigDecimal areaSqm,
+            Set<Long> amenityIds) {
+        this(title, description, purpose, propertyTypeId, locationId, price, currency, bedrooms, bathrooms,
+                areaSqm, amenityIds, null);
     }
 }

@@ -87,7 +87,7 @@ class RbacOwnershipHttpIT extends AbstractIntegrationTest {
         p.setTitle("Ownership test flat");
         p.setPurpose(PropertyPurpose.values()[0]);
         p.setPropertyTypeId(1L);
-        p.setLocationId(1L);
+        p.setLocationId(10L);
         p.setPrice(new BigDecimal("1000.00"));
         p.setCurrency(Currency.values()[0]);
         p.setBedrooms(2);
@@ -122,7 +122,7 @@ class RbacOwnershipHttpIT extends AbstractIntegrationTest {
 
     private String updateBody() {
         return "{\"title\":\"Changed title\",\"description\":\"d\",\"purpose\":\"" + PropertyPurpose.values()[0].name()
-                + "\",\"propertyTypeId\":1,\"locationId\":1,\"price\":1000.00,\"currency\":\""
+                + "\",\"propertyTypeId\":1,\"locationId\":" + property.getLocationId() + ",\"price\":1000.00,\"currency\":\""
                 + Currency.values()[0].name() + "\",\"bedrooms\":2,\"bathrooms\":1,\"areaSqm\":90.00}";
     }
 

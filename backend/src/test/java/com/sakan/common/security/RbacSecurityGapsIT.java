@@ -228,23 +228,23 @@ class RbacSecurityGapsIT extends AbstractIntegrationTest {
     // ---------- documented limits of stateless JWT roles (behavior NOT changed) ----------
 
     @Test
-    @DisplayName("S10 KNOWN LIMITATION: a role removed in the DB stays valid until the token expires")
-    void staleRoleInToken_isStillHonoured() throws Exception {
-        // DB says BUYER_TENANT only, but the (still valid) token was issued when the user was an OWNER.
+    @DisplayName("S10 M1-P1-04: a role removed in the DB is rejected immediately even if still in JWT")
+    void staleRoleInToken_isRejectedImmediately() throws Exception {
+        // DB says BUYER_TENANT only, but the token was issued when the user was an OWNER.
         User user = createUser("stale_role", true, RoleName.BUYER_TENANT);
         String staleToken = tokenWithRoles(user.getId(), List.of("OWNER"));
 
-        assertThat(getStatus("/api/properties/mine", staleToken)).isEqualTo(200);
+        assertThat(getStatus("/api/properties/mine", staleToken)).isEqualTo(403);
     }
 
     @Test
-    @DisplayName("S11 KNOWN LIMITATION: a token issued before the user was disabled is still accepted")
-    void tokenIssuedBeforeDisable_isStillAccepted() throws Exception {
+    @DisplayName("S11 M1-P1-04: a token issued before the user was disabled is rejected immediately with 401")
+    void tokenIssuedBeforeDisable_isRejectedImmediately() throws Exception {
         User user = createUser("disabled_later", true, RoleName.OWNER);
         String token = tokenWithRoles(user.getId(), List.of("OWNER"));
         user.setEnabled(false);
         userRepository.saveAndFlush(user);
 
-        assertThat(getStatus("/api/properties/mine", token)).isEqualTo(200);
+        assertThat(getStatus("/api/properties/mine", token)).isEqualTo(401);
     }
 }

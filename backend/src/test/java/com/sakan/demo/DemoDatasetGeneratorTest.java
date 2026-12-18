@@ -33,7 +33,7 @@ class DemoDatasetGeneratorTest {
 
     @Test
     void generatesFiveThousandListingsAcrossEveryTypeAndLocation() {
-        when(jdbc.queryForObject(contains("FROM users"), eq(Long.class))).thenReturn(100L);
+        when(jdbc.queryForList(contains("FROM users"), eq(Long.class))).thenReturn(List.of(100L));
         when(jdbc.queryForObject(contains("FROM property WHERE title LIKE"), eq(Long.class))).thenReturn(0L);
         when(jdbc.queryForList(contains("FROM property_type"), eq(Long.class))).thenReturn(PROPERTY_TYPE_IDS);
         when(jdbc.queryForList(contains("FROM location"), eq(Long.class))).thenReturn(LOCATION_IDS);

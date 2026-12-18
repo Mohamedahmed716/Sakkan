@@ -247,9 +247,10 @@ describe('MyPropertiesComponent — Form 5 (SKN-21)', () => {
     const archivedProp: PropertyResponse = { ...MOCK_PROPERTIES[1], status: 'ARCHIVED' };
     propertyServiceSpy.archiveProperty.mockReturnValue(of(archivedProp));
 
-    const archiveBtn = fixture.nativeElement.querySelector(
+    const archiveBtns = fixture.nativeElement.querySelectorAll(
       '[data-testid="action-archive"]'
-    ) as HTMLButtonElement;
+    ) as NodeListOf<HTMLButtonElement>;
+    const archiveBtn = archiveBtns[1];
     expect(archiveBtn).toBeTruthy();
 
     archiveBtn.click();

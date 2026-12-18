@@ -82,8 +82,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: OpenAPI contract sync check
+        run: node scripts/generate-api.js --check
+
       - name: Unit tests
         run: npm test -- --watch=false
 
       - name: Production build
         run: npm run build -- --configuration production
+
+      - name: Verify Playwright E2E specs compile
+        run: npx playwright test --list

@@ -56,7 +56,7 @@ export class PropertyFilterPanelComponent implements OnInit, OnChanges {
 
   minPrice = signal<number | null>(null);
   maxPrice = signal<number | null>(null);
-  currency = signal<'EGP' | 'USD'>('EGP');
+  currency = signal<'EGP' | 'USD' | null>(null);
   selectedPropertyTypeId = signal<number | null>(null);
   purpose = signal<PropertyPurpose | null>(null);
   minBedrooms = signal<number | null>(null);
@@ -107,7 +107,7 @@ export class PropertyFilterPanelComponent implements OnInit, OnChanges {
   private syncFromFilters(filters: PropertyFilterCriteria): void {
     this.minPrice.set(filters.minPrice ?? null);
     this.maxPrice.set(filters.maxPrice ?? null);
-    this.currency.set(filters.currency ?? 'EGP');
+    this.currency.set(filters.currency ?? null);
     this.selectedPropertyTypeId.set(filters.propertyTypeId ?? null);
     this.purpose.set(filters.purpose ?? null);
     this.minBedrooms.set(filters.minBedrooms ?? null);
@@ -224,7 +224,7 @@ export class PropertyFilterPanelComponent implements OnInit, OnChanges {
     this.selectedCompoundId.set(null);
     this.minPrice.set(null);
     this.maxPrice.set(null);
-    this.currency.set('EGP');
+    this.currency.set(null);
     this.selectedPropertyTypeId.set(null);
     this.purpose.set(null);
     this.minBedrooms.set(null);
