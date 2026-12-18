@@ -232,6 +232,40 @@
     "TITLE": "Admin Dashboard",
     "PLACEHOLDER": "Moderation and platform management tools will appear here."
   },
+  "REPORTS": {
+    "FORM": {
+      "BUTTON": "Report listing",
+      "TITLE": "Why are you reporting this listing?",
+      "REASON": "Reason",
+      "SUBMIT": "Send report",
+      "CANCEL": "Cancel",
+      "REQUIRED": "A reason is required.",
+      "SUCCESS": "Your report was submitted.",
+      "DUPLICATE": "You already have an open report for this listing.",
+      "FAILED": "Could not submit your report. Please try again."
+    },
+    "ADMIN": {
+      "TITLE": "Reported listings",
+      "SUBTITLE": "Review open reports and take moderation action.",
+      "OPEN_QUEUE": "Review reports",
+      "EMPTY": "No open reports.",
+      "REASON": "Report reason",
+      "REPORTER": "Reported by",
+      "VIEW_LISTING": "View listing",
+      "DISMISS": "Dismiss report",
+      "REMOVE": "Remove listing",
+      "CONFIRM_TITLE": "Remove this listing? This will archive it from public view.",
+      "CONFIRM_REMOVE": "Confirm removal",
+      "CANCEL": "Cancel",
+      "DISMISSED": "Report dismissed.",
+      "REMOVED": "Listing removed from public view.",
+      "LOAD_FAILED": "Could not load reports.",
+      "RETRY": "Try again",
+      "ACTION_FAILED": "Could not update this report. Refresh and try again.",
+      "PREVIOUS": "Previous",
+      "NEXT": "Next"
+    }
+  },
   "ADMIN_USERS": {
     "TITLE": "Manage users",
     "SUBTITLE": "Search users and change their roles.",

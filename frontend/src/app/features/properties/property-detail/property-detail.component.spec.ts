@@ -12,6 +12,7 @@ import { OfferService } from '../../offers/services/offer.service';
 import { PropertyResponse } from '../models/property.model';
 import { PropertyImageService } from '../services/property-image.service';
 import { PropertyService } from '../services/property.service';
+import { ReportedListingsService } from '../../reports/services/reported-listings.service';
 import { PropertyDetailComponent } from './property-detail.component';
 
 function createJwt(payload: Record<string, unknown>): string {
@@ -60,6 +61,7 @@ describe('PropertyDetailComponent', () => {
     listAvailableStaff: ReturnType<typeof vi.fn>;
   };
   let tokenStorage: TokenStorageService;
+  let reportedListingsService: { create: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     localStorage.clear();
@@ -153,6 +155,7 @@ describe('PropertyDetailComponent', () => {
       ),
       listAvailableStaff: vi.fn().mockReturnValue(of([])),
     };
+    reportedListingsService = { create: vi.fn().mockReturnValue(of({ id: 9 })) };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -181,6 +184,11 @@ describe('PropertyDetailComponent', () => {
                   CTA: 'View agent profile',
                 },
               },
+              REPORTS: { FORM: {
+                BUTTON: 'Report listing', TITLE: 'Why report?', REASON: 'Reason', SUBMIT: 'Send report',
+                CANCEL: 'Cancel', REQUIRED: 'A reason is required.', SUCCESS: 'Your report was submitted.',
+                DUPLICATE: 'You already have an open report.', FAILED: 'Could not submit your report.'
+              } },
             },
             ar: {},
           },
@@ -198,6 +206,7 @@ describe('PropertyDetailComponent', () => {
         { provide: LeadService, useValue: leadServiceSpy },
         { provide: OfferService, useValue: offerServiceSpy },
         { provide: MaintenanceService, useValue: maintenanceServiceSpy },
+        { provide: ReportedListingsService, useValue: reportedListingsService },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -238,6 +247,23 @@ describe('PropertyDetailComponent', () => {
     expect(button).toBeTruthy();
     button.click();
     expect(leadServiceSpy.recordWhatsAppLead).toHaveBeenCalledWith(42);
+  });
+
+  it('shows the report action to signed-in users for a published listing', () => {
+    tokenStorage.saveToken(createJwt({ sub: '99', roles: ['BUYER_TENANT'] }));
+    tokenStorage.saveRole('BUYER_TENANT');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="report-listing-open"]')).not.toBeNull();
+  });
+
+  it('hides the report action from signed-out users and for non-published listings', () => {
+    expect(fixture.nativeElement.querySelector('[data-testid="report-listing-open"]')).toBeNull();
+    tokenStorage.saveToken(createJwt({ sub: '99', roles: ['BUYER_TENANT'] }));
+    tokenStorage.saveRole('BUYER_TENANT');
+    propertyServiceSpy.getProperty.mockReturnValue(of({ ...MOCK_PROPERTY, status: 'ARCHIVED' }));
+    component.loadPropertyDetails(42);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="report-listing-open"]')).toBeNull();
   });
 
   it('books a viewing slot when authenticated', () => {
