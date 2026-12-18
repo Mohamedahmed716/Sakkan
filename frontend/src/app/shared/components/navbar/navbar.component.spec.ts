@@ -24,6 +24,7 @@ describe('NavbarComponent', () => {
               APP: { TITLE: 'Sakan' },
               NAV: {
                 LISTINGS: 'Listings',
+                AGENTS: 'Agents',
                 VIEWINGS: 'Viewings',
                 MY_PROPERTIES: 'My Properties',
                 CONTRACTS: 'Contracts',
@@ -44,6 +45,7 @@ describe('NavbarComponent', () => {
               APP: { TITLE: 'سكن' },
               NAV: {
                 LISTINGS: 'العقارات',
+                AGENTS: 'الوكلاء',
                 VIEWINGS: 'المعاينات',
                 MY_PROPERTIES: 'عقاراتي',
                 CONTRACTS: 'العقود',
@@ -88,6 +90,9 @@ describe('NavbarComponent', () => {
 
   it('should render listings link by default and show viewings link only for BUYER_TENANT, OWNER, or AGENT', () => {
     expect(fixture.nativeElement.innerHTML).toContain('/listings');
+    const navAgents = fixture.nativeElement.querySelector('[data-testid="nav-agents"]');
+    expect(navAgents).toBeTruthy();
+    expect(navAgents.getAttribute('href')).toBe('/agents');
     expect(fixture.nativeElement.querySelector('[data-testid="nav-viewings"]')).toBeNull();
 
     tokenStorage.saveToken('admin-jwt');

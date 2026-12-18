@@ -443,6 +443,31 @@ import { LocalizedCurrencyPipe } from '../../../shared/pipes/localized-currency.
                 </div>
               }
             </section>
+
+            @if (prop.agentId !== null && prop.agentId !== undefined) {
+              <section
+                data-testid="detail-agent-card"
+                class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
+                      {{ 'AGENTS.DETAIL_LINK.TITLE' | transloco }}
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {{ 'AGENTS.DETAIL_LINK.SUBTITLE' | transloco }}
+                    </p>
+                  </div>
+                  <a
+                    [routerLink]="['/agents', prop.agentId]"
+                    data-testid="detail-agent-link"
+                    class="inline-flex shrink-0 items-center justify-center rounded-xl border border-emerald-600 bg-emerald-50 ps-4 pe-4 py-2.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-950"
+                  >
+                    {{ 'AGENTS.DETAIL_LINK.CTA' | transloco }}
+                  </a>
+                </div>
+              </section>
+            }
           </div>
 
           <!-- Right / End Sidebar Column: Owner Slots Panel OR Viewing Booking Widget -->

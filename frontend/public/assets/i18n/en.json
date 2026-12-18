@@ -6,6 +6,7 @@
     "OFFERS": "Offers",
     "MAIN": "Main navigation",
     "LISTINGS": "Listings",
+    "AGENTS": "Agents",
     "VIEWINGS": "My Viewings",
     "MY_PROPERTIES": "My Properties",
     "LEADS": "Leads Inbox",
@@ -877,6 +878,53 @@
       "CHOOSE_RATING": "Choose a rating from 1 to 5.",
       "SUCCESS": "Thank you for your review.",
       "ERROR": "Could not submit the review. Please try again."
+    }
+  },
+  "AGENTS": {
+    "REVIEW_COUNT": "{{count}} reviews",
+    "VIEW_PROFILE": "View profile",
+    "DIRECTORY": {
+      "TITLE": "Agents directory",
+      "SUBTITLE": "Browse verified agents ranked by tenant and buyer ratings.",
+      "MIN_RATING_LABEL": "Minimum rating",
+      "MIN_RATING_ALL": "All ratings",
+      "MIN_RATING_4": "4.0+ stars",
+      "MIN_RATING_3": "3.0+ stars",
+      "MIN_RATING_2": "2.0+ stars",
+      "MIN_RATING_1": "1.0+ stars",
+      "SORT_LABEL": "Sort by",
+      "SORT_RATING_DESC": "Highest rated",
+      "SORT_RATING_ASC": "Lowest rated",
+      "SORT_REVIEWS_DESC": "Most reviewed",
+      "LOADING": "Loading agents...",
+      "LOAD_ERROR": "Could not load the agents directory right now. Please try again."
+    },
+    "EMPTY": {
+      "TITLE": "No agents available yet",
+      "SUBTITLE": "Enabled agent profiles will appear here once registered.",
+      "FILTERED_TITLE": "No agents match this rating filter",
+      "FILTERED_SUBTITLE": "Try lowering the minimum rating or clearing your filters.",
+      "CLEAR_FILTERS": "Clear filters"
+    },
+    "PAGINATION": {
+      "PREVIOUS": "Previous",
+      "NEXT": "Next",
+      "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+    },
+    "PROFILE": {
+      "BACK_TO_DIRECTORY": "Back to agents directory",
+      "LOADING": "Loading agent profile...",
+      "NOT_FOUND_TITLE": "Agent profile not found",
+      "NOT_FOUND_SUBTITLE": "This profile may be unavailable or does not belong to an active agent.",
+      "LOAD_ERROR": "Could not load this agent profile right now. Please try again.",
+      "REVIEWS_HEADING": "Reviews",
+      "NO_REVIEWS_TITLE": "No reviews yet",
+      "NO_REVIEWS_SUBTITLE": "Completed viewings and contracts reviewed by tenants will appear here."
+    },
+    "DETAIL_LINK": {
+      "TITLE": "Listing agent",
+      "SUBTITLE": "View this agent's public rating summary and past client reviews.",
+      "CTA": "View agent profile"
     }
   }
 }
