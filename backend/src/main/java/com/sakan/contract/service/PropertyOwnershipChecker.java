@@ -5,18 +5,31 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import com.sakan.common.domain.Currency;
+import com.sakan.property.domain.PropertyPurpose;
+import com.sakan.property.domain.PropertyStatus;
 import com.sakan.property.service.PropertyService;
 
 /**
  * Checks whether a user is the owner or assigned agent of a given property and resolves the
- * property's actual owner ID.
+ * property's actual owner ID, purpose, status, and currency.
  *
  * <p>Talks to the {@code property} module strictly through {@link PropertyService} (never
  * {@code PropertyRepository}) to respect modular monolith boundaries.
  */
 public interface PropertyOwnershipChecker {
 
-    record PropertyParties(Long ownerId, Long agentId) {
+    record PropertyParties(
+            Long ownerId,
+            Long agentId,
+            PropertyPurpose purpose,
+            PropertyStatus status,
+            Currency currency) {
+
+        public PropertyParties(Long ownerId, Long agentId) {
+            this(ownerId, agentId, PropertyPurpose.RENT, PropertyStatus.PUBLISHED, null);
+        }
+
         public boolean isOwnerOrAgent(Long userId) {
             return userId != null && (userId.equals(ownerId) || userId.equals(agentId));
         }
@@ -43,7 +56,7 @@ public interface PropertyOwnershipChecker {
                 return Optional.empty();
             }
             return propertyService.findOwnership(propertyId)
-                    .map(o -> new PropertyParties(o.ownerId(), o.agentId()));
+                    .map(o -> new PropertyParties(o.ownerId(), o.agentId(), o.purpose(), o.status(), o.currency()));
         }
 
         @Override

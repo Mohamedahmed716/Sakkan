@@ -175,13 +175,33 @@ public class PropertyService implements PropertyReviewEligibility {
         return mapper.toResponse(saved);
     }
 
-    public record PropertyOwnership(Long ownerId, Long agentId) {
+    public record PropertyOwnership(
+            Long ownerId,
+            Long agentId,
+            com.sakan.property.domain.PropertyPurpose purpose,
+            PropertyStatus status,
+            com.sakan.common.domain.Currency currency) {
+        public PropertyOwnership(Long ownerId, Long agentId) {
+            this(ownerId, agentId, com.sakan.property.domain.PropertyPurpose.RENT, PropertyStatus.PUBLISHED, null);
+        }
     }
 
     @Transactional(readOnly = true)
     public Optional<PropertyOwnership> findOwnership(Long id) {
         return repository.findById(id)
-                .map(p -> new PropertyOwnership(p.getOwnerId(), p.getAgentId()));
+                .map(p -> new PropertyOwnership(
+                        p.getOwnerId(), p.getAgentId(), p.getPurpose(), p.getStatus(), p.getCurrency()));
+    }
+
+    /** Batch lookup of property purposes by IDs so cross-module callers (e.g. OfferService) avoid N+1 queries. */
+    @Transactional(readOnly = true)
+    public Map<Long, com.sakan.property.domain.PropertyPurpose> findPurposesByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, com.sakan.property.domain.PropertyPurpose> result = new HashMap<>();
+        repository.findAllById(ids).forEach(p -> result.put(p.getId(), p.getPurpose()));
+        return result;
     }
 
     @Override

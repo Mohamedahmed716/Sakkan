@@ -277,4 +277,37 @@ class ContractServiceTest {
         assertThatThrownBy(() -> contractService.createFromOffer(request, 10L))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void shouldThrowConflict_whenPropertyPurposeIsSale() {
+        LocalDate start = TODAY.plusDays(1);
+        CreateContractRequest request = new CreateContractRequest(100L, start, start.plusMonths(12));
+
+        OfferSnapshot acceptedOffer = new OfferSnapshot(100L, 50L, 20L, new BigDecimal("5000000.00"), "EGP", "ACCEPTED");
+        when(offerClient.getOfferById(100L)).thenReturn(acceptedOffer);
+        when(propertyOwnershipChecker.findParties(50L, 10L)).thenReturn(Optional.of(new PropertyParties(
+                10L, null, com.sakan.property.domain.PropertyPurpose.SALE,
+                com.sakan.property.domain.PropertyStatus.SOLD, com.sakan.common.domain.Currency.EGP)));
+
+        assertThatThrownBy(() -> contractService.createFromOffer(request, 10L))
+                .isInstanceOf(ContractConflictException.class)
+                .hasMessageContaining("RENT");
+    }
+
+    @Test
+    void shouldThrowBadRequest_whenOfferCurrencyDoesNotMatchPropertyCurrency() {
+        LocalDate start = TODAY.plusDays(1);
+        CreateContractRequest request = new CreateContractRequest(100L, start, start.plusMonths(12));
+
+        OfferSnapshot usdOffer = new OfferSnapshot(100L, 50L, 20L, new BigDecimal("1000.00"), "USD", "ACCEPTED");
+        when(offerClient.getOfferById(100L)).thenReturn(usdOffer);
+        when(propertyOwnershipChecker.findParties(50L, 10L)).thenReturn(Optional.of(new PropertyParties(
+                10L, null, com.sakan.property.domain.PropertyPurpose.RENT,
+                com.sakan.property.domain.PropertyStatus.PUBLISHED, com.sakan.common.domain.Currency.EGP)));
+        when(contractRepository.existsByOfferId(100L)).thenReturn(false);
+
+        assertThatThrownBy(() -> contractService.createFromOffer(request, 10L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("currency");
+    }
 }

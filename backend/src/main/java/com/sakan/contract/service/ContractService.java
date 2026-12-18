@@ -115,6 +115,10 @@ public class ContractService implements ContractReviewEligibility {
                     "Only the property owner or assigned agent can create a contract for this offer");
         }
 
+        if (parties.purpose() != null && parties.purpose() != com.sakan.property.domain.PropertyPurpose.RENT) {
+            throw new ContractConflictException("Rental contracts can only be created for RENT properties");
+        }
+
         if (!ACCEPTED_OFFER_STATUS.equalsIgnoreCase(offer.status())) {
             throw new ContractConflictException(
                     "Contract can only be created from an ACCEPTED offer (current status: " + offer.status() + ")");
@@ -130,6 +134,9 @@ public class ContractService implements ContractReviewEligibility {
         }
 
         Currency currency = parseCurrency(offer.currency());
+        if (parties.currency() != null && parties.currency() != currency) {
+            throw new IllegalArgumentException("Offer currency must match property currency");
+        }
 
         Contract contract = new Contract();
         contract.setOfferId(offer.offerId());
@@ -173,6 +180,15 @@ public class ContractService implements ContractReviewEligibility {
         if (parties == null || !parties.isOwnerOrAgent(currentUserId)) {
             throw new ForbiddenOperationException(
                     "Only the property owner or assigned agent can activate this contract");
+        }
+
+        if (parties.purpose() != null && parties.purpose() != com.sakan.property.domain.PropertyPurpose.RENT) {
+            throw new ContractConflictException("Rental contracts can only be created for RENT properties");
+        }
+
+        if (parties.status() != null && parties.status() != com.sakan.property.domain.PropertyStatus.PUBLISHED) {
+            throw new ContractConflictException(
+                    "Property is not available for rental activation (current status: " + parties.status() + ")");
         }
 
         statusTransitionService.transition(

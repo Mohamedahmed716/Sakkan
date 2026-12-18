@@ -49,4 +49,5 @@ export interface OfferSummary {
   currency: ContractCurrency | string;
   status: string;
   locationName?: string | null;
+  propertyPurpose?: 'SALE' | 'RENT' | null;
 }
