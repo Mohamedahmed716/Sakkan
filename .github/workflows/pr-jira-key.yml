@@ -21,10 +21,10 @@ jobs:
         run: |
           echo "PR title: $TITLE"
           echo "Branch:   $BRANCH"
-          # case-insensitive; accepts SCRUM-9, scrum 9, scrum_9, scrum9
-          if echo "$TITLE $BRANCH" | grep -Eiq 'scrum[-_ ]?[0-9]+'; then
-            echo "Jira key found."
+          # case-insensitive; requires SCRUM-<num> or SKN-<num> in PR title (matches pull_request_template.md)
+          if echo "$TITLE" | grep -Eiq '(scrum|skn)[-_ ]?[0-9]+'; then
+            echo "Jira key found in PR title."
           else
-            echo "::error::PR title or branch must contain a Jira key like 'SCRUM-10'."
+            echo "::error::PR title must contain a Jira key like 'SCRUM-10' or 'SKN-10'."
             exit 1
           fi

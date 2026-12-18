@@ -56,6 +56,7 @@ public class PropertyImageController {
     @GetMapping("/property-images/{key}")
     public ResponseEntity<byte[]> image(@PathVariable String key) throws IOException {
         return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG)
-                .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)).cachePublic()).body(storage.load(key));
+                .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)).cachePublic())
+                .body(service.loadImageBytes(key, users.find().orElse(null)));
     }
 }

@@ -109,6 +109,7 @@
       "SELECT_DISTRICT": "Select District",
       "SELECT_COMPOUND": "Select Compound",
       "PRICE_RANGE": "Price Range",
+      "ANY": "Any",
       "MIN_PRICE": "Min Price",
       "MAX_PRICE": "Max Price",
       "TYPE": "Property Type",

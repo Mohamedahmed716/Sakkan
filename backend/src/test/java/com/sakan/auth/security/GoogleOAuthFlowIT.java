@@ -154,39 +154,35 @@ class GoogleOAuthFlowIT extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("G04 authoritative verified Gmail may link a local account and preserves its password login")
-    void verifiedGmail_linksLocalAccountWithoutReplacingPassword() throws Exception {
+    @DisplayName("G04 verified Gmail does not silently link an existing local account without password confirmation (M1-P1-02)")
+    void verifiedGmail_rejectsSilentLinkOfLocalAccount() throws Exception {
         User local = createUser("local_gmail", "person@gmail.com", AuthProvider.LOCAL, null, RoleName.OWNER);
         String savedHash = local.getPasswordHash();
         String code = "gmail-link-code";
         seedHandoff(code, "gmail-google-sub", "person@gmail.com", true, null,
                 Instant.now().plusSeconds(300));
 
-        exchange(code).andExpect(status().isOk())
-                .andExpect(jsonPath("$.registrationRequired").value(false))
-                .andExpect(jsonPath("$.token").isNotEmpty());
+        exchange(code).andExpect(status().isConflict());
 
-        User linked = userRepository.findById(local.getId()).orElseThrow();
-        assertThat(linked.getGoogleSub()).isEqualTo("gmail-google-sub");
-        assertThat(linked.getAuthProvider()).isEqualTo(AuthProvider.LOCAL);
-        assertThat(linked.getPasswordHash()).isEqualTo(savedHash);
-        assertThat(linked.getRoles()).extracting(Role::getName).containsExactly(RoleName.OWNER);
+        User unchanged = userRepository.findById(local.getId()).orElseThrow();
+        assertThat(unchanged.getGoogleSub()).isNull();
+        assertThat(unchanged.getAuthProvider()).isEqualTo(AuthProvider.LOCAL);
+        assertThat(unchanged.getPasswordHash()).isEqualTo(savedHash);
+        assertThat(unchanged.getRoles()).extracting(Role::getName).containsExactly(RoleName.OWNER);
     }
 
     @Test
-    @DisplayName("G05 verified Workspace identity may link only when its hosted domain is present")
-    void verifiedWorkspace_linksLocalAccount() throws Exception {
+    @DisplayName("G05 verified Workspace identity does not silently link an existing local or admin account (M1-P1-02)")
+    void verifiedWorkspace_rejectsSilentLinkOfLocalAccount() throws Exception {
         User local = createUser("local_workspace", "member@company.example", AuthProvider.LOCAL, null,
-                RoleName.AGENT);
+                RoleName.ADMIN);
         String code = "workspace-link-code";
         seedHandoff(code, "workspace-google-sub", "member@company.example", true, "company.example",
                 Instant.now().plusSeconds(300));
 
-        exchange(code).andExpect(status().isOk())
-                .andExpect(jsonPath("$.registrationRequired").value(false));
+        exchange(code).andExpect(status().isConflict());
 
-        assertThat(userRepository.findById(local.getId()).orElseThrow().getGoogleSub())
-                .isEqualTo("workspace-google-sub");
+        assertThat(userRepository.findById(local.getId()).orElseThrow().getGoogleSub()).isNull();
     }
 
     @Test

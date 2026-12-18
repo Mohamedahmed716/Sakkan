@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { TokenStorageService } from '../../../core/services/token-storage.service';
 import { AdminRole, AdminUserResponse } from '../models/admin-user.models';
 import { AdminUserFilters, AdminUserService } from '../services/admin-user.service';
 
@@ -13,6 +14,7 @@ const ROLES: AdminRole[] = ['BUYER_TENANT', 'OWNER', 'AGENT', 'MAINTENANCE_STAFF
 })
 export class AdminUsersComponent {
   private readonly service = inject(AdminUserService);
+  private readonly tokenStorage = inject(TokenStorageService);
   readonly roles = ROLES;
   readonly users = signal<AdminUserResponse[]>([]);
   readonly isLoading = signal(false);
@@ -93,8 +95,29 @@ export class AdminUsersComponent {
     });
   }
 
+  isSelf(user: AdminUserResponse): boolean {
+    const me = this.tokenStorage.currentUserId();
+    return me !== null && me === user.id;
+  }
+
+  isRoleToggleDisabled(user: AdminUserResponse, role: AdminRole): boolean {
+    return user.seededAdmin || (role === 'ADMIN' && this.isSelf(user));
+  }
+
+  toggleEnabled(user: AdminUserResponse): void {
+    if (user.seededAdmin || this.isSelf(user)) return;
+    this.errorMessage.set(null);
+    this.service.setEnabled(user.id, !user.enabled).subscribe({
+      next: (updated) => this.users.update((users) => users.map((item) => item.id === updated.id ? updated : item)),
+      error: (error: HttpErrorResponse) => {
+        const key = error.status === 403 ? 'ACTION_FORBIDDEN' : error.status === 409 ? 'ACTION_CONFLICT' : 'ACTION_FAILED';
+        this.errorMessage.set(`ADMIN_USERS.ERRORS.${key}`);
+      }
+    });
+  }
+
   toggle(user: AdminUserResponse, role: AdminRole): void {
-    if (user.seededAdmin) return;
+    if (this.isRoleToggleDisabled(user, role)) return;
     this.errorMessage.set(null);
     const request = this.hasRole(user, role) ? this.service.revokeRole(user.id, role) : this.service.grantRole(user.id, role);
     request.subscribe({

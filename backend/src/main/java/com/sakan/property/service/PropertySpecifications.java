@@ -27,7 +27,7 @@ public final class PropertySpecifications {
     public static Specification<Property> inLocationIds(List<Long> locationIds) {
         return (root, query, cb) -> {
             if (locationIds == null || locationIds.isEmpty()) {
-                return cb.conjunction();
+                return cb.disjunction();
             }
             return root.get("locationId").in(locationIds);
         };
@@ -36,8 +36,11 @@ public final class PropertySpecifications {
     public static Specification<Property> hasPriceBetween(BigDecimal minPrice, BigDecimal maxPrice, Currency currency) {
         return (root, query, cb) -> {
             var predicates = cb.conjunction();
-            if (currency != null) {
-                predicates = cb.and(predicates, cb.equal(root.get("currency"), currency));
+            Currency effectiveCurrency = (currency == null && (minPrice != null || maxPrice != null))
+                    ? Currency.EGP
+                    : currency;
+            if (effectiveCurrency != null) {
+                predicates = cb.and(predicates, cb.equal(root.get("currency"), effectiveCurrency));
             }
             if (minPrice != null) {
                 predicates = cb.and(predicates, cb.greaterThanOrEqualTo(root.get("price"), minPrice));
@@ -90,10 +93,26 @@ public final class PropertySpecifications {
             }
 
             String clean = rawQuery.trim();
-            String lowerPattern = "%" + clean.toLowerCase() + "%";
+            String escapedLower = escapeLike(clean.toLowerCase());
+            String lowerPattern = "%" + escapedLower + "%";
 
-            Predicate titleLike = cb.like(cb.lower(root.get("title")), lowerPattern);
-            Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), lowerPattern);
+            Predicate ftsMatch = cb.isTrue(cb.function(
+                    "sakan_fts_match",
+                    Boolean.class,
+                    root.get("title"),
+                    cb.coalesce(root.get("description"), ""),
+                    cb.literal(clean)
+            ));
+            Expression<Double> ftsRank = cb.function(
+                    "sakan_fts_rank",
+                    Double.class,
+                    root.get("title"),
+                    cb.coalesce(root.get("description"), ""),
+                    cb.literal(clean)
+            );
+
+            Predicate titleLike = cb.like(cb.lower(root.get("title")), lowerPattern, '!');
+            Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), lowerPattern, '!');
 
             Expression<Double> titleSimilarity = cb.function(
                     "similarity",
@@ -114,15 +133,15 @@ public final class PropertySpecifications {
 
             if (query != null && query.getResultType() != Long.class && query.getResultType() != long.class) {
                 Expression<Double> maxSim = cb.function("greatest", Double.class, titleSimilarity, wordSim);
-                query.orderBy(cb.desc(maxSim), cb.desc(root.get("createdAt")), cb.asc(root.get("id")));
+                query.orderBy(cb.desc(ftsRank), cb.desc(maxSim), cb.desc(root.get("createdAt")), cb.asc(root.get("id")));
             }
 
             if (!ARABIC_PATTERN.matcher(clean).find()) {
-                return cb.or(titleLike, descLike, trigramTitle);
+                return cb.or(ftsMatch, titleLike, descLike, trigramTitle);
             }
 
             String normQuery = normalizeArabic(clean);
-            String lowerNormPattern = "%" + normQuery.toLowerCase() + "%";
+            String lowerNormPattern = "%" + escapeLike(normQuery.toLowerCase()) + "%";
 
             Expression<String> strippedTitle = cb.function(
                     "regexp_replace",
@@ -139,7 +158,7 @@ public final class PropertySpecifications {
                     cb.literal("أإآة"),
                     cb.literal("اااه")
             );
-            Predicate arabicTitleLike = cb.like(cb.lower(normTitle), lowerNormPattern);
+            Predicate arabicTitleLike = cb.like(cb.lower(normTitle), lowerNormPattern, '!');
 
             Expression<String> strippedDesc = cb.function(
                     "regexp_replace",
@@ -156,10 +175,14 @@ public final class PropertySpecifications {
                     cb.literal("أإآة"),
                     cb.literal("اااه")
             );
-            Predicate arabicDescLike = cb.like(cb.lower(normDesc), lowerNormPattern);
+            Predicate arabicDescLike = cb.like(cb.lower(normDesc), lowerNormPattern, '!');
 
-            return cb.or(titleLike, descLike, trigramTitle, arabicTitleLike, arabicDescLike);
+            return cb.or(ftsMatch, titleLike, descLike, trigramTitle, arabicTitleLike, arabicDescLike);
         };
+    }
+
+    private static String escapeLike(String value) {
+        return value.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 
     public static String normalizeArabic(String text) {

@@ -6,6 +6,8 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
@@ -27,13 +29,26 @@ public class DemoDatasetGenerator {
             """;
 
     private final JdbcTemplate jdbc;
+    private final boolean bulkListingsEnabled;
+
+    @Autowired
+    public DemoDatasetGenerator(
+            JdbcTemplate jdbc,
+            @Value("${app.demo.bulk-listings-enabled:false}") boolean bulkListingsEnabled) {
+        this.jdbc = jdbc;
+        this.bulkListingsEnabled = bulkListingsEnabled;
+    }
 
     public DemoDatasetGenerator(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+        this(jdbc, false);
     }
 
     @EventListener(ApplicationReadyEvent.class)
     public void generateOnStartup() {
+        if (!bulkListingsEnabled) {
+            log.info("Bulk 5,000-listing demo generator disabled (app.demo.bulk-listings-enabled=false); using rich showcase seed.");
+            return;
+        }
         generateIfNeeded();
     }
 
@@ -47,7 +62,7 @@ public class DemoDatasetGenerator {
             return;
         }
 
-        Long ownerId = jdbc.queryForObject("SELECT id FROM users ORDER BY id LIMIT 1", Long.class);
+        Long ownerId = ensureDemoOwner();
         List<Long> propertyTypeIds = jdbc.queryForList("SELECT id FROM property_type ORDER BY id", Long.class);
         List<Long> locationIds = jdbc.queryForList("""
                 SELECT id FROM location
@@ -64,6 +79,30 @@ public class DemoDatasetGenerator {
                 .toList();
         jdbc.batchUpdate(INSERT_SQL, rows);
         log.info("Generated {} demo listings; total demo listings is now {}.", remaining, existingCount + remaining);
+    }
+
+    /** Creates or resolves a dedicated OWNER account for dev demo listings instead of using the seeded ADMIN (M1-P2-14). */
+    private Long ensureDemoOwner() {
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM users WHERE username = 'demo_owner' LIMIT 1", Long.class);
+        Long ownerId;
+        if (!existing.isEmpty()) {
+            ownerId = existing.getFirst();
+        } else {
+            jdbc.update("""
+                    INSERT INTO users (username, email, password_hash, phone, auth_provider, enabled, is_seeded_admin)
+                    VALUES ('demo_owner', 'demo.owner@sakan.local', '$2a$10$demoPlaceholderHashNotForLogin000000000000000000000',
+                            '+201000000099', 'LOCAL', TRUE, FALSE)
+                    ON CONFLICT (username) DO NOTHING
+                    """);
+            ownerId = jdbc.queryForObject("SELECT id FROM users WHERE username = 'demo_owner' LIMIT 1", Long.class);
+        }
+        jdbc.update("""
+                INSERT INTO user_roles (user_id, role_id)
+                SELECT ?, r.id FROM roles r WHERE r.name = 'OWNER'
+                ON CONFLICT (user_id, role_id) DO NOTHING
+                """, ownerId);
+        return ownerId;
     }
 
     private static Object[] listingRow(

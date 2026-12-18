@@ -78,7 +78,7 @@ public class PaymentController {
     @ApiResponse(responseCode = "400", description = "Invalid filter value (status, ISO date, from > to, negative page, or size > 100)")
     @ApiResponse(responseCode = "401", description = "Authentication required")
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('BUYER_TENANT', 'OWNER', 'AGENT', 'ADMIN')")
     public ResponseEntity<PageResponse<PaymentResponse>> history(
             @Parameter(description = "Optional payment status filter (PENDING, PAID, OVERDUE)")
             @RequestParam(required = false) String status,

@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sakan.common.exception.ForbiddenOperationException;
 import com.sakan.common.response.PageResponse;
+import com.sakan.common.security.ActiveUserAuthoritiesResolver;
 import com.sakan.common.security.CurrentUserProvider;
 import com.sakan.report.domain.ListingReportStatus;
 import com.sakan.report.dto.ListingReportQueueItemResponse;
@@ -29,10 +31,22 @@ public class AdminListingReportController {
 
     private final ListingReportService service;
     private final CurrentUserProvider currentUser;
+    private final ActiveUserAuthoritiesResolver activeUserResolver;
 
-    public AdminListingReportController(ListingReportService service, CurrentUserProvider currentUser) {
+    public AdminListingReportController(ListingReportService service,
+                                        CurrentUserProvider currentUser,
+                                        ActiveUserAuthoritiesResolver activeUserResolver) {
         this.service = service;
         this.currentUser = currentUser;
+        this.activeUserResolver = activeUserResolver;
+    }
+
+    private void assertLiveAdmin(long actorId) {
+        activeUserResolver.resolve(actorId).ifPresent(res -> {
+            if (!res.enabled() || !res.roleNames().contains("ADMIN")) {
+                throw new ForbiddenOperationException("Administrator access required");
+            }
+        });
     }
 
     @GetMapping
@@ -48,6 +62,7 @@ public class AdminListingReportController {
             @RequestParam(defaultValue = "OPEN") ListingReportStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
+        assertLiveAdmin(currentUser.require().id());
         return ResponseEntity.ok(service.listReports(status, page, size));
     }
 
@@ -62,7 +77,9 @@ public class AdminListingReportController {
             @ApiResponse(responseCode = "409", description = "Report is no longer open")
     })
     public ResponseEntity<ListingReportResponse> dismiss(@PathVariable Long id) {
-        return ResponseEntity.ok(service.dismiss(id, currentUser.require()));
+        var actor = currentUser.require();
+        assertLiveAdmin(actor.id());
+        return ResponseEntity.ok(service.dismiss(id, actor));
     }
 
     @PatchMapping("/{id}/remove")
@@ -76,6 +93,8 @@ public class AdminListingReportController {
             @ApiResponse(responseCode = "409", description = "Report is no longer open or listing cannot be archived")
     })
     public ResponseEntity<ListingReportResponse> removeListing(@PathVariable Long id) {
-        return ResponseEntity.ok(service.removeListing(id, currentUser.require()));
+        var actor = currentUser.require();
+        assertLiveAdmin(actor.id());
+        return ResponseEntity.ok(service.removeListing(id, actor));
     }
 }

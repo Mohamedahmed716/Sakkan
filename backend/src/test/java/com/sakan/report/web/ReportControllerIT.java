@@ -67,6 +67,9 @@ class ReportControllerIT extends AbstractIntegrationTest {
     @BeforeEach
     void setUp() {
         TestUserFixtures.ensureUsers(jdbcTemplate, OWNER_ID, REPORTER_ID, OTHER_REPORTER_ID, ADMIN_ID);
+        jdbcTemplate.update(
+                "INSERT INTO user_roles (user_id, role_id) SELECT ?, r.id FROM roles r WHERE r.name = 'ADMIN' ON CONFLICT DO NOTHING",
+                ADMIN_ID);
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         property = saveProperty("Reported listing A");
         secondProperty = saveProperty("Reported listing B");

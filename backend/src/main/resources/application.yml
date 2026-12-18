@@ -1,3 +1,8 @@
+server:
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: "10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|169\\.254\\.\\d{1,3}\\.\\d{1,3}|127\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|172\\.1[6-9]\\.\\d{1,3}\\.\\d{1,3}|172\\.2[0-9]\\.\\d{1,3}\\.\\d{1,3}|172\\.3[0-1]\\.\\d{1,3}\\.\\d{1,3}|0:0:0:0:0:0:0:1|::1"
 spring:
   application:
     name: sakan
@@ -9,7 +14,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
   flyway:
     enabled: true
     out-of-order: true
@@ -25,7 +30,12 @@ spring:
             redirect-uri: "${GOOGLE_REDIRECT_URI:{baseUrl}/login/oauth2/code/{registrationId}}"
         provider:
           google:
-            issuer-uri: https://accounts.google.com
+            # Static Google OAuth2/OIDC endpoints so the API boots cleanly offline without remote discovery.
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+            jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+            user-name-attribute: sub
   servlet:
     multipart:
       max-file-size: 10MB
@@ -61,10 +71,10 @@ app:
   jwt:
     secret: ${JWT_SECRET}   # no default on purpose: the app must fail fast without it
     expiration: 24h
-    security:
-      login-rate-limit:
-        max-attempts: 5
-        window-minutes: 15
+  security:
+    login-rate-limit:
+      max-attempts: 5
+      window-minutes: 15
 springdoc:
   api-docs:
     path: /v3/api-docs

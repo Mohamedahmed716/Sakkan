@@ -12,10 +12,7 @@ import com.sakan.common.exception.ResourceNotFoundException;
 import com.sakan.common.response.PageResponse;
 import com.sakan.common.security.AuthenticatedUser;
 import com.sakan.common.statemachine.StatusTransitionService;
-import com.sakan.common.statemachine.StatusTransitions;
-import com.sakan.property.domain.Property;
-import com.sakan.property.domain.PropertyStatus;
-import com.sakan.property.repository.PropertyRepository;
+import com.sakan.property.service.PropertyModerationService;
 import com.sakan.report.domain.ListingReport;
 import com.sakan.report.domain.ListingReportStatus;
 import com.sakan.report.domain.ListingReportStatusTransitions;
@@ -29,35 +26,31 @@ import com.sakan.report.repository.ListingReportRepository;
 public class ListingReportService {
 
     private static final int MAX_PAGE_SIZE = 100;
-    private static final StatusTransitions<PropertyStatus> PROPERTY_TRANSITIONS =
-            StatusTransitions.from(PropertyStatus.class, PropertyStatus::allowedTargets);
 
     private final ListingReportRepository reportRepository;
-    private final PropertyRepository propertyRepository;
+    private final PropertyModerationService propertyModerationService;
     private final StatusTransitionService statusTransitionService;
 
-    public ListingReportService(ListingReportRepository reportRepository, PropertyRepository propertyRepository,
-            StatusTransitionService statusTransitionService) {
+    public ListingReportService(ListingReportRepository reportRepository,
+                                PropertyModerationService propertyModerationService,
+                                StatusTransitionService statusTransitionService) {
         this.reportRepository = reportRepository;
-        this.propertyRepository = propertyRepository;
+        this.propertyModerationService = propertyModerationService;
         this.statusTransitionService = statusTransitionService;
     }
 
     public ListingReportResponse create(CreateListingReportRequest request, AuthenticatedUser actor) {
-        Property property = propertyRepository.findByIdForUpdate(request.propertyId())
-                .filter(candidate -> candidate.getStatus() == PropertyStatus.PUBLISHED)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Published listing " + request.propertyId() + " not found"));
+        Long propertyId = propertyModerationService.lockPublishedListing(request.propertyId());
 
         boolean alreadyReported = reportRepository.existsByPropertyIdAndReporterIdAndStatus(
-                property.getId(), actor.id(), ListingReportStatus.OPEN);
+                propertyId, actor.id(), ListingReportStatus.OPEN);
         if (alreadyReported) {
             throw new BusinessConflictException("Duplicate report", "duplicate-open-report",
                     "You already have an open report for this listing");
         }
 
         ListingReport report = reportRepository.save(
-                ListingReport.open(property.getId(), actor.id(), request.reason()));
+                ListingReport.open(propertyId, actor.id(), request.reason()));
         statusTransitionService.publishInitialStatus(
                 "ListingReport", report.getId(), ListingReportStatus.OPEN, actorName(actor));
         return ListingReportResponse.from(report);
@@ -84,15 +77,7 @@ public class ListingReportService {
         ListingReport report = findForUpdate(reportId);
         ListingReportStatusTransitions.rules().assertAllowed(report.getStatus(), ListingReportStatus.REMOVED);
 
-        Property property = propertyRepository.findByIdForUpdate(report.getPropertyId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Listing " + report.getPropertyId() + " not found"));
-        if (property.getStatus() != PropertyStatus.ARCHIVED) {
-            PropertyStatus previous = property.getStatus();
-            statusTransitionService.transition("Property", property.getId(), previous, PropertyStatus.ARCHIVED,
-                    actorName(actor), PROPERTY_TRANSITIONS, property::setStatus);
-            propertyRepository.save(property);
-        }
+        propertyModerationService.archiveForModeration(report.getPropertyId(), actorName(actor));
 
         transitionReport(report, ListingReportStatus.REMOVED, actor);
         return ListingReportResponse.from(reportRepository.save(report));

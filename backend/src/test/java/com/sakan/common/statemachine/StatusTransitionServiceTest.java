@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
@@ -58,5 +61,21 @@ class StatusTransitionServiceTest {
 
         assertThat(status.get()).isEqualTo(PropertyStatus.ARCHIVED);
         verifyNoInteractions(publisher);
+    }
+
+    @Test
+    void transitionAndInitialStatusUseInjectedClock() {
+        Instant fixed = Instant.parse("2026-05-01T12:00:00Z");
+        Clock fixedClock = Clock.fixed(fixed, ZoneOffset.UTC);
+        StatusTransitionService service = new StatusTransitionService(publisher, fixedClock);
+        AtomicReference<PropertyStatus> status = new AtomicReference<>(PropertyStatus.DRAFT);
+
+        service.transition("Property", 7L, status.get(), PropertyStatus.PUBLISHED,
+                "user:1", transitions, status::set);
+        service.publishInitialStatus("Property", 8L, PropertyStatus.DRAFT, "user:1");
+
+        ArgumentCaptor<StatusChangedEvent> captor = ArgumentCaptor.forClass(StatusChangedEvent.class);
+        verify(publisher, org.mockito.Mockito.times(2)).publishEvent(captor.capture());
+        assertThat(captor.getAllValues()).allSatisfy(evt -> assertThat(evt.occurredAt()).isEqualTo(fixed));
     }
 }

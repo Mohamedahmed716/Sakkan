@@ -27,6 +27,8 @@ public interface UserService {
     Page<User> search(String q, RoleName role, Boolean enabled, Pageable pageable);
     User grantRole(long userId, RoleName role, long actorId);
     User revokeRole(long userId, RoleName role);
+    User setEnabled(long userId, boolean enabled);
+    User updatePhoneAndOptionalRole(long userId, String phone, RoleName role);
     long countByRole(RoleName role);
 
     /** Batch read-only lookup returning id -> username for enabled users only (no PII or role joins). */

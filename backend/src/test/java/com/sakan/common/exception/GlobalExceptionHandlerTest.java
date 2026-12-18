@@ -251,4 +251,28 @@ class GlobalExceptionHandlerTest {
         assertThat(problem.getDetail()).isEqualTo("An unexpected internal server error occurred");
         assertThat(problem.getType()).isEqualTo(URI.create("https://api.sakan.com/errors/internal-server-error"));
     }
+
+    @Test
+    @DisplayName("DataIntegrityViolationException returns 409 Conflict ProblemDetail")
+    void handleDataIntegrityViolation() {
+        var ex = new org.springframework.dao.DataIntegrityViolationException("duplicate key value");
+
+        ProblemDetail problem = handler.handleDataIntegrityViolation(ex, request);
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.CONFLICT.value());
+        assertThat(problem.getTitle()).isEqualTo("Conflict");
+        assertThat(problem.getType()).isEqualTo(URI.create("https://api.sakan.com/errors/data-integrity-violation"));
+    }
+
+    @Test
+    @DisplayName("ConstraintViolationException returns 400 Bad Request ProblemDetail")
+    void handleConstraintViolation() {
+        var ex = new jakarta.validation.ConstraintViolationException("invalid param", java.util.Set.of());
+
+        ProblemDetail problem = handler.handleConstraintViolation(ex, request);
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getTitle()).isEqualTo("Validation Failed");
+        assertThat(problem.getType()).isEqualTo(URI.create("https://api.sakan.com/errors/validation-error"));
+    }
 }

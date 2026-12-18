@@ -28,12 +28,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean existsByUsername(String username) {
-        return userRepository.existsByUsername(username);
+        return userRepository.existsByUsernameIgnoreCase(username);
     }
 
     @Override
     public boolean existsByEmail(String email) {
-        return userRepository.existsByEmail(email);
+        return userRepository.existsByEmailIgnoreCase(email);
     }
 
     @Override
@@ -62,6 +62,29 @@ public class UserServiceImpl implements UserService {
                 .build();
         return userRepository.save(user);
     }
+    @Override
+    @Transactional
+    public User setEnabled(long userId, boolean enabled) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.sakan.common.exception.ResourceNotFoundException("User not found"));
+        user.setEnabled(enabled);
+        return userRepository.saveAndFlush(user);
+    }
+
+    @Override
+    @Transactional
+    public User updatePhoneAndOptionalRole(long userId, String phone, RoleName roleName) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.sakan.common.exception.ResourceNotFoundException("User not found"));
+        user.setPhone(phone);
+        userRepository.saveAndFlush(user);
+        if (roleName != null && user.getRoles().stream().noneMatch(r -> r.getName() == roleName)) {
+            userRepository.grantRole(userId, roleName.name(), userId);
+            return userRepository.findById(userId).orElseThrow();
+        }
+        return user;
+    }
+
     @Override
     public boolean existsSeededAdmin() {
         return userRepository.existsBySeededAdminTrue();

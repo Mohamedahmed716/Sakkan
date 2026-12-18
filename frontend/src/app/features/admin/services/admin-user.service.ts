@@ -33,4 +33,8 @@ export class AdminUserService {
   revokeRole(id: number, role: AdminRole): Observable<AdminUserResponse> {
     return this.http.delete<AdminUserResponse>(`${this.url}/${id}/roles/${role}`);
   }
+
+  setEnabled(id: number, enabled: boolean): Observable<AdminUserResponse> {
+    return this.http.patch<AdminUserResponse>(`${this.url}/${id}/enabled`, { enabled });
+  }
 }

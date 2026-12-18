@@ -1,11 +1,16 @@
 package com.sakan.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -28,6 +33,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private static final String BASE_ERROR_URI = "https://api.sakan.com/errors/";
 
     private ProblemDetail createProblem(HttpStatus status, String title, String detail, String errorSlug, HttpServletRequest request) {
@@ -190,9 +196,42 @@ public class GlobalExceptionHandler {
                 "Image uploads must not exceed 10 MB per file", "upload-too-large", request);
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        ex.getConstraintViolations().forEach(v -> {
+            String path = v.getPropertyPath() != null ? v.getPropertyPath().toString() : "parameter";
+            errors.put(path, v.getMessage() != null ? v.getMessage() : "Invalid value");
+        });
+        String detail = errors.entrySet().stream()
+                .map(e -> e.getKey() + ": " + e.getValue())
+                .sorted()
+                .collect(Collectors.joining("; "));
+        ProblemDetail problem = createProblem(HttpStatus.BAD_REQUEST, "Validation Failed",
+                detail.isEmpty() ? "Constraint violation" : detail, "validation-error", request);
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Data integrity violation on {} {} [requestId={}]",
+                request != null ? request.getMethod() : "-",
+                request != null ? request.getRequestURI() : "-",
+                MDC.get("requestId"),
+                ex);
+        return createProblem(HttpStatus.CONFLICT, "Conflict",
+                "Request conflicts with existing data or database constraints", "data-integrity-violation", request);
+    }
+
     // 500 Internal Server Error
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGenericException(Exception ex, HttpServletRequest request) {
+        log.error("Unhandled exception on {} {} [requestId={}]",
+                request != null ? request.getMethod() : "-",
+                request != null ? request.getRequestURI() : "-",
+                MDC.get("requestId"),
+                ex);
         return createProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error",
                 "An unexpected internal server error occurred", "internal-server-error", request);
     }

@@ -213,6 +213,7 @@
                     </button>
 
                     @if (
+                      property.status === 'DRAFT' ||
                       property.status === 'PUBLISHED' ||
                       property.status === 'RENTED' ||
                       property.status === 'SOLD'

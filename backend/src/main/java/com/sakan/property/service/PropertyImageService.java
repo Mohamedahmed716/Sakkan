@@ -37,6 +37,7 @@ public class PropertyImageService {
         Property property = properties.findByIdForUpdate(propertyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Property " + propertyId + " not found"));
         requireManager(property, actor);
+        requireEditable(property);
         if (files == null || files.isEmpty())
             throw new IllegalArgumentException("Select at least one image");
         if (images.countByPropertyIdAndArchivedFalse(propertyId) + files.size() > MAX_IMAGES)
@@ -60,6 +61,11 @@ public class PropertyImageService {
                         format = reader.getFormatName().toLowerCase(Locale.ROOT);
                         if (!Set.of("jpeg", "jpg", "png", "webp").contains(format))
                             throw new IllegalArgumentException("Only JPEG, PNG and WebP images are allowed");
+                        // M1-P2-28: Check header dimensions BEFORE decoding to prevent decompression bombs.
+                        int width = reader.getWidth(0);
+                        int height = reader.getHeight(0);
+                        if (width < 1 || height < 1 || (long) width * height > 40_000_000L)
+                            throw new IllegalArgumentException("Invalid image dimensions");
                         decoded = reader.read(0);
                     } finally {
                         reader.dispose();
@@ -115,10 +121,31 @@ public class PropertyImageService {
     public List<PropertyImageResponse> list(long propertyId, AuthenticatedUser actor) {
         Property property = properties.findById(propertyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Property " + propertyId + " not found"));
-        if (property.getStatus() != PropertyStatus.PUBLISHED && !canSeeUnpublished(property, actor))
+        if (!isPubliclyViewable(property) && !canSeeUnpublished(property, actor))
             throw new ResourceNotFoundException("Property " + propertyId + " not found");
         return images.findByPropertyIdAndArchivedFalseOrderByDisplayOrderAsc(propertyId).stream()
                 .map(this::response).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] loadImageBytes(String key, AuthenticatedUser actor) throws IOException {
+        PropertyImage record = images.findByStoragePathOrThumbnailPath(key, key).orElse(null);
+        if (record != null) {
+            if (record.isArchived()) {
+                throw new ResourceNotFoundException("Image not found");
+            }
+            Property property = properties.findById(record.getPropertyId()).orElse(null);
+            if (property != null && !isPubliclyViewable(property) && !canSeeUnpublished(property, actor)) {
+                throw new ResourceNotFoundException("Image not found");
+            }
+        }
+        return storage.load(key);
+    }
+
+    private boolean isPubliclyViewable(Property p) {
+        return p.getStatus() == PropertyStatus.PUBLISHED
+                || p.getStatus() == PropertyStatus.RENTED
+                || p.getStatus() == PropertyStatus.SOLD;
     }
 
     private boolean canSeeUnpublished(Property p, AuthenticatedUser u) {
@@ -131,6 +158,7 @@ public class PropertyImageService {
         Property p = properties.findById(propertyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Property " + propertyId + " not found"));
         requireManager(p, actor);
+        requireEditable(p);
         PropertyImage i = images.findByIdAndPropertyIdAndArchivedFalse(imageId, propertyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Image not found"));
         i.setArchived(true);
@@ -148,6 +176,7 @@ public class PropertyImageService {
         Property p = properties.findById(propertyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Property " + propertyId + " not found"));
         requireManager(p, actor);
+        requireEditable(p);
         List<PropertyImage> active = images.findByPropertyIdAndArchivedFalseOrderByDisplayOrderAsc(propertyId);
         if (ids.size() != active.size() || !new HashSet<>(ids)
                 .equals(active.stream().map(PropertyImage::getId).collect(java.util.stream.Collectors.toSet())))
@@ -164,6 +193,13 @@ public class PropertyImageService {
     private void requireManager(Property p, AuthenticatedUser u) {
         if (u == null || (!u.id().equals(p.getOwnerId()) && !u.id().equals(p.getAgentId())))
             throw new ForbiddenOperationException("Only the owner or assigned agent can manage property images");
+    }
+
+    private void requireEditable(Property p) {
+        if (!p.getStatus().isEditable()) {
+            throw new InvalidStatusTransitionException(
+                    "Images cannot be modified when listing is " + p.getStatus());
+        }
     }
 
     private PropertyImageResponse response(PropertyImage i) {
