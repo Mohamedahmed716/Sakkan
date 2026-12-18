@@ -630,6 +630,8 @@
       },
       "FIELDS": {
         "ROLE": "Role",
+        "OWNER": "Owner",
+        "TENANT": "Tenant",
         "PERIOD": "Lease period",
         "MONTHLY_RENT": "Monthly rent"
       },

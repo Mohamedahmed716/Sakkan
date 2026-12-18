@@ -41,6 +41,10 @@ public interface PropertyOwnershipChecker {
         return List.of();
     }
 
+    default java.util.Map<Long, String> findPropertyTitlesByIds(java.util.Collection<Long> propertyIds) {
+        return java.util.Map.of();
+    }
+
     @Component
     class PropertyServiceOwnershipChecker implements PropertyOwnershipChecker {
 
@@ -66,6 +70,15 @@ public interface PropertyOwnershipChecker {
             }
             List<Long> ids = propertyService.findManagedPropertyIds(userId);
             return ids == null ? List.of() : ids;
+        }
+
+        @Override
+        public java.util.Map<Long, String> findPropertyTitlesByIds(java.util.Collection<Long> propertyIds) {
+            if (propertyIds == null || propertyIds.isEmpty()) {
+                return java.util.Map.of();
+            }
+            java.util.Map<Long, String> titles = propertyService.findTitlesByIds(propertyIds);
+            return titles == null ? java.util.Map.of() : titles;
         }
     }
 }

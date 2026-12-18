@@ -25,7 +25,12 @@ export interface ContractResponse {
   updatedAt: string;
   locationName: string | null;
   amenityNames: string[];
+  propertyTitle?: string | null;
+  tenantName?: string | null;
+  ownerName?: string | null;
 }
+
+export type Contract = ContractResponse;
 
 export interface ContractListQuery {
   status?: ContractStatus | null;

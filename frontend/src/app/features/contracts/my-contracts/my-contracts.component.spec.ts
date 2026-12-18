@@ -129,8 +129,9 @@ describe('MyContractsComponent (SCRUM-181)', () => {
       imports: [
         MyContractsComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: enTranslations },
+          langs: { en: enTranslations, ar: {} },
           translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: 'en' },
+          preloadLangs: true,
         }),
       ],
       providers: [

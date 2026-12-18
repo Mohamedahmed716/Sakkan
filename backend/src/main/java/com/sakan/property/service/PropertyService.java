@@ -218,6 +218,17 @@ public class PropertyService implements PropertyReviewEligibility {
         return result;
     }
 
+    /** Batch lookup of property titles by IDs so cross-module callers (e.g. ContractService) avoid N+1 queries. */
+    @Transactional(readOnly = true)
+    public Map<Long, String> findTitlesByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> result = new HashMap<>();
+        repository.findAllById(ids).forEach(p -> result.put(p.getId(), p.getTitle()));
+        return result;
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<PropertyReviewDetails> findReviewDetails(Long propertyId) {

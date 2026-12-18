@@ -106,8 +106,9 @@ describe('CreateContractFormComponent (SCRUM-180)', () => {
       imports: [
         CreateContractFormComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: enTranslations },
+          langs: { en: enTranslations, ar: {} },
           translocoConfig: { availableLangs: ['en', 'ar'], defaultLang: 'en' },
+          preloadLangs: true,
         }),
       ],
       providers: [
