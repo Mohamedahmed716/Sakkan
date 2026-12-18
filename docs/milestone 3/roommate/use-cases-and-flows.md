@@ -81,3 +81,40 @@ Report-ready user stories, formal use case specifications, and main/alternate/ex
 - **E2 — Concurrent Duplicate Creation (`409 Conflict`):** If `POST` returns `409`, Form 17 shows `ROOMMATES.ERRORS.ALREADY_EXISTS` and emits `conflictDetected`, prompting the page to recover cleanly via `GET /me` into View mode.
 - **E3 — Transient Load Error (`500` / Network Failure):** If initial `GET /me` fails with a non-`404` status, the page displays a localized error card with a **Retry** button (`roommate-retry-btn`) rather than falsely entering Create mode.
 - **E4 — Unauthorized Direct Navigation:** Anonymous visitors to `/roommates/profile` are redirected to `/auth/sign-in?returnUrl=%2Froommates%2Fprofile`; non-tenant roles are redirected to `/error?code=403`.
+
+---
+
+## 3. `SCRUM-356` (`SKN-76`) — Roommate Inbox, Conversation Screen & Navbar Unread Badge (`FR-44`, `FR-12`, `NFR-06`)
+
+### User Story
+> As a tenant (`BUYER_TENANT`), I want an inbox listing my roommate conversations with the latest message and unread counts, a conversation screen to read and send direct messages, and a live navbar unread badge so that I never miss messages from compatible roommate matches.
+
+### Formal Use Case: `UC-SKN-76` — Browse Inbox, Read & Send Roommate Messages, and Track Unread Count
+
+| Field | Specification |
+|---|---|
+| **Use Case ID** | `UC-SKN-76` (`SCRUM-356` / `SKN-76`, backed by `SKN-75` API) |
+| **Primary Actor** | Authenticated Tenant (`BUYER_TENANT`) with an existing roommate profile |
+| **Secondary / Collaborating Actors** | Recipient Tenant (`BUYER_TENANT`), `NavbarComponent`, `RoommateMessagingService` |
+| **Requirements Covered** | `FR-44` (contact matched roommates & inbox messaging), `FR-12` (EN/AR RTL), `NFR-06` (responsive UI) |
+| **Preconditions** | 1. Both sender and recipient tenants are authenticated `BUYER_TENANT` users with saved roommate profiles.<br>2. `/roommates/*` routes are guarded by `roleGuard('BUYER_TENANT')` via `canMatch`. |
+| **Postconditions (Success)** | 1. The navbar displays `nav-roommate-unread-badge` when unread messages exist and resets when conversations are read or the user signs out.<br>2. Opening a conversation displays chronological message history, marks the conversation read (`PATCH .../read`), and updates the shared unread count immediately.<br>3. Sending a valid message (`1..2000` chars) persists via `POST /api/roommates/messages` and appends it to the thread. |
+
+#### Main Flow of Events — Inbox & Conversation Flow
+1. On authentication as `BUYER_TENANT`, `NavbarComponent` invokes `RoommateMessagingService.refreshUnreadCount()` (`GET /api/roommates/conversations?page=0&size=50`) and displays `nav-roommate-unread-badge` whenever total `unreadCount > 0`.
+2. The tenant clicks **Messages** (`nav-roommate-inbox`) to open `/roommates/inbox` (`RoommateInboxComponent`).
+3. The inbox loads `GET /api/roommates/conversations?page=0&size=20`, renders each conversation with participant identifier, last message snippet (prefixed with `"You: "` when sent by the current user), localized timestamp, and per-conversation unread badge (`inbox-unread-badge`).
+4. The tenant selects a conversation, navigating to `/roommates/conversations/:conversationId` (`RoommateConversationComponent`).
+5. The conversation screen fetches `GET /api/roommates/conversations/{id}/messages?page=0&size=50`, reverses the newest-first page into chronological order, and dispatches `PATCH /api/roommates/conversations/{id}/read`.
+6. On `204 No Content`, `RoommateMessagingService` zeroes that conversation's unread count and recomputes `unreadCount()`, immediately updating `nav-roommate-unread-badge`.
+7. The tenant enters a message (`1..2000` characters) in the send box and submits; `POST /api/roommates/messages` returns `201 Created`, appends the new message to the thread, and clears the input box.
+
+#### Alternate Flows
+- **A1 — Start Conversation from Suggested Matches:** Clicking **Message** (`suggestion-message-btn`) on a candidate card opens `/roommates/conversations/new?recipientId=...&name=...`. If an existing conversation with that tenant already exists, the screen redirects to `/roommates/conversations/:id`; otherwise, sending the first message creates the conversation and replaces the URL with `/roommates/conversations/:conversationId`.
+- **A2 — Load Older Messages:** When `currentPage + 1 < totalPages`, clicking **Load older messages** (`conversation-load-older`) fetches the next page and prepends earlier messages in chronological order.
+- **A3 — Language Switch (EN ↔ AR):** Toggling language updates `<html dir="rtl" lang="ar">`, translates all inbox/conversation/navbar strings, and formats dates with `ar` / `en-US` locale without horizontal overflow.
+
+#### Exception Flows
+- **E1 — Blank or Over-Limit Message:** Client validation prevents empty/whitespace-only or `>2000`-character submissions (`conversation-validation-error`) with zero HTTP requests.
+- **E2 — Rate Limit Exceeded (`429 Too Many Requests`):** Sending more than 5 messages within 60 seconds triggers `429`; the send box displays a localized rate-limit alert (`conversation-send-error`) while preserving the user's draft text.
+- **E3 — Load Failure / Retry:** Failed inbox or conversation fetches render a localized alert card with a **Retry** button.

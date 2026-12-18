@@ -10,6 +10,8 @@ Database schema reference for the Milestone 3 Roommate Matching module (`SCRUM-3
 |---|---|---|---|
 | `V70` (`SCRUM-302` / `SKN-69`) | [`V70__create_roommate_profile_table.sql`](../../../backend/src/main/resources/db/migration/V70__create_roommate_profile_table.sql) | 2 `CREATE TABLE` + 2 indexes | Creates `roommate_profile` and `roommate_profile_tag` with budget, currency, tag `CHECK` constraints, and active candidate lookup indexes |
 | `V71` (`SCRUM-333` / `SKN-73`) | [`V71__add_roommate_profile_suggestion_indexes.sql`](../../../backend/src/main/resources/db/migration/V71__add_roommate_profile_suggestion_indexes.sql) | 2 partial covering indexes | Adds `idx_roommate_profile_active_city_updated` and `idx_roommate_profile_active_updated` (`WHERE active = TRUE`, `INCLUDE (tenant_id)`) for top-500 Index-Only Scans in FR-43 ranked suggestions |
+| `V72` (`SCRUM-350` / `SKN-75`) | [`V72__create_roommate_messaging.sql`](../../../backend/src/main/resources/db/migration/V72__create_roommate_messaging.sql) | 2 `CREATE TABLE` + 4 indexes | Creates `roommate_conversation` (canonical `participant_low_id < participant_high_id` pair) and `roommate_message` with body length constraint and inbox/rate-limit indexes |
+| `V73` (`SCRUM-352` / `SKN-75`) | [`V73__add_roommate_conversation_read_cursors.sql`](../../../backend/src/main/resources/db/migration/V73__add_roommate_conversation_read_cursors.sql) | `ALTER TABLE` | Adds `last_read_low_message_id` and `last_read_high_message_id` nullable FK cursors on `roommate_conversation` for per-participant unread counts |
 
 ---
 
@@ -69,7 +71,14 @@ Both statements use `CREATE INDEX IF NOT EXISTS` to stay idempotent with `Baseli
 
 ---
 
-## 4. Version Range Allocation & Baseline Compatibility
+## 4. `V72` & `V73` Roommate Messaging Tables (`SCRUM-350` / `SCRUM-352` / `SKN-75`)
+
+- `V72__create_roommate_messaging.sql` creates `roommate_conversation` (unique canonical pair `participant_low_id < participant_high_id` referencing `users(id)`) and `roommate_message` (`body VARCHAR(2000)` with `chk_roommate_message_body`), plus inbox sorting (`idx_roommate_conversation_low_recent`, `idx_roommate_conversation_high_recent`) and sender rate-limit window indexes (`idx_roommate_message_sender_window`).
+- `V73__add_roommate_conversation_read_cursors.sql` adds `last_read_low_message_id` and `last_read_high_message_id` (`REFERENCES roommate_message(id) ON DELETE SET NULL`) so each participant's unread count is computed cleanly without mutating individual message rows.
+
+---
+
+## 5. Version Range Allocation & Baseline Compatibility
 
 - **Reserved Version Band (`V70`–`V79`):** Milestone 3 allocates `V70`–`V79` to the Roommate Matching module (`V70` profile & tags; `V71`–`V79` reserved headroom for FR-44 in-platform roommate contact/messaging), sitting cleanly above Milestone 2's highest migration (`V61__create_lead_table.sql`) without colliding with `V35`–`V39` (Maintenance), `V50`–`V59` (Contracts/Payments), or `V60`–`V69` (Leads).
 - **Out-of-Order Execution:** [`application.yml`](../../../backend/src/main/resources/application.yml) keeps `spring.flyway.out-of-order: true` so parallel Milestone 3 branches merged in any order apply cleanly on shared development databases while fresh environments execute `V1` → `V70` in strict version order.

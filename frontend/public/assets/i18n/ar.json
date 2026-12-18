@@ -15,6 +15,8 @@
     "MAINTENANCE": "الصيانة",
     "ROOMMATES": "شركاء السكن",
     "ROOMMATE_SUGGESTIONS": "التوافقات المقترحة",
+    "ROOMMATE_INBOX": "الرسائل",
+    "ROOMMATE_UNREAD_ARIA": "{{count}} رسائل غير مقروءة من شركاء السكن",
     "ADMIN": "الإدارة",
     "LOGIN": "تسجيل الدخول",
     "LOGOUT": "تسجيل الخروج",
@@ -892,6 +894,8 @@
       "SUBTITLE": "شركاء السكن الأكثر توافقاً مع تفضيلات ملفك الشخصي.",
       "SUBNAV_PROFILE": "ملفي الشخصي",
       "SUBNAV_SUGGESTIONS": "التوافقات المقترحة",
+      "SUBNAV_INBOX": "الرسائل",
+      "CONTACT_BTN": "مراسلة",
       "SCOPE_LABEL": "نطاق البحث",
       "SCOPE_CITY": "نفس المدينة",
       "SCOPE_ALL": "كل المدن",
@@ -943,6 +947,48 @@
         "PREVIOUS": "السابق",
         "NEXT": "التالي",
         "SUMMARY": "صفحة {{page}} من {{totalPages}} (الإجمالي {{total}})"
+      }
+    },
+    "INBOX": {
+      "TITLE": "رسائل شركاء السكن",
+      "SUBTITLE": "محادثاتك المباشرة مع المستأجرين المتوافقين.",
+      "TOTAL_UNREAD": "{{count}} غير مقروءة",
+      "BROWSE_MATCHES": "تصفح التوافقات",
+      "LOADING": "جارٍ تحميل المحادثات...",
+      "LOAD_ERROR": "تعذر تحميل المحادثات. يرجى المحاولة مرة أخرى.",
+      "EMPTY_TITLE": "لا توجد رسائل حتى الآن",
+      "EMPTY_DESCRIPTION": "ابدأ محادثة من صفحة التوافقات المقترحة للتواصل مع شركاء السكن.",
+      "EMPTY_CTA": "استعراض التوافقات المقترحة",
+      "PARTICIPANT_LABEL": "المستأجر #{{id}}",
+      "UNREAD_BADGE_ARIA": "{{count}} رسائل غير مقروءة",
+      "YOU_PREFIX": "أنت: ",
+      "OPEN_THREAD": "فتح"
+    },
+    "CONVERSATION": {
+      "BACK_TO_INBOX": "العودة إلى الرسائل",
+      "TITLE_FALLBACK": "المحادثة",
+      "SUBTITLE": "رسائل مباشرة مع شريك السكن المتوافق.",
+      "LOADING": "جارٍ تحميل الرسائل...",
+      "LOAD_OLDER": "تحميل الرسائل الأقدم",
+      "LOADING_OLDER": "جارٍ التحميل...",
+      "EMPTY": "لا توجد رسائل بعد. أرسل تحية لبدء المحادثة!",
+      "INPUT_LABEL": "الرسالة",
+      "INPUT_PLACEHOLDER": "اكتب رسالة لشريك السكن...",
+      "CHAR_COUNTER": "{{count}} / {{max}}",
+      "SEND_BUTTON": "إرسال",
+      "SENDING": "جارٍ الإرسال...",
+      "VALIDATION": {
+        "BODY_REQUIRED": "اكتب رسالة قبل الإرسال.",
+        "BODY_MAX_LENGTH": "لا يمكن أن تتجاوز الرسالة 2000 حرف."
+      },
+      "ERRORS": {
+        "NOT_FOUND": "تعذر العثور على المحادثة.",
+        "RECIPIENT_MISSING": "لم يتم تحديد المستلم لهذه المحادثة.",
+        "LOAD_ERROR": "تعذر تحميل الرسائل. يرجى المحاولة مرة أخرى.",
+        "RATE_LIMITED": "يمكنك إرسال 5 رسائل كحد أقصى في الدقيقة. يرجى الانتظار قليلاً.",
+        "RECIPIENT_NOT_FOUND": "لم يتم العثور على ملف شريك السكن للمستلم.",
+        "INVALID_MESSAGE": "تعذر إرسال الرسالة.",
+        "SEND_FAILED": "تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى."
       }
     }
   },

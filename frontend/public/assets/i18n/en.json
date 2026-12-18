@@ -15,6 +15,8 @@
     "MAINTENANCE": "Maintenance",
     "ROOMMATES": "Roommates",
     "ROOMMATE_SUGGESTIONS": "Suggested Matches",
+    "ROOMMATE_INBOX": "Messages",
+    "ROOMMATE_UNREAD_ARIA": "{{count}} unread roommate messages",
     "ADMIN": "Admin",
     "LOGIN": "Sign In",
     "LOGOUT": "Sign Out",
@@ -813,6 +815,8 @@
       "SUBTITLE": "Ranked roommate matches based on your profile preferences.",
       "SUBNAV_PROFILE": "My Profile",
       "SUBNAV_SUGGESTIONS": "Suggested Matches",
+      "SUBNAV_INBOX": "Messages",
+      "CONTACT_BTN": "Message",
       "SCOPE_LABEL": "Search scope",
       "SCOPE_CITY": "Same city",
       "SCOPE_ALL": "All cities",
@@ -864,6 +868,48 @@
         "PREVIOUS": "Previous",
         "NEXT": "Next",
         "SUMMARY": "Page {{page}} of {{totalPages}} ({{total}} total)"
+      }
+    },
+    "INBOX": {
+      "TITLE": "Roommate Messages",
+      "SUBTITLE": "Direct conversations with compatible tenants.",
+      "TOTAL_UNREAD": "{{count}} unread",
+      "BROWSE_MATCHES": "Browse matches",
+      "LOADING": "Loading conversations...",
+      "LOAD_ERROR": "Could not load your conversations. Please try again.",
+      "EMPTY_TITLE": "No messages yet",
+      "EMPTY_DESCRIPTION": "Start a conversation from your suggested matches to connect with compatible roommates.",
+      "EMPTY_CTA": "Find compatible roommates",
+      "PARTICIPANT_LABEL": "Tenant #{{id}}",
+      "UNREAD_BADGE_ARIA": "{{count}} unread messages",
+      "YOU_PREFIX": "You: ",
+      "OPEN_THREAD": "Open"
+    },
+    "CONVERSATION": {
+      "BACK_TO_INBOX": "Back to inbox",
+      "TITLE_FALLBACK": "Conversation",
+      "SUBTITLE": "Direct messages with your roommate match.",
+      "LOADING": "Loading messages...",
+      "LOAD_OLDER": "Load older messages",
+      "LOADING_OLDER": "Loading older...",
+      "EMPTY": "No messages yet. Say hello to start the conversation!",
+      "INPUT_LABEL": "Message",
+      "INPUT_PLACEHOLDER": "Write a message to your match...",
+      "CHAR_COUNTER": "{{count}} / {{max}}",
+      "SEND_BUTTON": "Send",
+      "SENDING": "Sending...",
+      "VALIDATION": {
+        "BODY_REQUIRED": "Enter a message before sending.",
+        "BODY_MAX_LENGTH": "Message cannot exceed 2000 characters."
+      },
+      "ERRORS": {
+        "NOT_FOUND": "Conversation not found.",
+        "RECIPIENT_MISSING": "No recipient specified for this conversation.",
+        "LOAD_ERROR": "Could not load messages. Please try again.",
+        "RATE_LIMITED": "You can send at most 5 messages per minute. Please wait a moment.",
+        "RECIPIENT_NOT_FOUND": "Recipient roommate profile not found.",
+        "INVALID_MESSAGE": "Message could not be sent.",
+        "SEND_FAILED": "Could not send message. Please try again."
       }
     }
   },

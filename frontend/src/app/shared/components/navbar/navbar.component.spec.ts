@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -5,6 +6,7 @@ import { NavbarComponent } from './navbar.component';
 import { LanguageService } from '../../../core/services/language.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
+import { RoommateMessagingService } from '../../../features/roommates/services/roommate-messaging.service';
 
 describe('NavbarComponent', () => {
   let component: NavbarComponent;
@@ -32,6 +34,8 @@ describe('NavbarComponent', () => {
                 MAINTENANCE: 'Maintenance',
                 ROOMMATES: 'Roommates',
                 ROOMMATE_SUGGESTIONS: 'Suggested Matches',
+                ROOMMATE_INBOX: 'Messages',
+                ROOMMATE_UNREAD_ARIA: '{{count}} unread roommate messages',
                 ADMIN: 'Admin',
                 LOGIN: 'Sign In',
                 LOGOUT: 'Sign Out',
@@ -53,6 +57,8 @@ describe('NavbarComponent', () => {
                 MAINTENANCE: 'الصيانة',
                 ROOMMATES: 'شركاء السكن',
                 ROOMMATE_SUGGESTIONS: 'التوافقات المقترحة',
+                ROOMMATE_INBOX: 'الرسائل',
+                ROOMMATE_UNREAD_ARIA: '{{count}} رسائل غير مقروءة من شركاء السكن',
                 ADMIN: 'الإدارة',
                 LOGIN: 'تسجيل الدخول',
                 LOGOUT: 'تسجيل الخروج',
@@ -205,6 +211,39 @@ describe('NavbarComponent', () => {
     const link = fixture.nativeElement.querySelector('[data-testid="nav-roommates"]');
     expect(link).toBeTruthy();
     expect(link.getAttribute('href')).toBe('/roommates/profile');
+
+    const inboxLink = fixture.nativeElement.querySelector('[data-testid="nav-roommate-inbox"]');
+    expect(inboxLink).toBeTruthy();
+    expect(inboxLink.getAttribute('href')).toBe('/roommates/inbox');
+  });
+
+  it('should display and reactively update the roommate unread badge for BUYER_TENANT', () => {
+    const messagingService = TestBed.inject(RoommateMessagingService);
+    const unreadSignal = (messagingService as unknown as { unreadCount: ReturnType<typeof signal<number>> }).unreadCount;
+
+    tokenStorage.saveToken('tenant-jwt');
+    tokenStorage.saveRole('BUYER_TENANT');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="nav-roommate-unread-badge"]')).toBeNull();
+
+    unreadSignal.set(4);
+    fixture.detectChanges();
+    const badge = fixture.nativeElement.querySelector('[data-testid="nav-roommate-unread-badge"]');
+    expect(badge).toBeTruthy();
+    expect(badge.textContent.trim()).toBe('4');
+
+    unreadSignal.set(120);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement
+        .querySelector('[data-testid="nav-roommate-unread-badge"]')
+        ?.textContent?.trim(),
+    ).toBe('99+');
+
+    unreadSignal.set(0);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="nav-roommate-unread-badge"]')).toBeNull();
   });
 
   it('should toggle language when the language switch button is clicked', () => {

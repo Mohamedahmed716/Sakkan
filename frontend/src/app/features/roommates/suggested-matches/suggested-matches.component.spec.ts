@@ -92,6 +92,8 @@ describe('SuggestedMatchesComponent — Listing, Score Badge, Filters & Paginati
         SUBTITLE: 'Ranked roommate matches based on your profile preferences.',
         SUBNAV_PROFILE: 'My Profile',
         SUBNAV_SUGGESTIONS: 'Suggested Matches',
+        SUBNAV_INBOX: 'Messages',
+        CONTACT_BTN: 'Message',
         SCOPE_LABEL: 'Search scope',
         SCOPE_CITY: 'Same city',
         SCOPE_ALL: 'All cities',

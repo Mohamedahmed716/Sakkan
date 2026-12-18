@@ -70,6 +70,14 @@ interface NormalizedQuery {
         >
           {{ 'ROOMMATES.SUGGESTIONS.SUBNAV_SUGGESTIONS' | transloco }}
         </a>
+        <a
+          routerLink="/roommates/inbox"
+          routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800"
+          data-testid="roommate-subnav-inbox"
+          class="rounded-lg ps-3 pe-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+        >
+          {{ 'ROOMMATES.SUGGESTIONS.SUBNAV_INBOX' | transloco }}
+        </a>
       </nav>
 
       <div class="flex flex-wrap items-start justify-between gap-4">
@@ -411,7 +419,7 @@ interface NormalizedQuery {
                 }
               </div>
 
-              <div class="border-t border-slate-100 pt-3 dark:border-slate-800">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                 <button
                   type="button"
                   data-testid="suggestion-why-btn"
@@ -429,7 +437,17 @@ interface NormalizedQuery {
                   </span>
                 </button>
 
-                @if (isExpanded(item.profileId)) {
+                <a
+                  routerLink="/roommates/conversations/new"
+                  [queryParams]="{ recipientId: item.tenantId, name: item.displayName }"
+                  data-testid="suggestion-message-btn"
+                  class="inline-flex items-center justify-center rounded-lg bg-emerald-600 ps-3 pe-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                >
+                  {{ 'ROOMMATES.SUGGESTIONS.CONTACT_BTN' | transloco }}
+                </a>
+              </div>
+
+              @if (isExpanded(item.profileId)) {
                   <div
                     [id]="'score-breakdown-' + item.profileId"
                     data-testid="suggestion-breakdown-panel"
@@ -537,7 +555,6 @@ interface NormalizedQuery {
                     }
                   </div>
                 }
-              </div>
             </article>
           }
         </div>

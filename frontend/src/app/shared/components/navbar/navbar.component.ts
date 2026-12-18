@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/services/language.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
+import { RoommateMessagingService } from '../../../features/roommates/services/roommate-messaging.service';
 import { UiButtonComponent } from '../ui-button/ui-button.component';
 
 @Component({
@@ -15,7 +16,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
       class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-2xs backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/90"
     >
       <nav
-        class="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-2 ps-4 pe-4 py-2.5 sm:ps-5 sm:pe-5 lg:ps-6 lg:pe-6 xl:flex-nowrap xl:gap-3"
+        class="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-2 ps-4 pe-4 py-2.5 sm:ps-5 sm:pe-5 lg:ps-6 lg:pe-6 2xl:flex-nowrap 2xl:gap-3"
         [attr.aria-label]="'NAV.MAIN' | transloco"
       >
         <a
@@ -31,7 +32,7 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
           <span>{{ 'APP.TITLE' | transloco }}</span>
         </a>
 
-        <ul class="flex min-w-0 flex-wrap items-center gap-1 text-sm font-medium xl:flex-nowrap">
+        <ul class="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-sm font-medium">
           <li>
             <a
               routerLink="/listings"
@@ -142,6 +143,27 @@ import { UiButtonComponent } from '../ui-button/ui-button.component';
                 >{{ 'NAV.ROOMMATE_SUGGESTIONS' | transloco }}</a
               >
             </li>
+            <li>
+              <a
+                routerLink="/roommates/inbox"
+                routerLinkActive="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/80"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg ps-2.5 pe-2.5 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                data-testid="nav-roommate-inbox"
+              >
+                <span>{{ 'NAV.ROOMMATE_INBOX' | transloco }}</span>
+                @if (roommateUnreadCount() > 0) {
+                  <span
+                    data-testid="nav-roommate-unread-badge"
+                    [attr.aria-label]="
+                      'NAV.ROOMMATE_UNREAD_ARIA' | transloco: { count: roommateUnreadCount() }
+                    "
+                    class="inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-600 ps-1.5 pe-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
+                  >
+                    {{ roommateUnreadCount() > 99 ? '99+' : roommateUnreadCount() }}
+                  </span>
+                }
+              </a>
+            </li>
           }
           @if (isAdmin()) {
             <li>
@@ -218,10 +240,24 @@ export class NavbarComponent {
   protected readonly theme = inject(ThemeService);
   protected readonly tokenStorage = inject(TokenStorageService);
   private readonly router = inject(Router);
+  private readonly roommateMessaging = inject(RoommateMessagingService, { optional: true });
 
   protected readonly isAuthenticated = this.tokenStorage.isAuthenticated;
   protected readonly currentRole = this.tokenStorage.currentRole;
   protected readonly currentUsername = this.tokenStorage.currentUsername;
+  protected readonly roommateUnreadCount = computed(
+    () => this.roommateMessaging?.unreadCount() ?? 0,
+  );
+
+  constructor() {
+    effect(() => {
+      if (this.showRoommatesNav()) {
+        this.roommateMessaging?.refreshUnreadCount();
+      } else {
+        this.roommateMessaging?.resetUnreadState();
+      }
+    });
+  }
   protected readonly canAccessViewings = computed(
     () =>
       this.tokenStorage.isAuthenticated() &&
