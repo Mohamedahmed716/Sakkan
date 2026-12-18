@@ -249,7 +249,7 @@ describe('NavbarComponent', () => {
   it('should toggle language when the language switch button is clicked', () => {
     const toggleSpy = vi.spyOn(languageService, 'toggleLanguage');
     const langBtn = fixture.nativeElement.querySelector(
-      '[data-testid="lang-toggle"] button',
+      '[data-testid="lang-toggle"]',
     ) as HTMLButtonElement;
 
     expect(langBtn).toBeTruthy();
@@ -259,23 +259,73 @@ describe('NavbarComponent', () => {
     expect(languageService.currentLang()).toBe('ar');
   });
 
-  it('should toggle dark mode when the theme switch button is clicked', () => {
+  it('should toggle theme when the theme switch button is clicked', () => {
     const toggleSpy = vi.spyOn(themeService, 'toggleTheme');
+    const initialDark = themeService.isDark();
     const themeBtn = fixture.nativeElement.querySelector(
-      '[data-testid="theme-toggle"] button',
+      '[data-testid="theme-toggle"]',
     ) as HTMLButtonElement;
 
     expect(themeBtn).toBeTruthy();
     themeBtn.click();
 
     expect(toggleSpy).toHaveBeenCalledTimes(1);
-    expect(themeService.isDark()).toBe(true);
+    expect(themeService.isDark()).toBe(!initialDark);
+  });
+
+  it('opens dropdown on click and closes on outside click and Escape', () => {
+    tokenStorage.saveToken('fake-jwt');
+    tokenStorage.saveRoles(['BUYER_TENANT']);
+    fixture.detectChanges();
+
+    const actBtn = fixture.nativeElement.querySelector(
+      '[data-testid="nav-activity-btn"]',
+    ) as HTMLButtonElement;
+    const actMenu = fixture.nativeElement.querySelector(
+      '[data-testid="menu-activity"]',
+    ) as HTMLElement;
+
+    expect(actBtn.getAttribute('aria-expanded')).toBe('false');
+    actBtn.click();
+    fixture.detectChanges();
+    expect(actBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(actMenu.classList.contains('open')).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(actBtn.getAttribute('aria-expanded')).toBe('false');
+
+    actBtn.click();
+    fixture.detectChanges();
+    expect(actMenu.classList.contains('open')).toBe(true);
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(actMenu.classList.contains('open')).toBe(false);
+  });
+
+  it('toggles .scrolled class on topbar-inner when window scrolls past 16px and back to top', async () => {
+    const inner = fixture.nativeElement.querySelector('[data-testid="topbar-inner"]') as HTMLElement;
+    expect(inner.classList.contains('scrolled')).toBe(false);
+
+    Object.defineProperty(window, 'scrollY', { value: 48, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(inner.classList.contains('scrolled')).toBe(true);
+
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(inner.classList.contains('scrolled')).toBe(false);
   });
 
   it('should contain zero physical directional Tailwind classes in navbar template', () => {
     const allElements = fixture.nativeElement.querySelectorAll('*');
     allElements.forEach((el: Element) => {
-      expect(el.className).not.toMatch(
+      const cls = el.getAttribute('class') ?? '';
+      expect(cls).not.toMatch(
         /\b(ml-|mr-|pl-|pr-|text-left|text-right|left-|right-|border-l|border-r)/,
       );
     });

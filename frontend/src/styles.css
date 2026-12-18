@@ -2,8 +2,61 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --bg: #060913;
+  --surface: #0f1624;
+  --text: #e8ecf3;
+  --accent: #10b981;
+  --gold: #d4b483;
+  --muted: color-mix(in oklab, var(--text) 72%, transparent);
+  --faint: color-mix(in oklab, var(--text) 62%, transparent);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --glass: color-mix(in oklab, var(--surface) 72%, transparent);
+  --glass-scrolled: color-mix(in oklab, var(--surface) 88%, transparent);
+  --header-h: 86px;
+  --hover: rgba(255, 255, 255, 0.05);
+  --on-accent: #04130d;
+  --radius: 18px;
+  --display: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --body: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #0b1220;
+  --accent: #047857;
+  --on-accent: #ffffff;
+  --muted: color-mix(in oklab, var(--text) 72%, transparent);
+  --faint: color-mix(in oklab, var(--text) 62%, transparent);
+  --line: rgba(11, 18, 32, 0.08);
+  --line-strong: rgba(11, 18, 32, 0.14);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-scrolled: rgba(255, 255, 255, 0.92);
+  --hover: rgba(11, 18, 32, 0.04);
+}
+
+[dir="rtl"] {
+  --display: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  --body: "IBM Plex Sans Arabic", "Inter", sans-serif;
+}
+
 @layer base {
   html {
+    background: var(--bg);
+    color-scheme: dark;
+    overflow-x: clip;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+
+  @media (max-width: 720px) {
+    :root {
+      --header-h: 70px;
+    }
+  }
+
+  html[data-theme="light"] {
     color-scheme: light;
   }
 
@@ -17,11 +70,45 @@
 
   html.dark select option,
   html.dark select optgroup {
-    background-color: var(--color-slate-800);
-    color: var(--color-slate-100);
+    background-color: var(--surface);
+    color: var(--text);
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100;
+    font-family: var(--body);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: clip;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+}
+
+[dir="rtl"] .flip svg {
+  transform: scaleX(-1);
+}
+
+@keyframes sakan-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakan-rise-card {
+    animation: none !important;
+    opacity: 1 !important;
   }
 }
