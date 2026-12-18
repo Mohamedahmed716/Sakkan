@@ -9,6 +9,7 @@
     [currency]="filterState().currency"
     [minPrice]="filterState().minPrice"
     [maxPrice]="filterState().maxPrice"
+    [sort]="filterState().sort"
     [activeFilterCount]="activeDrawerCount()"
     (queryChange)="onQueryChange($event)"
     (purposeChange)="onPurposeChange($event)"
@@ -17,32 +18,12 @@
     (currencyChange)="onCurrencyChange($event)"
     (minPriceChange)="onMinPriceChange($event)"
     (maxPriceChange)="onMaxPriceChange($event)"
+    (sortChange)="onSortChange($event)"
     (openFilters)="drawerOpen.set(true)"
   />
 </app-explore-hero>
 
 <main class="explore-main">
-  <div class="toolbar">
-    <app-explore-category-chips
-      [selected]="filterState().category"
-      (categorySelected)="onCategorySelected($event)"
-    />
-
-    <label class="sort">
-      <span>{{ 'EXPLORE.SORT_BY' | transloco }}</span>
-      <select
-        [value]="filterState().sort"
-        data-testid="explore-sort-select"
-        (change)="onSortChange($event)"
-      >
-        <option value="new">{{ 'EXPLORE.SORT_NEWEST' | transloco }}</option>
-        <option value="low">{{ 'EXPLORE.SORT_PRICE_LOW' | transloco }}</option>
-        <option value="high">{{ 'EXPLORE.SORT_PRICE_HIGH' | transloco }}</option>
-        <option value="area">{{ 'EXPLORE.SORT_LARGEST' | transloco }}</option>
-      </select>
-    </label>
-  </div>
-
   <div class="results-head">
     <div>
       <h2 data-testid="explore-results-title">{{ resultsTitleKey() | transloco }}</h2>

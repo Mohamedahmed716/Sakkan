@@ -46,6 +46,7 @@
   html {
     background: var(--bg);
     color-scheme: dark;
+    overflow-x: clip;
     scroll-padding-top: calc(var(--header-h) + 16px);
   }
 
@@ -79,6 +80,7 @@
     color: var(--text);
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
+    overflow-x: clip;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 

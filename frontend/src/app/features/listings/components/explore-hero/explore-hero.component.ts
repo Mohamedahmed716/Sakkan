@@ -40,6 +40,7 @@ import { LanguageService } from '../../../../core/services/language.service';
   styles: `
     .hero {
       position: relative;
+      z-index: 20;
       margin: -76px 0 0;
       padding: 170px 24px 0;
       isolation: isolate;

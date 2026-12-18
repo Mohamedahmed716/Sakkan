@@ -59,7 +59,6 @@
     "NO_MAX": "بلا حد",
     "ALL_FILTERS": "كل الفلاتر",
     "CLOSE_FILTERS": "إغلاق الفلاتر",
-    "CATEGORY_ARIA": "الفئة",
     "SORT_BY": "ترتيب حسب",
     "SORT_NEWEST": "الأحدث",
     "SORT_PRICE_LOW": "السعر: من الأقل",
@@ -96,15 +95,6 @@
     "PAGINATION_ARIA": "تصفح الصفحات",
     "PREV_PAGE": "الصفحة السابقة",
     "NEXT_PAGE": "الصفحة التالية",
-    "CATS": {
-      "all": "الكل",
-      "Apartment": "شقق",
-      "Villa": "فلل",
-      "Duplex": "دوبلكس",
-      "Studio": "استوديو",
-      "Townhouse": "تاون هاوس",
-      "Office": "مكاتب"
-    },
     "TYPES": {
       "Apartment": "شقة",
       "Villa": "فيلا",

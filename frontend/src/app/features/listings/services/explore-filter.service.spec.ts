@@ -27,15 +27,18 @@ describe('ExploreFilterService', () => {
     expect(saleOnly.every((p) => p.purpose === 'sale')).toBe(true);
   });
 
-  it('filters by category and multi-select property types', () => {
+  it('filters by single and multi-select property types with no category state remaining', () => {
+    const defaults = createDefaultExploreFilters();
+    expect('category' in defaults).toBe(false);
+
     const apartments = service.filterAndSort(EXPLORE_MOCK_PROPERTIES, {
-      ...createDefaultExploreFilters(),
-      category: 'Apartment',
+      ...defaults,
+      types: ['Apartment'],
     });
     expect(apartments.map((p) => p.id)).toEqual([1, 8]);
 
     const multi = service.filterAndSort(EXPLORE_MOCK_PROPERTIES, {
-      ...createDefaultExploreFilters(),
+      ...defaults,
       types: ['Studio', 'Office'],
     });
     expect(multi.map((p) => p.id)).toEqual([4, 6]);

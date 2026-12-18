@@ -72,7 +72,6 @@ describe('ListingsPageComponent (Explore Redesign)', () => {
                 EMPTY_TITLE: 'No homes match these filters',
                 ERROR_TITLE: 'Could not load properties',
                 TYPES: { Apartment: 'Apartment' },
-                CATS: { all: 'All', Apartment: 'Apartments' },
                 AMEN: { ac: 'Air conditioning' },
                 BEDS: 'Beds',
               },

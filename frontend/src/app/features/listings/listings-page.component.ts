@@ -13,7 +13,6 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideX } from '@lucide/angular';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { LanguageService } from '../../core/services/language.service';
-import { ExploreCategoryChipsComponent } from './components/explore-category-chips/explore-category-chips.component';
 import { ExploreCommandBarComponent } from './components/explore-command-bar/explore-command-bar.component';
 import { ExploreEmptyStateComponent } from './components/explore-empty-state/explore-empty-state.component';
 import { ExploreFiltersDrawerComponent } from './components/explore-filters-drawer/explore-filters-drawer.component';
@@ -23,7 +22,6 @@ import { ExplorePropertyCardComponent } from './components/explore-property-card
 import { DEFAULT_GOVERNORATE_DISTRICTS } from './models/explore-properties.mock';
 import {
   ExploreAmenityKey,
-  ExploreCategory,
   ExploreCurrencyFilter,
   ExploreFilterState,
   ExploreProperty,
@@ -56,7 +54,6 @@ export interface ActiveFilterChip {
     LucideDynamicIcon,
     ExploreHeroComponent,
     ExploreCommandBarComponent,
-    ExploreCategoryChipsComponent,
     ExplorePropertyCardComponent,
     ExploreEmptyStateComponent,
     ExplorePaginationComponent,
@@ -293,14 +290,7 @@ export class ListingsPageComponent implements OnInit {
     this.fetchProperties();
   }
 
-  protected onCategorySelected(category: ExploreCategory): void {
-    this.page.set(0);
-    this.filterState.update((s) => ({ ...s, category }));
-    this.fetchProperties();
-  }
-
-  protected onSortChange(event: Event): void {
-    const sort = (event.target as HTMLSelectElement).value as ExploreSortOption;
+  protected onSortChange(sort: ExploreSortOption): void {
     this.page.set(0);
     this.filterState.update((s) => ({ ...s, sort }));
     this.fetchProperties();
@@ -372,8 +362,7 @@ export class ListingsPageComponent implements OnInit {
   private buildApiCriteria(): PropertyFilterCriteria {
     const s = this.filterState();
     const locationId = this.resolveLocationId(s.governorate, s.district);
-    const singleType =
-      s.types.length === 1 ? s.types[0] : s.types.length === 0 && s.category !== 'all' ? s.category : null;
+    const singleType = s.types.length === 1 ? s.types[0] : null;
     const propertyTypeId = singleType ? this.resolvePropertyTypeId(singleType) : null;
     const amenityIds = this.resolveAmenityIds(s.amenities);
 

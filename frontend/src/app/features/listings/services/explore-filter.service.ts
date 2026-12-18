@@ -34,9 +34,6 @@ export class ExploreFilterService {
       if (!state.savedOnly && p.purpose !== state.purpose) {
         return false;
       }
-      if (state.category !== 'all' && p.type !== state.category) {
-        return false;
-      }
       if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) {
         return false;
       }

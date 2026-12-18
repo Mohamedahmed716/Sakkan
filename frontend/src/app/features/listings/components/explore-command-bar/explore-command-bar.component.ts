@@ -9,10 +9,14 @@ import {
   input,
   output,
   signal,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
+  LucideArrowUpDown,
   LucideBanknote,
+  LucideCheck,
   LucideDynamicIcon,
   LucideMapPin,
   LucideSearch,
@@ -24,9 +28,22 @@ import { LanguageService } from '../../../../core/services/language.service';
 import {
   ExploreCurrencyFilter,
   ExplorePurpose,
+  ExploreSortOption,
 } from '../../models/explore-property.model';
 
-type OpenPopover = 'loc' | 'price' | null;
+type OpenPopover = 'loc' | 'price' | 'sort' | null;
+
+interface SortChoice {
+  readonly value: ExploreSortOption;
+  readonly labelKey: string;
+}
+
+const SORT_CHOICES: readonly SortChoice[] = [
+  { value: 'new', labelKey: 'EXPLORE.SORT_NEWEST' },
+  { value: 'low', labelKey: 'EXPLORE.SORT_PRICE_LOW' },
+  { value: 'high', labelKey: 'EXPLORE.SORT_PRICE_HIGH' },
+  { value: 'area', labelKey: 'EXPLORE.SORT_LARGEST' },
+];
 
 @Component({
   selector: 'app-explore-command-bar',
@@ -35,6 +52,7 @@ type OpenPopover = 'loc' | 'price' | null;
   template: `
     <form
       class="command"
+      [class.has-open-pop]="openPopover() !== null"
       role="search"
       data-testid="explore-command-bar"
       (submit)="onSubmit($event)"
@@ -78,181 +96,242 @@ type OpenPopover = 'loc' | 'price' | null;
 
       <span class="divider" aria-hidden="true"></span>
 
-      <div class="pill-wrap">
-        <button
-          type="button"
-          class="pill"
-          [attr.aria-expanded]="openPopover() === 'loc'"
-          aria-haspopup="true"
-          data-testid="location-popover-btn"
-          (click)="togglePopover('loc', $event)"
-        >
-          <svg [lucideIcon]="MapPinIcon" [size]="18" [strokeWidth]="1.8" aria-hidden="true"></svg>
-          <span class="pill-label">
-            <span>{{ 'EXPLORE.LOCATION' | transloco }}</span>
-            <b data-testid="location-pill-label">
-              @if (governorate()) {
-                {{ district() ? governorate() + ' • ' + district() : governorate() }}
-              } @else {
-                {{ 'EXPLORE.LOC_ANY' | transloco }}
-              }
-            </b>
-          </span>
-        </button>
+      <div class="controls-group">
+        <div class="pill-wrap">
+          <button
+            type="button"
+            class="pill"
+            [attr.aria-expanded]="openPopover() === 'loc'"
+            aria-haspopup="true"
+            data-testid="location-popover-btn"
+            (click)="togglePopover('loc', $event)"
+          >
+            <svg [lucideIcon]="MapPinIcon" [size]="18" [strokeWidth]="1.8" aria-hidden="true"></svg>
+            <span class="pill-label">
+              <span>{{ 'EXPLORE.LOCATION' | transloco }}</span>
+              <b data-testid="location-pill-label">
+                @if (governorate()) {
+                  {{ district() ? governorate() + ' • ' + district() : governorate() }}
+                } @else {
+                  {{ 'EXPLORE.LOC_ANY' | transloco }}
+                }
+              </b>
+            </span>
+          </button>
 
-        <div
-          class="pop"
-          [class.open]="openPopover() === 'loc'"
-          data-testid="location-popover"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="field">
-            <label for="explore-gov">{{ 'EXPLORE.GOVERNORATE' | transloco }}</label>
-            <select
-              id="explore-gov"
-              class="select"
-              [value]="governorate()"
-              data-testid="gov-select"
-              (change)="onGovernorateChange($event)"
-            >
-              <option value="">{{ 'EXPLORE.ANY_GOV' | transloco }}</option>
-              @for (gov of governorates(); track gov) {
-                <option [value]="gov">{{ gov }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="explore-dist">{{ 'EXPLORE.DISTRICT' | transloco }}</label>
-            <select
-              id="explore-dist"
-              class="select"
-              [disabled]="!governorate()"
-              [value]="district()"
-              data-testid="dist-select"
-              (change)="onDistrictChange($event)"
-            >
-              <option value="">{{ 'EXPLORE.ANY_DIST' | transloco }}</option>
-              @for (dist of availableDistricts(); track dist) {
-                <option [value]="dist">{{ dist }}</option>
-              }
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="pill-wrap">
-        <button
-          type="button"
-          class="pill"
-          [attr.aria-expanded]="openPopover() === 'price'"
-          aria-haspopup="true"
-          data-testid="price-popover-btn"
-          (click)="togglePopover('price', $event)"
-        >
-          <svg [lucideIcon]="BanknoteIcon" [size]="18" [strokeWidth]="1.8" aria-hidden="true"></svg>
-          <span class="pill-label">
-            <span>{{ 'EXPLORE.PRICE' | transloco }}</span>
-            <b data-testid="price-pill-label">
-              @if (minPrice() || maxPrice()) {
-                {{ formattedPriceRange() }}
-              } @else if (currency() !== 'any') {
-                {{ currency() }}
-              } @else {
-                {{ 'EXPLORE.ANY_PRICE_LABEL' | transloco }}
-              }
-            </b>
-          </span>
-        </button>
-
-        <div
-          class="pop"
-          [class.open]="openPopover() === 'price'"
-          data-testid="price-popover"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="field">
-            <span class="field-title">{{ 'EXPLORE.CURRENCY' | transloco }}</span>
-            <div class="seg small" role="group" data-testid="currency-toggle">
-              <button
-                type="button"
-                [attr.aria-pressed]="currency() === 'any'"
-                data-testid="currency-any"
-                (click)="currencyChange.emit('any')"
-              >
-                {{ 'EXPLORE.ANY' | transloco }}
-              </button>
-              <button
-                type="button"
-                [attr.aria-pressed]="currency() === 'EGP'"
-                data-testid="currency-EGP"
-                (click)="currencyChange.emit('EGP')"
-              >
-                EGP
-              </button>
-              <button
-                type="button"
-                [attr.aria-pressed]="currency() === 'USD'"
-                data-testid="currency-USD"
-                (click)="currencyChange.emit('USD')"
-              >
-                USD
-              </button>
-            </div>
-          </div>
-
-          <div class="row">
+          <div
+            class="pop"
+            [class.open]="openPopover() === 'loc'"
+            data-testid="location-popover"
+            (click)="$event.stopPropagation()"
+          >
             <div class="field">
-              <label for="explore-min-p">{{ 'EXPLORE.MIN' | transloco }}</label>
-              <input
-                id="explore-min-p"
-                class="input"
-                inputmode="numeric"
-                placeholder="0"
-                [value]="minPrice()"
-                data-testid="min-price-input"
-                (input)="onNumericInput('min', $event)"
-              />
+              <label for="explore-gov">{{ 'EXPLORE.GOVERNORATE' | transloco }}</label>
+              <select
+                id="explore-gov"
+                class="select"
+                [value]="governorate()"
+                data-testid="gov-select"
+                (change)="onGovernorateChange($event)"
+              >
+                <option value="">{{ 'EXPLORE.ANY_GOV' | transloco }}</option>
+                @for (gov of governorates(); track gov) {
+                  <option [value]="gov">{{ gov }}</option>
+                }
+              </select>
             </div>
+
             <div class="field">
-              <label for="explore-max-p">{{ 'EXPLORE.MAX' | transloco }}</label>
-              <input
-                id="explore-max-p"
-                class="input"
-                inputmode="numeric"
-                [placeholder]="'EXPLORE.NO_MAX' | transloco"
-                [value]="maxPrice()"
-                data-testid="max-price-input"
-                (input)="onNumericInput('max', $event)"
-              />
+              <label for="explore-dist">{{ 'EXPLORE.DISTRICT' | transloco }}</label>
+              <select
+                id="explore-dist"
+                class="select"
+                [disabled]="!governorate()"
+                [value]="district()"
+                data-testid="dist-select"
+                (change)="onDistrictChange($event)"
+              >
+                <option value="">{{ 'EXPLORE.ANY_DIST' | transloco }}</option>
+                @for (dist of availableDistricts(); track dist) {
+                  <option [value]="dist">{{ dist }}</option>
+                }
+              </select>
             </div>
           </div>
         </div>
-      </div>
 
-      <button
-        type="button"
-        class="filters-btn"
-        data-testid="open-filters-btn"
-        (click)="onOpenFilters($event)"
-      >
-        <svg [lucideIcon]="SlidersHorizontalIcon" [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
-        <span>{{ 'EXPLORE.ALL_FILTERS' | transloco }}</span>
-        <span
-          class="badge"
-          [class.show]="activeFilterCount() > 0"
-          data-testid="filter-count-badge"
+        <span class="divider inner-divider" aria-hidden="true"></span>
+
+        <div class="pill-wrap">
+          <button
+            type="button"
+            class="pill"
+            [attr.aria-expanded]="openPopover() === 'price'"
+            aria-haspopup="true"
+            data-testid="price-popover-btn"
+            (click)="togglePopover('price', $event)"
+          >
+            <svg [lucideIcon]="BanknoteIcon" [size]="18" [strokeWidth]="1.8" aria-hidden="true"></svg>
+            <span class="pill-label">
+              <span>{{ 'EXPLORE.PRICE' | transloco }}</span>
+              <b data-testid="price-pill-label">
+                @if (minPrice() || maxPrice()) {
+                  {{ formattedPriceRange() }}
+                } @else if (currency() !== 'any') {
+                  {{ currency() }}
+                } @else {
+                  {{ 'EXPLORE.ANY_PRICE_LABEL' | transloco }}
+                }
+              </b>
+            </span>
+          </button>
+
+          <div
+            class="pop"
+            [class.open]="openPopover() === 'price'"
+            data-testid="price-popover"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="field">
+              <span class="field-title">{{ 'EXPLORE.CURRENCY' | transloco }}</span>
+              <div class="seg small" role="group" data-testid="currency-toggle">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="currency() === 'any'"
+                  data-testid="currency-any"
+                  (click)="currencyChange.emit('any')"
+                >
+                  {{ 'EXPLORE.ANY' | transloco }}
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="currency() === 'EGP'"
+                  data-testid="currency-EGP"
+                  (click)="currencyChange.emit('EGP')"
+                >
+                  EGP
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="currency() === 'USD'"
+                  data-testid="currency-USD"
+                  (click)="currencyChange.emit('USD')"
+                >
+                  USD
+                </button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="explore-min-p">{{ 'EXPLORE.MIN' | transloco }}</label>
+                <input
+                  id="explore-min-p"
+                  class="input"
+                  inputmode="numeric"
+                  placeholder="0"
+                  [value]="minPrice()"
+                  data-testid="min-price-input"
+                  (input)="onNumericInput('min', $event)"
+                />
+              </div>
+              <div class="field">
+                <label for="explore-max-p">{{ 'EXPLORE.MAX' | transloco }}</label>
+                <input
+                  id="explore-max-p"
+                  class="input"
+                  inputmode="numeric"
+                  [placeholder]="'EXPLORE.NO_MAX' | transloco"
+                  [value]="maxPrice()"
+                  data-testid="max-price-input"
+                  (input)="onNumericInput('max', $event)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <span class="divider inner-divider" aria-hidden="true"></span>
+
+        <div class="pill-wrap">
+          <button
+            #sortTrigger
+            type="button"
+            class="pill"
+            [attr.aria-expanded]="openPopover() === 'sort'"
+            aria-haspopup="listbox"
+            aria-controls="explore-sort-listbox"
+            data-testid="sort-popover-btn"
+            (click)="togglePopover('sort', $event)"
+            (keydown)="onSortTriggerKeyDown($event)"
+          >
+            <svg [lucideIcon]="ArrowUpDownIcon" [size]="18" [strokeWidth]="1.8" aria-hidden="true"></svg>
+            <span class="pill-label">
+              <span>{{ 'EXPLORE.SORT_BY' | transloco }}</span>
+              <b data-testid="sort-pill-label">{{ currentSortLabelKey() | transloco }}</b>
+            </span>
+          </button>
+
+          <div
+            id="explore-sort-listbox"
+            class="pop sort-pop"
+            [class.open]="openPopover() === 'sort'"
+            role="listbox"
+            [attr.aria-label]="'EXPLORE.SORT_BY' | transloco"
+            data-testid="sort-popover"
+            (click)="$event.stopPropagation()"
+            (keydown)="onSortListKeyDown($event)"
+          >
+            @for (choice of sortChoices; track choice.value; let i = $index) {
+              <button
+                #sortOptionBtn
+                type="button"
+                class="sort-opt"
+                role="option"
+                [attr.aria-selected]="sort() === choice.value"
+                [attr.data-testid]="'sort-opt-' + choice.value"
+                (click)="selectSort(choice.value)"
+              >
+                <span>{{ choice.labelKey | transloco }}</span>
+                @if (sort() === choice.value) {
+                  <svg
+                    [lucideIcon]="CheckIcon"
+                    [size]="16"
+                    [strokeWidth]="2.2"
+                    class="sort-check"
+                    data-testid="sort-selected-check"
+                    aria-hidden="true"
+                  ></svg>
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="filters-btn"
+          data-testid="open-filters-btn"
+          (click)="onOpenFilters($event)"
         >
-          {{ activeFilterCount() }}
-        </span>
-      </button>
+          <svg [lucideIcon]="SlidersHorizontalIcon" [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+          <span>{{ 'EXPLORE.ALL_FILTERS' | transloco }}</span>
+          <span
+            class="badge"
+            [class.show]="activeFilterCount() > 0"
+            data-testid="filter-count-badge"
+          >
+            {{ activeFilterCount() }}
+          </span>
+        </button>
+      </div>
     </form>
   `,
   styles: `
     :host {
       display: block;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1180px;
     }
     .command {
       position: relative;
@@ -271,8 +350,12 @@ type OpenPopover = 'loc' | 'price' | null;
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
       text-align: start;
     }
+    .command.has-open-pop {
+      z-index: 45;
+    }
     .search {
-      flex: 1;
+      flex: 1 1 200px;
+      min-width: 180px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -280,7 +363,6 @@ type OpenPopover = 'loc' | 'price' | null;
       padding: 0 16px;
       border-radius: 16px;
       background: var(--hover);
-      min-width: 0;
     }
     .search svg {
       color: var(--muted);
@@ -304,10 +386,11 @@ type OpenPopover = 'loc' | 'price' | null;
       background: var(--hover);
       height: 52px;
       align-items: center;
+      flex-shrink: 0;
     }
     .seg button {
       height: 44px;
-      padding: 0 18px;
+      padding: 0 16px;
       border-radius: 11px;
       font-size: 14px;
       font-weight: 600;
@@ -331,6 +414,12 @@ type OpenPopover = 'loc' | 'price' | null;
       font-size: 13px;
       flex: 1;
     }
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
     .pill-wrap {
       position: relative;
     }
@@ -339,7 +428,7 @@ type OpenPopover = 'loc' | 'price' | null;
       align-items: center;
       gap: 10px;
       height: 52px;
-      padding: 0 16px;
+      padding: 0 14px;
       border-radius: 16px;
       text-align: start;
       background: transparent;
@@ -359,6 +448,7 @@ type OpenPopover = 'loc' | 'price' | null;
       display: flex;
       flex-direction: column;
       line-height: 1.2;
+      min-width: 0;
     }
     .pill-label span {
       font-size: 11px;
@@ -380,6 +470,7 @@ type OpenPopover = 'loc' | 'price' | null;
       width: 1px;
       height: 28px;
       background: var(--line-strong);
+      flex-shrink: 0;
     }
     .filters-btn {
       display: inline-flex;
@@ -387,7 +478,7 @@ type OpenPopover = 'loc' | 'price' | null;
       justify-content: center;
       gap: 8px;
       height: 52px;
-      padding: 0 22px;
+      padding: 0 20px;
       border-radius: 16px;
       background: var(--accent);
       color: var(--on-accent);
@@ -395,6 +486,7 @@ type OpenPopover = 'loc' | 'price' | null;
       font-size: 14px;
       border: 0;
       cursor: pointer;
+      white-space: nowrap;
       box-shadow:
         0 0 0 1px color-mix(in oklab, var(--accent) 60%, transparent),
         0 10px 30px color-mix(in oklab, var(--accent) 35%, transparent);
@@ -424,7 +516,7 @@ type OpenPopover = 'loc' | 'price' | null;
       position: absolute;
       top: calc(100% + 14px);
       inset-inline-start: 0;
-      width: 320px;
+      width: min(320px, calc(100vw - 48px));
       padding: 18px;
       border-radius: 18px;
       background: var(--surface);
@@ -433,10 +525,45 @@ type OpenPopover = 'loc' | 'price' | null;
       display: none;
       flex-direction: column;
       gap: 14px;
-      z-index: 30;
+      z-index: 50;
     }
     .pop.open {
       display: flex;
+    }
+    .pop.sort-pop {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      width: min(260px, calc(100vw - 48px));
+      padding: 8px;
+      gap: 2px;
+    }
+    .sort-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sort-opt:hover {
+      background: var(--hover);
+    }
+    .sort-opt[aria-selected='true'] {
+      background: color-mix(in oklab, var(--accent) 12%, transparent);
+      font-weight: 600;
+    }
+    .sort-check {
+      color: var(--accent);
+      flex-shrink: 0;
     }
     .field {
       display: flex;
@@ -487,26 +614,51 @@ type OpenPopover = 'loc' | 'price' | null;
       .search {
         flex-basis: 100%;
       }
-      .divider {
+      .controls-group {
+        flex: 1;
+        justify-content: flex-end;
+      }
+      .divider:not(.inner-divider) {
         display: none;
       }
     }
     @media (max-width: 720px) {
       .seg {
-        flex: 1;
+        flex: 1 1 100%;
       }
       .seg button {
         flex: 1;
       }
+      .controls-group {
+        flex: 1 1 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .inner-divider {
+        display: none;
+      }
       .pill-wrap,
       .filters-btn {
-        flex: 1;
+        width: 100%;
       }
       .pill {
         width: 100%;
+        padding: 0 10px;
       }
-      .pop {
-        width: min(320px, calc(100vw - 48px));
+      .pill-label b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pop,
+      .pop.sort-pop {
+        inset-inline-start: 0;
+        inset-inline-end: auto;
+        width: min(300px, calc(100vw - 48px));
+      }
+      .pill-wrap:nth-of-type(2) .pop {
+        inset-inline-start: auto;
+        inset-inline-end: 0;
       }
     }
   `,
@@ -525,6 +677,7 @@ export class ExploreCommandBarComponent {
   readonly currency = input<ExploreCurrencyFilter>('any');
   readonly minPrice = input<string>('');
   readonly maxPrice = input<string>('');
+  readonly sort = input<ExploreSortOption>('new');
   readonly activeFilterCount = input<number>(0);
 
   readonly queryChange = output<string>();
@@ -534,15 +687,28 @@ export class ExploreCommandBarComponent {
   readonly currencyChange = output<ExploreCurrencyFilter>();
   readonly minPriceChange = output<string>();
   readonly maxPriceChange = output<string>();
+  readonly sortChange = output<ExploreSortOption>();
   readonly openFilters = output<void>();
 
   protected readonly openPopover = signal<OpenPopover>(null);
   private readonly searchSubject = new Subject<string>();
 
+  private readonly sortTrigger = viewChild<ElementRef<HTMLButtonElement>>('sortTrigger');
+  private readonly sortOptionBtns = viewChildren<ElementRef<HTMLButtonElement>>('sortOptionBtn');
+
+  protected readonly sortChoices = SORT_CHOICES;
+
   protected readonly SearchIcon = LucideSearch;
   protected readonly MapPinIcon = LucideMapPin;
   protected readonly BanknoteIcon = LucideBanknote;
+  protected readonly ArrowUpDownIcon = LucideArrowUpDown;
+  protected readonly CheckIcon = LucideCheck;
   protected readonly SlidersHorizontalIcon = LucideSlidersHorizontal;
+
+  protected readonly currentSortLabelKey = computed(() => {
+    const found = SORT_CHOICES.find((c) => c.value === this.sort());
+    return found ? found.labelKey : 'EXPLORE.SORT_NEWEST';
+  });
 
   protected readonly availableDistricts = computed(() => {
     const gov = this.governorate();
@@ -576,14 +742,64 @@ export class ExploreCommandBarComponent {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    const wasSort = this.openPopover() === 'sort';
     if (this.openPopover()) {
       this.openPopover.set(null);
+      if (wasSort) {
+        queueMicrotask(() => this.sortTrigger()?.nativeElement.focus());
+      }
     }
   }
 
-  protected togglePopover(target: 'loc' | 'price', event: MouseEvent): void {
+  protected togglePopover(target: 'loc' | 'price' | 'sort', event: MouseEvent): void {
     event.stopPropagation();
-    this.openPopover.update((cur) => (cur === target ? null : target));
+    const opening = this.openPopover() !== target;
+    this.openPopover.set(opening ? target : null);
+    if (opening && target === 'sort') {
+      queueMicrotask(() => this.focusSelectedSortOption());
+    }
+  }
+
+  protected onSortTriggerKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.openPopover.set('sort');
+      queueMicrotask(() => this.focusSelectedSortOption());
+    }
+  }
+
+  protected onSortListKeyDown(event: KeyboardEvent): void {
+    const buttons = this.sortOptionBtns().map((ref) => ref.nativeElement);
+    if (buttons.length === 0) {
+      return;
+    }
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      buttons[(idx + 1 + buttons.length) % buttons.length].focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      buttons[(idx - 1 + buttons.length) % buttons.length].focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      buttons[0].focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      buttons[buttons.length - 1].focus();
+    }
+  }
+
+  protected selectSort(value: ExploreSortOption): void {
+    this.sortChange.emit(value);
+    this.openPopover.set(null);
+    queueMicrotask(() => this.sortTrigger()?.nativeElement.focus());
+  }
+
+  private focusSelectedSortOption(): void {
+    const buttons = this.sortOptionBtns().map((ref) => ref.nativeElement);
+    const idx = SORT_CHOICES.findIndex((c) => c.value === this.sort());
+    const target = buttons[idx >= 0 ? idx : 0];
+    target?.focus();
   }
 
   protected onSearchInput(event: Event): void {

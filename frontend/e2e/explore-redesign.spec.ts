@@ -11,6 +11,7 @@ test.describe('Explore Page Redesign (E2E + A11y + Responsive)', () => {
   test('full interactive flow: login, filters, drawer, sort, favorites, RTL, theme, empty state', async ({
     page,
   }) => {
+    test.setTimeout(45000);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // 1. Login via UI -> lands on Explore
@@ -76,13 +77,28 @@ test.describe('Explore Page Redesign (E2E + A11y + Responsive)', () => {
     await page.getByTestId('drawer-apply-btn').click();
     await expect(page.getByTestId('filter-count-badge')).not.toHaveClass(/show/);
 
-    // 7. Category chip + sort order
-    await page.getByTestId('cat-Apartment').click();
-    await expect(page.getByTestId('cat-Apartment')).toHaveAttribute('aria-pressed', 'true');
-    await page.getByTestId('cat-all').click();
-    await page.getByTestId('explore-sort-select').selectOption('low');
+    // Verify old category row & old standalone sort select no longer exist
+    await expect(page.getByTestId('explore-categories')).toHaveCount(0);
+    await expect(page.getByTestId('explore-sort-select')).toHaveCount(0);
+
+    // 7. Sort popover in command bar: Price Low -> High, Largest area, then back to Newest
+    await page.getByTestId('sort-popover-btn').click();
+    await expect(page.getByTestId('sort-popover')).toHaveClass(/open/);
+    await page.getByTestId('sort-opt-low').click();
+    await expect(page.getByTestId('sort-popover')).not.toHaveClass(/open/);
+    await expect(page.getByTestId('sort-pill-label')).toContainText(/Low to High/i);
     await page.waitForTimeout(300);
-    await page.getByTestId('explore-sort-select').selectOption('new');
+
+    const lowPrices = await page.getByTestId('card-price').allInnerTexts();
+    expect(lowPrices.length).toBeGreaterThan(0);
+
+    await page.getByTestId('sort-popover-btn').click();
+    await page.getByTestId('sort-opt-area').click();
+    await expect(page.getByTestId('sort-pill-label')).toContainText(/Largest area/i);
+    await page.waitForTimeout(300);
+
+    await page.getByTestId('sort-popover-btn').click();
+    await page.getByTestId('sort-opt-new').click();
     await page.waitForTimeout(300);
 
     // 8. Favorite persists across reload
@@ -125,17 +141,41 @@ test.describe('Explore Page Redesign (E2E + A11y + Responsive)', () => {
         return cols;
       });
 
+    const checkNoOverflowAndSortPop = async (width: number) => {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+      await expect(page.getByTestId('sort-popover-btn')).toBeVisible();
+      await page.getByTestId('sort-popover-btn').click();
+      const pop = page.getByTestId('sort-popover');
+      await expect(pop).toHaveClass(/open/);
+      const popBox = await pop.boundingBox();
+      expect(popBox).not.toBeNull();
+      expect(popBox!.x).toBeGreaterThanOrEqual(0);
+      expect(popBox!.x + popBox!.width).toBeLessThanOrEqual(width + 2);
+      await page.keyboard.press('Escape');
+    };
+
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.getByTestId('primary-nav')).toBeVisible();
     expect(await gridCols()).toBe(3);
+    await checkNoOverflowAndSortPop(1440);
 
     await page.setViewportSize({ width: 1024, height: 900 });
     await expect(page.getByTestId('primary-nav')).toBeHidden();
     expect(await gridCols()).toBe(2);
+    await checkNoOverflowAndSortPop(1024);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByTestId('primary-nav')).toBeHidden();
     expect(await gridCols()).toBe(1);
+    await checkNoOverflowAndSortPop(390);
+
+    // Also verify AR + RTL at 390px
+    await page.getByTestId('lang-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await checkNoOverflowAndSortPop(390);
   });
 
   test('accessibility smoke with @axe-core/playwright in EN-dark and AR-light', async ({

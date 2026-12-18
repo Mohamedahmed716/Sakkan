@@ -59,7 +59,6 @@
     "NO_MAX": "No max",
     "ALL_FILTERS": "All Filters",
     "CLOSE_FILTERS": "Close filters",
-    "CATEGORY_ARIA": "Category",
     "SORT_BY": "Sort by",
     "SORT_NEWEST": "Newest",
     "SORT_PRICE_LOW": "Price: Low to High",
@@ -96,15 +95,6 @@
     "PAGINATION_ARIA": "Pagination",
     "PREV_PAGE": "Previous page",
     "NEXT_PAGE": "Next page",
-    "CATS": {
-      "all": "All",
-      "Apartment": "Apartments",
-      "Villa": "Villas",
-      "Duplex": "Duplexes",
-      "Studio": "Studios",
-      "Townhouse": "Townhouses",
-      "Office": "Offices"
-    },
     "TYPES": {
       "Apartment": "Apartment",
       "Villa": "Villa",
