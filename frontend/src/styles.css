@@ -13,6 +13,8 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.14);
   --glass: color-mix(in oklab, var(--surface) 72%, transparent);
+  --glass-scrolled: color-mix(in oklab, var(--surface) 88%, transparent);
+  --header-h: 86px;
   --hover: rgba(255, 255, 255, 0.05);
   --on-accent: #04130d;
   --radius: 18px;
@@ -31,6 +33,7 @@
   --line: rgba(11, 18, 32, 0.08);
   --line-strong: rgba(11, 18, 32, 0.14);
   --glass: rgba(255, 255, 255, 0.78);
+  --glass-scrolled: rgba(255, 255, 255, 0.92);
   --hover: rgba(11, 18, 32, 0.04);
 }
 
@@ -43,6 +46,13 @@
   html {
     background: var(--bg);
     color-scheme: dark;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+
+  @media (max-width: 720px) {
+    :root {
+      --header-h: 70px;
+    }
   }
 
   html[data-theme="light"] {

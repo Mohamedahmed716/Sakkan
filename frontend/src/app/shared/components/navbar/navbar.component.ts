@@ -1,6 +1,8 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   computed,
@@ -46,8 +48,8 @@ type DropdownId = 'activity' | 'roommates' | 'manage' | 'admin' | null;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, TranslocoPipe, LucideDynamicIcon],
   template: `
-    <header class="topbar">
-      <div class="topbar-inner">
+    <header class="topbar" data-testid="navbar-header">
+      <div class="topbar-inner" [class.scrolled]="isScrolled()" data-testid="topbar-inner">
         <a
           routerLink="/listings"
           class="brand"
@@ -324,11 +326,14 @@ type DropdownId = 'activity' | 'roommates' | 'manage' | 'admin' | null;
     </header>
   `,
   styles: `
-    .topbar {
+    :host {
+      display: block;
       position: sticky;
       top: 0;
       z-index: 40;
-      padding: 14px 24px;
+    }
+    .topbar {
+      padding: calc(14px + env(safe-area-inset-top)) 24px 14px;
     }
     .topbar-inner {
       max-width: 1360px;
@@ -344,6 +349,20 @@ type DropdownId = 'activity' | 'roommates' | 'manage' | 'admin' | null;
       background: var(--glass);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .topbar-inner.scrolled {
+      background: var(--glass-scrolled);
+      border-color: var(--line-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    :host-context([data-theme='light']) .topbar-inner.scrolled {
+      box-shadow: 0 10px 30px rgba(11, 18, 32, 0.12);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .topbar-inner {
+        transition: none;
+      }
     }
     .brand {
       display: flex;
@@ -576,7 +595,7 @@ type DropdownId = 'activity' | 'roommates' | 'manage' | 'admin' | null;
     }
     @media (max-width: 720px) {
       .topbar {
-        padding: 10px 12px;
+        padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
       }
       .avatar-pill .name,
       .brand small {
@@ -589,6 +608,8 @@ type DropdownId = 'activity' | 'roommates' | 'manage' | 'admin' | null;
   `,
 })
 export class NavbarComponent {
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
@@ -598,6 +619,7 @@ export class NavbarComponent {
   private readonly favorites = inject(FavoritesService);
 
   protected readonly openMenu = signal<DropdownId>(null);
+  protected readonly isScrolled = signal<boolean>(false);
 
   protected readonly isAuthenticated = this.tokenStorage.isAuthenticated;
   protected readonly currentUsername = this.tokenStorage.currentUsername;
@@ -641,6 +663,33 @@ export class NavbarComponent {
         this.roommateMessaging?.resetUnreadState();
       }
     });
+
+    const win = this.document.defaultView;
+    if (win) {
+      let rafId: number | null = null;
+      const syncScroll = () => {
+        rafId = null;
+        this.isScrolled.set(win.scrollY > 16);
+      };
+      const onScroll = () => {
+        if (rafId !== null) {
+          return;
+        }
+        if (typeof win.requestAnimationFrame === 'function') {
+          rafId = win.requestAnimationFrame(syncScroll);
+        } else {
+          syncScroll();
+        }
+      };
+      syncScroll();
+      win.addEventListener('scroll', onScroll, { passive: true });
+      this.destroyRef.onDestroy(() => {
+        win.removeEventListener('scroll', onScroll);
+        if (rafId !== null && typeof win.cancelAnimationFrame === 'function') {
+          win.cancelAnimationFrame(rafId);
+        }
+      });
+    }
   }
 
   @HostListener('document:click', ['$event'])

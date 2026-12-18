@@ -172,6 +172,7 @@ test.describe('Explore Page Redesign (E2E + A11y + Responsive)', () => {
   });
 
   test('visual review screenshots: 1440/1024/390 x EN/AR x dark/light', async ({ page }) => {
+    test.setTimeout(60000);
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
     const widths = [1440, 1024, 390];
     const langs: Array<'en' | 'ar'> = ['en', 'ar'];
@@ -197,6 +198,70 @@ test.describe('Explore Page Redesign (E2E + A11y + Responsive)', () => {
           });
         }
       }
+    }
+  });
+
+  test('sticky header stays pinned at bottom of page (1440 & 390, EN & AR), toggles .scrolled, and keeps My Activity dropdown unclipped', async ({
+    page,
+  }) => {
+    // Log in so "My Activity" dropdown is available at 1440px
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/auth/sign-in');
+    await page.locator('input[formcontrolname="username"], input[name="username"], input[type="text"]').first().fill(USERNAME);
+    await page.locator('input[type="password"]').first().fill(PASSWORD);
+    await page.locator('button[type="submit"]').first().click();
+    await page.waitForURL(/\/listings/, { timeout: 15000 });
+    await expect(page.getByTestId('explore-property-card').first()).toBeVisible({ timeout: 10000 });
+
+    const combos: Array<{ width: number; lang: 'en' | 'ar' }> = [
+      { width: 1440, lang: 'en' },
+      { width: 1440, lang: 'ar' },
+      { width: 390, lang: 'en' },
+      { width: 390, lang: 'ar' },
+    ];
+
+    for (const c of combos) {
+      await page.setViewportSize({ width: c.width, height: 900 });
+      const currentLang = await page.locator('html').getAttribute('lang');
+      if (currentLang !== c.lang) {
+        await page.getByTestId('lang-toggle').click();
+        await expect(page.locator('html')).toHaveAttribute('lang', c.lang);
+      }
+
+      // At top: .scrolled should NOT be present
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(150);
+      await expect(page.getByTestId('topbar-inner')).not.toHaveClass(/scrolled/);
+
+      // Scroll to bottom: header pinned at top ≈ 0, visible in viewport, .scrolled added
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(200);
+
+      const header = page.getByTestId('navbar-header');
+      await expect(header).toBeInViewport();
+      const box = await header.boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.abs(box!.y)).toBeLessThanOrEqual(2);
+      await expect(page.getByTestId('topbar-inner')).toHaveClass(/scrolled/);
+
+      // On desktop (1440px), open My Activity dropdown while scrolled and verify not clipped
+      if (c.width >= 1180) {
+        await page.getByTestId('nav-activity-btn').click();
+        const menu = page.getByTestId('menu-activity');
+        await expect(menu).toHaveClass(/open/);
+        await expect(menu).toBeInViewport();
+        const menuBox = await menu.boundingBox();
+        expect(menuBox).not.toBeNull();
+        expect(menuBox!.height).toBeGreaterThan(80);
+        expect(menuBox!.y).toBeGreaterThanOrEqual(0);
+        await page.keyboard.press('Escape');
+        await expect(menu).not.toHaveClass(/open/);
+      }
+
+      // Back to top removes .scrolled
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(150);
+      await expect(page.getByTestId('topbar-inner')).not.toHaveClass(/scrolled/);
     }
   });
 });

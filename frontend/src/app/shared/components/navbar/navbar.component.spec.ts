@@ -304,6 +304,23 @@ describe('NavbarComponent', () => {
     expect(actMenu.classList.contains('open')).toBe(false);
   });
 
+  it('toggles .scrolled class on topbar-inner when window scrolls past 16px and back to top', async () => {
+    const inner = fixture.nativeElement.querySelector('[data-testid="topbar-inner"]') as HTMLElement;
+    expect(inner.classList.contains('scrolled')).toBe(false);
+
+    Object.defineProperty(window, 'scrollY', { value: 48, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(inner.classList.contains('scrolled')).toBe(true);
+
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(inner.classList.contains('scrolled')).toBe(false);
+  });
+
   it('should contain zero physical directional Tailwind classes in navbar template', () => {
     const allElements = fixture.nativeElement.querySelectorAll('*');
     allElements.forEach((el: Element) => {
