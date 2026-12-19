@@ -10,6 +10,8 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
+      - key: APP_DEMO_SHOWCASE_ENABLED
+        value: "true"
       - key: FORWARD_HEADERS_STRATEGY
         value: native
       - key: IMAGE_STORAGE_TYPE

@@ -1,5 +1,7 @@
 package com.sakan.demo;
 
+import com.sakan.property.storage.ImageStorage;
+import com.sakan.property.storage.LocalImageStorage;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GradientPaint;
@@ -9,22 +11,24 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
  * Generates lightweight, valid architectural gradient JPEG showcase images and thumbnails
- * directly into the configured local uploads root for the {@code dev} profile.
+ * and persists them through the active {@link ImageStorage} backend (local disk or Supabase).
  */
 @Component
-@Profile("dev")
+@Profile("!test")
+@ConditionalOnProperty(name = "app.demo.showcase-enabled", havingValue = "true")
 public class DemoShowcaseImageGenerator {
 
     private static final Logger log = LoggerFactory.getLogger(DemoShowcaseImageGenerator.class);
@@ -40,33 +44,70 @@ public class DemoShowcaseImageGenerator {
             {new Color(71, 85, 105), new Color(15, 23, 42)}     // Slate — Office
     };
 
-    private final Path root;
+    private final ImageStorage imageStorage;
 
-    public DemoShowcaseImageGenerator(@Value("${app.images.root:./uploads}") String root) {
-        this.root = Path.of(root).toAbsolutePath().normalize();
+    public DemoShowcaseImageGenerator(ImageStorage imageStorage) {
+        this.imageStorage = imageStorage;
+    }
+
+    public static UUID deterministicUuid(String seedSlug) {
+        return UUID.nameUUIDFromBytes(seedSlug.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static String fullKey(String seedSlug) {
+        return deterministicUuid(seedSlug) + "-full.jpg";
+    }
+
+    public static String thumbKey(String seedSlug) {
+        return deterministicUuid(seedSlug) + "-thumb.jpg";
+    }
+
+    public boolean isLocalStorage() {
+        return imageStorage instanceof LocalImageStorage;
     }
 
     public GeneratedImage ensureImage(String seedSlug, String title, String badge, int paletteIndex) {
-        UUID uuid = UUID.nameUUIDFromBytes(seedSlug.getBytes(StandardCharsets.UTF_8));
+        UUID uuid = deterministicUuid(seedSlug);
         String fullKey = uuid + "-full.jpg";
         String thumbKey = uuid + "-thumb.jpg";
-        Path fullPath = root.resolve(fullKey).normalize();
-        Path thumbPath = root.resolve(thumbKey).normalize();
 
         try {
-            Files.createDirectories(root);
-            if (Files.exists(fullPath) && Files.exists(thumbPath)) {
-                return new GeneratedImage(fullKey, thumbKey, Files.size(fullPath));
+            if (imageStorage instanceof LocalImageStorage localStorage) {
+                Path fullPath = localStorage.resolve(fullKey);
+                Path thumbPath = localStorage.resolve(thumbKey);
+                if (Files.exists(fullPath) && Files.exists(thumbPath)) {
+                    return new GeneratedImage(fullKey, thumbKey, Files.size(fullPath));
+                }
+                Color[] colors = PALETTES[Math.abs(paletteIndex) % PALETTES.length];
+                byte[] fullBytes = renderCard(960, 640, title, badge, colors[0], colors[1]);
+                byte[] thumbBytes = renderCard(480, 320, title, badge, colors[0], colors[1]);
+                if (!Files.exists(fullPath)) {
+                    saveIgnoringExisting(uuid, "full", fullBytes);
+                }
+                if (!Files.exists(thumbPath)) {
+                    saveIgnoringExisting(uuid, "thumb", thumbBytes);
+                }
+                long fileSize = Files.exists(fullPath) ? Files.size(fullPath) : fullBytes.length;
+                return new GeneratedImage(fullKey, thumbKey, fileSize);
             }
+
             Color[] colors = PALETTES[Math.abs(paletteIndex) % PALETTES.length];
             byte[] fullBytes = renderCard(960, 640, title, badge, colors[0], colors[1]);
             byte[] thumbBytes = renderCard(480, 320, title, badge, colors[0], colors[1]);
-            Files.write(fullPath, fullBytes);
-            Files.write(thumbPath, thumbBytes);
+            saveIgnoringExisting(uuid, "full", fullBytes);
+            saveIgnoringExisting(uuid, "thumb", thumbBytes);
             return new GeneratedImage(fullKey, thumbKey, fullBytes.length);
-        } catch (IOException ex) {
-            log.warn("Could not write demo showcase image {}: {}", seedSlug, ex.getMessage());
+        } catch (IOException | RuntimeException ex) {
+            log.warn("Could not persist demo showcase image {}: {}", seedSlug, ex.getMessage());
             return new GeneratedImage(fullKey, thumbKey, 1024L);
+        }
+    }
+
+    private void saveIgnoringExisting(UUID uuid, String variant, byte[] bytes) throws IOException {
+        try {
+            imageStorage.save(uuid, variant, bytes);
+        } catch (FileAlreadyExistsException ignored) {
+            // Concurrent or prior startup already persisted this deterministic key.
         }
     }
 

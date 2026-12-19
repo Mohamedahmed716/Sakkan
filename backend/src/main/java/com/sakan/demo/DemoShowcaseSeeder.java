@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
@@ -21,14 +22,18 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Rich, interconnected {@code dev}-only data seeder covering all 10 Sakan modules:
+ * Rich, interconnected showcase data seeder covering all 10 Sakan modules:
  * users (all 5 roles), showcase properties with real generated JPEG images, viewing slots &
  * appointments, offers, rental contracts & monthly payment schedules, maintenance tickets &
  * history, WhatsApp leads, agent reviews & directory ratings, roommate profiles & messaging,
  * and listing moderation reports.
+ *
+ * <p>Enabled via {@code app.demo.showcase-enabled=true} (default {@code true} outside {@code test})
+ * and idempotent per record so newly added seed entries are safely inserted on existing databases.
  */
 @Component
-@Profile("dev")
+@Profile("!test")
+@ConditionalOnProperty(name = "app.demo.showcase-enabled", havingValue = "true")
 public class DemoShowcaseSeeder {
 
     private static final Logger log = LoggerFactory.getLogger(DemoShowcaseSeeder.class);
@@ -56,38 +61,30 @@ public class DemoShowcaseSeeder {
 
     @Transactional
     public void seedIfNeeded() {
-        Boolean alreadySeeded = jdbc.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM users WHERE username = ?)",
-                Boolean.class,
-                MARKER_USERNAME);
-        if (Boolean.TRUE.equals(alreadySeeded)) {
-            log.info("Demo showcase dataset already seeded (marker '{}' found); skipping.", MARKER_USERNAME);
-            return;
-        }
-
+        SeedStats stats = new SeedStats();
         String hash = passwordEncoder.encode(DEMO_PASSWORD);
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
 
         // 1. Users (all 5 roles; seeded ADMIN left untouched and never owns demo listings)
-        long ownerAhmed = insertUser("owner_ahmed", "ahmed.mansour@sakan.demo", hash, "+201001112201", "OWNER");
-        long ownerSalma = insertUser("owner_salma", "salma.elsayed@sakan.demo", hash, "+201001112202", "OWNER");
+        long ownerAhmed = ensureUser(stats, "owner_ahmed", "ahmed.mansour@sakan.demo", hash, "+201001112201", "OWNER");
+        long ownerSalma = ensureUser(stats, "owner_salma", "salma.elsayed@sakan.demo", hash, "+201001112202", "OWNER");
 
-        long agentKarim = insertUser("agent_karim", "karim.nabil@sakan.demo", hash, "+201001112203", "AGENT");
-        long agentNadia = insertUser("agent_nadia", "nadia.hassan@sakan.demo", hash, "+201001112204", "AGENT");
-        long agentOmar = insertUser("agent_omar", "omar.tarek@sakan.demo", hash, "+201001112205", "AGENT");
-        ensureAgentProfile(agentKarim);
-        ensureAgentProfile(agentNadia);
-        ensureAgentProfile(agentOmar);
+        long agentKarim = ensureUser(stats, "agent_karim", "karim.nabil@sakan.demo", hash, "+201001112203", "AGENT");
+        long agentNadia = ensureUser(stats, "agent_nadia", "nadia.hassan@sakan.demo", hash, "+201001112204", "AGENT");
+        long agentOmar = ensureUser(stats, "agent_omar", "omar.tarek@sakan.demo", hash, "+201001112205", "AGENT");
+        ensureAgentProfile(stats, agentKarim);
+        ensureAgentProfile(stats, agentNadia);
+        ensureAgentProfile(stats, agentOmar);
 
-        long tenantYoussef = insertUser("tenant_youssef", "youssef.adel@sakan.demo", hash, "+201001112206", "BUYER_TENANT");
-        long tenantMariam = insertUser("tenant_mariam", "mariam.tarek@sakan.demo", hash, "+201001112207", "BUYER_TENANT");
-        long tenantAli = insertUser("tenant_ali", "ali.mostafa@sakan.demo", hash, "+201001112208", "BUYER_TENANT");
-        long tenantHana = insertUser("tenant_hana", "hana.samir@sakan.demo", hash, "+201001112209", "BUYER_TENANT");
-        long tenantZiad = insertUser("tenant_ziad", "ziad.kamal@sakan.demo", hash, "+201001112210", "BUYER_TENANT");
+        long tenantYoussef = ensureUser(stats, "tenant_youssef", "youssef.adel@sakan.demo", hash, "+201001112206", "BUYER_TENANT");
+        long tenantMariam = ensureUser(stats, "tenant_mariam", "mariam.tarek@sakan.demo", hash, "+201001112207", "BUYER_TENANT");
+        long tenantAli = ensureUser(stats, "tenant_ali", "ali.mostafa@sakan.demo", hash, "+201001112208", "BUYER_TENANT");
+        long tenantHana = ensureUser(stats, "tenant_hana", "hana.samir@sakan.demo", hash, "+201001112209", "BUYER_TENANT");
+        long tenantZiad = ensureUser(stats, "tenant_ziad", "ziad.kamal@sakan.demo", hash, "+201001112210", "BUYER_TENANT");
 
-        long staffHassan = insertUser("staff_hassan", "hassan.tech@sakan.demo", hash, "+201001112211", "MAINTENANCE_STAFF");
-        long staffKhaled = insertUser("staff_khaled", "khaled.tech@sakan.demo", hash, "+201001112212", "MAINTENANCE_STAFF");
+        long staffHassan = ensureUser(stats, "staff_hassan", "hassan.tech@sakan.demo", hash, "+201001112211", "MAINTENANCE_STAFF");
+        long staffKhaled = ensureUser(stats, "staff_khaled", "khaled.tech@sakan.demo", hash, "+201001112212", "MAINTENANCE_STAFF");
 
         List<Long> propertyTypes = jdbc.queryForList("SELECT id FROM property_type ORDER BY id", Long.class);
         List<Long> amenities = jdbc.queryForList("SELECT id FROM amenity ORDER BY id", Long.class);
@@ -217,7 +214,7 @@ public class DemoShowcaseSeeder {
             PropSpec s = specs.get(i);
             long typeId = propertyTypes.get(s.typeIdx() % propertyTypes.size());
             long locId = listingLocations.get(s.locIdx() % listingLocations.size());
-            long propId = insertProperty(
+            long propId = ensureProperty(stats,
                     s.ownerId(), s.agentId(), s.title(), s.desc(), s.purpose(),
                     typeId, locId, new BigDecimal(s.price()), s.currency(),
                     s.beds(), s.baths(), new BigDecimal(s.area()), s.status());
@@ -226,21 +223,15 @@ public class DemoShowcaseSeeder {
             // Link 3 realistic amenities per property
             for (int a = 0; a < Math.min(3, amenities.size()); a++) {
                 long amenityId = amenities.get((i + a) % amenities.size());
-                jdbc.update(
-                        "INSERT INTO property_amenity (property_id, amenity_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
-                        propId, amenityId);
+                ensurePropertyAmenity(stats, propId, amenityId);
             }
 
-            // Generate 2 real JPEG images + thumbnails on disk for every non-archived listing
+            // Persist 2 real JPEG images + thumbnails via ImageStorage for every non-archived listing
             if (!"ARCHIVED".equals(s.status())) {
-                DemoShowcaseImageGenerator.GeneratedImage primary = imageGenerator.ensureImage(
-                        s.slug() + "-1", s.title(), s.purpose() + " • " + s.currency(), s.typeIdx());
-                insertPropertyImage(propId, primary, 0, true);
-
-                DemoShowcaseImageGenerator.GeneratedImage secondary = imageGenerator.ensureImage(
-                        s.slug() + "-2", s.title() + " (Interior)", s.beds() + " BD • " + s.area() + " sqm",
-                        s.typeIdx() + 2);
-                insertPropertyImage(propId, secondary, 1, false);
+                ensurePropertyImage(stats, propId, s.slug() + "-1", s.title(),
+                        s.purpose() + " • " + s.currency(), s.typeIdx(), 0, true);
+                ensurePropertyImage(stats, propId, s.slug() + "-2", s.title() + " (Interior)",
+                        s.beds() + " BD • " + s.area() + " sqm", s.typeIdx() + 2, 1, false);
             }
         }
 
@@ -262,127 +253,122 @@ public class DemoShowcaseSeeder {
 
         // 3. Viewing Slots & Viewings
         // 4 future unbooked slots on PUBLISHED properties so buyers can book immediately
-        insertViewingSlot(propPubMaadi, ownerAhmed, now.plus(2, ChronoUnit.DAYS), now.plus(2, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewingSlot(propPubMaadi, ownerAhmed, now.plus(3, ChronoUnit.DAYS), now.plus(3, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewingSlot(propPubVilla, ownerSalma, now.plus(2, ChronoUnit.DAYS), now.plus(2, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewingSlot(propPubZamalek, agentKarim, now.plus(4, ChronoUnit.DAYS), now.plus(4, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
+        ensureOpenViewingSlot(stats, propPubMaadi, ownerAhmed, 1, dayHour(today, 2, 10));
+        ensureOpenViewingSlot(stats, propPubMaadi, ownerAhmed, 2, dayHour(today, 3, 10));
+        ensureOpenViewingSlot(stats, propPubVilla, ownerSalma, 1, dayHour(today, 2, 11));
+        ensureOpenViewingSlot(stats, propPubZamalek, agentKarim, 1, dayHour(today, 4, 14));
 
         // Booked slots & viewings across REQUESTED, CONFIRMED, COMPLETED (reviewed + unreviewed), CANCELLED
-        long slotReq1 = insertViewingSlot(propPubMaadi, agentKarim, now.plus(5, ChronoUnit.DAYS), now.plus(5, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewing(slotReq1, propPubMaadi, tenantYoussef, "REQUESTED", "Looking forward to checking the balcony sunlight.");
-
-        long slotReq2 = insertViewingSlot(propPubVilla, agentNadia, now.plus(5, ChronoUnit.DAYS), now.plus(5, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewing(slotReq2, propPubVilla, tenantMariam, "REQUESTED", "Interested in garden size and parking.");
-
-        long slotConf1 = insertViewingSlot(propPubZamalek, agentKarim, now.plus(6, ChronoUnit.DAYS), now.plus(6, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewing(slotConf1, propPubZamalek, tenantYoussef, "CONFIRMED", "Confirmed afternoon tour.");
-
-        long slotConf2 = insertViewingSlot(propPubOffice, agentOmar, now.plus(6, ChronoUnit.DAYS), now.plus(6, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewing(slotConf2, propPubOffice, tenantAli, "CONFIRMED", "Checking floor plan for team.");
+        ensureBookedViewing(stats, propPubMaadi, agentKarim, dayHour(today, 5, 10),
+                tenantYoussef, "REQUESTED", "Looking forward to checking the balcony sunlight.");
+        ensureBookedViewing(stats, propPubVilla, agentNadia, dayHour(today, 5, 12),
+                tenantMariam, "REQUESTED", "Interested in garden size and parking.");
+        ensureBookedViewing(stats, propPubZamalek, agentKarim, dayHour(today, 6, 14),
+                tenantYoussef, "CONFIRMED", "Confirmed afternoon tour.");
+        ensureBookedViewing(stats, propPubOffice, agentOmar, dayHour(today, 6, 16),
+                tenantAli, "CONFIRMED", "Checking floor plan for team.");
 
         // Past COMPLETED viewings on agent-managed properties
-        long slotCompKarimReviewed = insertViewingSlot(propPubKorba, agentKarim, now.minus(12, ChronoUnit.DAYS), now.minus(12, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        long viewingCompKarimReviewed = insertViewing(slotCompKarimReviewed, propPubKorba, tenantMariam, "COMPLETED", "Great tour of Korba apartment.");
-
-        long slotCompNadiaReviewed = insertViewingSlot(propPubTownhouse, agentNadia, now.minus(10, ChronoUnit.DAYS), now.minus(10, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        long viewingCompNadiaReviewed = insertViewing(slotCompNadiaReviewed, propPubTownhouse, tenantAli, "COMPLETED", "Very informative walkthrough.");
-
-        long slotCompOmarReviewed = insertViewingSlot(propPubAlex, agentOmar, now.minus(9, ChronoUnit.DAYS), now.minus(9, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        long viewingCompOmarReviewed = insertViewing(slotCompOmarReviewed, propPubAlex, tenantHana, "COMPLETED", "Helpful viewing in Alexandria.");
+        long viewingCompKarimReviewed = ensureBookedViewing(stats, propPubKorba, agentKarim, dayHour(today, -12, 11),
+                tenantMariam, "COMPLETED", "Great tour of Korba apartment.");
+        long viewingCompNadiaReviewed = ensureBookedViewing(stats, propPubTownhouse, agentNadia, dayHour(today, -10, 11),
+                tenantAli, "COMPLETED", "Very informative walkthrough.");
+        long viewingCompOmarReviewed = ensureBookedViewing(stats, propPubAlex, agentOmar, dayHour(today, -9, 11),
+                tenantHana, "COMPLETED", "Helpful viewing in Alexandria.");
 
         // Unreviewed COMPLETED viewing for tenant_youssef with agent_karim -> triggers "Rate this agent" in My Viewings!
-        long slotCompUnreviewed = insertViewingSlot(propPubMaadi, agentKarim, now.minus(5, ChronoUnit.DAYS), now.minus(5, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewing(slotCompUnreviewed, propPubMaadi, tenantYoussef, "COMPLETED", "Completed tour — ready to rate agent_karim!");
+        ensureBookedViewing(stats, propPubMaadi, agentKarim, dayHour(today, -5, 15),
+                tenantYoussef, "COMPLETED", "Completed tour — ready to rate agent_karim!");
 
         // CANCELLED viewing
-        long slotCancelled = insertViewingSlot(propPubStudio, ownerSalma, now.plus(7, ChronoUnit.DAYS), now.plus(7, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS));
-        insertViewing(slotCancelled, propPubStudio, tenantHana, "CANCELLED", "Rescheduling for next week.");
+        ensureBookedViewing(stats, propPubStudio, ownerSalma, dayHour(today, 7, 13),
+                tenantHana, "CANCELLED", "Rescheduling for next week.");
 
         // 4. Offers across every status
-        insertOffer(propPubMaadi, tenantYoussef, new BigDecimal("23000.00"), "EGP",
+        ensureOffer(stats, propPubMaadi, tenantYoussef, new BigDecimal("23000.00"), "EGP",
                 "Offering 23,000 EGP/month for a 12-month lease.", "PENDING", now.plus(6, ChronoUnit.DAYS));
-        insertOffer(propPubStudio, tenantMariam, new BigDecimal("13000.00"), "EGP",
+        ensureOffer(stats, propPubStudio, tenantMariam, new BigDecimal("13000.00"), "EGP",
                 "Countered by owner at 13,000 EGP/month.", "COUNTERED", now.plus(5, ChronoUnit.DAYS));
 
-        long offerAccRent1 = insertOffer(propRentedYoussef, tenantYoussef, new BigDecimal("18000.00"), "EGP",
+        long offerAccRent1 = ensureOffer(stats, propRentedYoussef, tenantYoussef, new BigDecimal("18000.00"), "EGP",
                 "Accepted 12-month rental offer.", "ACCEPTED", now.minus(60, ChronoUnit.DAYS));
-        long offerAccRent2 = insertOffer(propRentedMariam, tenantMariam, new BigDecimal("22000.00"), "EGP",
+        long offerAccRent2 = ensureOffer(stats, propRentedMariam, tenantMariam, new BigDecimal("22000.00"), "EGP",
                 "Accepted garden apartment rental offer.", "ACCEPTED", now.minus(55, ChronoUnit.DAYS));
-        long offerAccRent3 = insertOffer(propRentedAli, tenantAli, new BigDecimal("15000.00"), "EGP",
+        long offerAccRent3 = ensureOffer(stats, propRentedAli, tenantAli, new BigDecimal("15000.00"), "EGP",
                 "Accepted Alexandria rental offer.", "ACCEPTED", now.minus(50, ChronoUnit.DAYS));
 
-        insertOffer(propSoldVilla, tenantHana, new BigDecimal("16200000.00"), "EGP",
+        ensureOffer(stats, propSoldVilla, tenantHana, new BigDecimal("16200000.00"), "EGP",
                 "Accepted full cash purchase offer.", "ACCEPTED", now.minus(30, ChronoUnit.DAYS));
-        insertOffer(propSoldDuplex, tenantYoussef, new BigDecimal("310000.00"), "USD",
+        ensureOffer(stats, propSoldDuplex, tenantYoussef, new BigDecimal("310000.00"), "USD",
                 "Accepted USD sale offer.", "ACCEPTED", now.minus(25, ChronoUnit.DAYS));
 
-        insertOffer(propPubVilla, tenantAli, new BigDecimal("16500000.00"), "EGP",
+        ensureOffer(stats, propPubVilla, tenantAli, new BigDecimal("16500000.00"), "EGP",
                 "Below owner reserve price.", "REJECTED", now.minus(15, ChronoUnit.DAYS));
-        insertOffer(propPubTownhouse, tenantHana, new BigDecimal("10400000.00"), "EGP",
+        ensureOffer(stats, propPubTownhouse, tenantHana, new BigDecimal("10400000.00"), "EGP",
                 "Expired prior to owner response.", "EXPIRED", now.minus(10, ChronoUnit.DAYS));
 
         // 5. Rental Contracts (3 ACTIVE) & Monthly Payment Schedules (PAID + OVERDUE + PENDING)
-        long contractYoussef = insertContract(offerAccRent1, propRentedYoussef, ownerAhmed, tenantYoussef,
-                today.minusMonths(3).withDayOfMonth(1), today.plusMonths(9).withDayOfMonth(1),
-                new BigDecimal("18000.00"), "EGP", "ACTIVE");
-        seedMonthlyPayments(contractYoussef, today.minusMonths(3).withDayOfMonth(1), new BigDecimal("18000.00"), "EGP", now);
+        LocalDate defaultContractStart = today.minusMonths(3).withDayOfMonth(1);
+        LocalDate defaultContractEnd = today.plusMonths(9).withDayOfMonth(1);
 
-        long contractMariam = insertContract(offerAccRent2, propRentedMariam, ownerSalma, tenantMariam,
-                today.minusMonths(3).withDayOfMonth(1), today.plusMonths(9).withDayOfMonth(1),
-                new BigDecimal("22000.00"), "EGP", "ACTIVE");
-        seedMonthlyPayments(contractMariam, today.minusMonths(3).withDayOfMonth(1), new BigDecimal("22000.00"), "EGP", now);
+        ContractRef contractYoussef = ensureContract(stats, offerAccRent1, propRentedYoussef, ownerAhmed, tenantYoussef,
+                defaultContractStart, defaultContractEnd, new BigDecimal("18000.00"), "EGP", "ACTIVE");
+        ensureMonthlyPayments(stats, contractYoussef.id(), contractYoussef.startDate(), new BigDecimal("18000.00"), "EGP", now);
 
-        long contractAli = insertContract(offerAccRent3, propRentedAli, ownerAhmed, tenantAli,
-                today.minusMonths(3).withDayOfMonth(1), today.plusMonths(9).withDayOfMonth(1),
-                new BigDecimal("15000.00"), "EGP", "ACTIVE");
-        seedMonthlyPayments(contractAli, today.minusMonths(3).withDayOfMonth(1), new BigDecimal("15000.00"), "EGP", now);
+        ContractRef contractMariam = ensureContract(stats, offerAccRent2, propRentedMariam, ownerSalma, tenantMariam,
+                defaultContractStart, defaultContractEnd, new BigDecimal("22000.00"), "EGP", "ACTIVE");
+        ensureMonthlyPayments(stats, contractMariam.id(), contractMariam.startDate(), new BigDecimal("22000.00"), "EGP", now);
+
+        ContractRef contractAli = ensureContract(stats, offerAccRent3, propRentedAli, ownerAhmed, tenantAli,
+                defaultContractStart, defaultContractEnd, new BigDecimal("15000.00"), "EGP", "ACTIVE");
+        ensureMonthlyPayments(stats, contractAli.id(), contractAli.startDate(), new BigDecimal("15000.00"), "EGP", now);
 
         // 6. Maintenance Tickets & History (OPEN, ASSIGNED, IN_PROGRESS, RESOLVED)
-        long tOpen = insertTicket(propRentedYoussef, contractYoussef, tenantYoussef, null,
+        long tOpen = ensureTicket(stats, propRentedYoussef, contractYoussef.id(), tenantYoussef, null,
                 "PLUMBING", "URGENT", "OPEN", "Kitchen sink pipe leak",
                 "Water dripping under the kitchen sink cabinet whenever the faucet runs.", "Weekdays after 5 PM");
-        insertTicketHistory(tOpen, null, "OPEN", null, "user:" + tenantYoussef, now.minus(2, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tOpen, null, "OPEN", null, "user:" + tenantYoussef, now.minus(2, ChronoUnit.DAYS));
 
-        long tAssigned = insertTicket(propRentedMariam, contractMariam, tenantMariam, staffHassan,
+        long tAssigned = ensureTicket(stats, propRentedMariam, contractMariam.id(), tenantMariam, staffHassan,
                 "HVAC", "HIGH", "ASSIGNED", "Master bedroom AC not cooling",
                 "AC blows warm air and displays error E3 after 10 minutes.", "Saturday morning 10 AM");
-        insertTicketHistory(tAssigned, null, "OPEN", null, "user:" + tenantMariam, now.minus(4, ChronoUnit.DAYS));
-        insertTicketHistory(tAssigned, "OPEN", "ASSIGNED", staffHassan, "user:" + ownerSalma, now.minus(3, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tAssigned, null, "OPEN", null, "user:" + tenantMariam, now.minus(4, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tAssigned, "OPEN", "ASSIGNED", staffHassan, "user:" + ownerSalma, now.minus(3, ChronoUnit.DAYS));
 
-        long tInProgress = insertTicket(propRentedAli, contractAli, tenantAli, staffKhaled,
+        long tInProgress = ensureTicket(stats, propRentedAli, contractAli.id(), tenantAli, staffKhaled,
                 "ELECTRICAL", "MEDIUM", "IN_PROGRESS", "Balcony light switch sparks",
                 "Switch flickers and needs replacement before evening use.", "Any afternoon");
-        insertTicketHistory(tInProgress, null, "OPEN", null, "user:" + tenantAli, now.minus(6, ChronoUnit.DAYS));
-        insertTicketHistory(tInProgress, "OPEN", "ASSIGNED", staffKhaled, "user:" + ownerAhmed, now.minus(5, ChronoUnit.DAYS));
-        insertTicketHistory(tInProgress, "ASSIGNED", "IN_PROGRESS", staffKhaled, "user:" + staffKhaled, now.minus(4, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tInProgress, null, "OPEN", null, "user:" + tenantAli, now.minus(6, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tInProgress, "OPEN", "ASSIGNED", staffKhaled, "user:" + ownerAhmed, now.minus(5, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tInProgress, "ASSIGNED", "IN_PROGRESS", staffKhaled, "user:" + staffKhaled, now.minus(4, ChronoUnit.DAYS));
 
-        long tResolved = insertTicket(propRentedYoussef, contractYoussef, tenantYoussef, staffHassan,
+        long tResolved = ensureTicket(stats, propRentedYoussef, contractYoussef.id(), tenantYoussef, staffHassan,
                 "APPLIANCE", "LOW", "RESOLVED", "Water heater thermostat calibration",
                 "Hot water temperature fluctuated; thermostat was replaced and tested.", "Flexible");
-        insertTicketHistory(tResolved, null, "OPEN", null, "user:" + tenantYoussef, now.minus(15, ChronoUnit.DAYS));
-        insertTicketHistory(tResolved, "OPEN", "ASSIGNED", staffHassan, "user:" + ownerAhmed, now.minus(14, ChronoUnit.DAYS));
-        insertTicketHistory(tResolved, "ASSIGNED", "IN_PROGRESS", staffHassan, "user:" + staffHassan, now.minus(13, ChronoUnit.DAYS));
-        insertTicketHistory(tResolved, "IN_PROGRESS", "RESOLVED", staffHassan, "user:" + staffHassan, now.minus(12, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tResolved, null, "OPEN", null, "user:" + tenantYoussef, now.minus(15, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tResolved, "OPEN", "ASSIGNED", staffHassan, "user:" + ownerAhmed, now.minus(14, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tResolved, "ASSIGNED", "IN_PROGRESS", staffHassan, "user:" + staffHassan, now.minus(13, ChronoUnit.DAYS));
+        ensureTicketHistory(stats, tResolved, "IN_PROGRESS", "RESOLVED", staffHassan, "user:" + staffHassan, now.minus(12, ChronoUnit.DAYS));
 
         // 7. WhatsApp Leads (NEW, CONTACTED, CLOSED)
-        insertLead(propPubMaadi, tenantYoussef, "NEW");
-        insertLead(propPubVilla, tenantMariam, "NEW");
-        insertLead(propPubZamalek, tenantAli, "CONTACTED");
-        insertLead(propPubKorba, tenantHana, "CONTACTED");
-        insertLead(propPubStudio, tenantZiad, "CLOSED");
+        ensureLead(stats, propPubMaadi, tenantYoussef, "NEW");
+        ensureLead(stats, propPubVilla, tenantMariam, "NEW");
+        ensureLead(stats, propPubZamalek, tenantAli, "CONTACTED");
+        ensureLead(stats, propPubKorba, tenantHana, "CONTACTED");
+        ensureLead(stats, propPubStudio, tenantZiad, "CLOSED");
 
         // 8. Agent Reviews (strictly XOR viewing_id / contract_id) + exact agent_profile ratings
-        insertReview(tenantMariam, agentKarim, viewingCompKarimReviewed, null, 5,
+        ensureReview(stats, tenantMariam, agentKarim, viewingCompKarimReviewed, null, 5,
                 "Karim was punctual, transparent about service fees, and super responsive.");
-        insertReview(tenantYoussef, agentKarim, null, contractYoussef, 5,
+        ensureReview(stats, tenantYoussef, agentKarim, null, contractYoussef.id(), 5,
                 "Smooth contract signing and clear handover checklist.");
-        insertReview(tenantAli, agentNadia, viewingCompNadiaReviewed, null, 4,
+        ensureReview(stats, tenantAli, agentNadia, viewingCompNadiaReviewed, null, 4,
                 "Nadia knew every detail of the Fifth Settlement compound.");
-        insertReview(tenantMariam, agentNadia, null, contractMariam, 5,
+        ensureReview(stats, tenantMariam, agentNadia, null, contractMariam.id(), 5,
                 "Excellent follow-through from viewing to move-in.");
-        insertReview(tenantHana, agentOmar, viewingCompOmarReviewed, null, 4,
+        ensureReview(stats, tenantHana, agentOmar, viewingCompOmarReviewed, null, 4,
                 "Good market knowledge in Alexandria.");
-        insertReview(tenantAli, agentOmar, null, contractAli, 3,
+        ensureReview(stats, tenantAli, agentOmar, null, contractAli.id(), 3,
                 "Contract completed smoothly, though initial scheduling took a day.");
         recomputeAgentRatings(agentKarim, agentNadia, agentOmar);
 
@@ -391,35 +377,35 @@ public class DemoShowcaseSeeder {
         long citySecondary = cities.size() > 1 ? cities.get(1) : cityPrimary;
         long cityTertiary = cities.size() > 2 ? cities.get(2) : citySecondary;
 
-        long profYoussef = insertRoommateProfile(tenantYoussef, cityPrimary, "6000.00", "9500.00", "EGP",
+        long profYoussef = ensureRoommateProfile(stats, tenantYoussef, cityPrimary, "6000.00", "9500.00", "EGP",
                 today.plusDays(30), "Software engineer working hybrid, looking for a clean quiet flatshare.", true);
-        insertRoommateTags(profYoussef, "NON_SMOKER", "TIDY", "QUIET", "WORK_FROM_HOME", "EARLY_BIRD");
+        ensureRoommateTags(stats, profYoussef, "NON_SMOKER", "TIDY", "QUIET", "WORK_FROM_HOME", "EARLY_BIRD");
 
-        long profMariam = insertRoommateProfile(tenantMariam, cityPrimary, "6500.00", "10000.00", "EGP",
+        long profMariam = ensureRoommateProfile(stats, tenantMariam, cityPrimary, "6500.00", "10000.00", "EGP",
                 today.plusDays(35), "Product designer, tidy, enjoys calm evenings and coffee.", true);
-        insertRoommateTags(profMariam, "NON_SMOKER", "TIDY", "QUIET", "WORK_FROM_HOME");
+        ensureRoommateTags(stats, profMariam, "NON_SMOKER", "TIDY", "QUIET", "WORK_FROM_HOME");
 
-        long profAli = insertRoommateProfile(tenantAli, cityPrimary, "5000.00", "8000.00", "EGP",
+        long profAli = ensureRoommateProfile(stats, tenantAli, cityPrimary, "5000.00", "8000.00", "EGP",
                 today.plusDays(50), "Grad student, friendly and social on weekends.", true);
-        insertRoommateTags(profAli, "NON_SMOKER", "SOCIAL", "NIGHT_OWL", "STUDIOUS");
+        ensureRoommateTags(stats, profAli, "NON_SMOKER", "SOCIAL", "NIGHT_OWL", "STUDIOUS");
 
-        long profHana = insertRoommateProfile(tenantHana, cityTertiary, "4500.00", "7000.00", "EGP",
+        long profHana = ensureRoommateProfile(stats, tenantHana, cityTertiary, "4500.00", "7000.00", "EGP",
                 today.plusDays(75), "Architect relocating to Alexandria, loves pets.", true);
-        insertRoommateTags(profHana, "PET_FRIENDLY", "SOCIAL", "GUESTS_OK");
+        ensureRoommateTags(stats, profHana, "PET_FRIENDLY", "SOCIAL", "GUESTS_OK");
 
         // Paused profile (active = false -> excluded from Suggested Matches)
-        long profZiad = insertRoommateProfile(tenantZiad, citySecondary, "5500.00", "9000.00", "EGP",
+        long profZiad = ensureRoommateProfile(stats, tenantZiad, citySecondary, "5500.00", "9000.00", "EGP",
                 today.plusDays(20), "Temporarily paused while finalizing work transfer.", false);
-        insertRoommateTags(profZiad, "NON_SMOKER", "EARLY_BIRD");
+        ensureRoommateTags(stats, profZiad, "NON_SMOKER", "EARLY_BIRD");
 
         // 2 canonical roommate conversations with unread messages for tenant_youssef
-        seedConversation(tenantYoussef, tenantMariam, now.minus(3, ChronoUnit.HOURS), List.of(
+        ensureConversation(stats, tenantYoussef, tenantMariam, now.minus(3, ChronoUnit.HOURS), List.of(
                 Map.entry(tenantYoussef, "Hi Mariam! Saw our 90%+ match score for Cairo — are you still looking for next month?"),
                 Map.entry(tenantMariam, "Hey Youssef! Yes, still looking around Maadi or New Cairo. Want to shortlist 2-bedroom flats?"),
                 Map.entry(tenantMariam, "I found a sunlit one near Degla that fits both our budgets!")
         ), true);
 
-        seedConversation(tenantYoussef, tenantAli, now.minus(1, ChronoUnit.DAYS), List.of(
+        ensureConversation(stats, tenantYoussef, tenantAli, now.minus(1, ChronoUnit.DAYS), List.of(
                 Map.entry(tenantAli, "Salam Youssef, saw your roommate profile! Would you be open to sharing near New Cairo?")
         ), true);
 
@@ -428,30 +414,63 @@ public class DemoShowcaseSeeder {
                 "SELECT id FROM users WHERE is_seeded_admin = TRUE LIMIT 1", Long.class)
                 .stream().findFirst().orElse(ownerAhmed);
 
-        long repOpen1 = insertReport(propPubStudio, tenantAli, "Photos appear outdated compared to recent compound renovations.", "OPEN");
-        insertModerationAudit("ListingReport", String.valueOf(repOpen1), null, "OPEN", "user:" + tenantAli, now.minus(1, ChronoUnit.DAYS));
+        long repOpen1 = ensureReport(stats, propPubStudio, tenantAli, "Photos appear outdated compared to recent compound renovations.", "OPEN");
+        ensureModerationAudit(stats, "ListingReport", String.valueOf(repOpen1), null, "OPEN", "user:" + tenantAli, now.minus(1, ChronoUnit.DAYS));
 
-        long repOpen2 = insertReport(propPubOffice, tenantHana, "Monthly rent currency might be listed in USD by mistake.", "OPEN");
-        insertModerationAudit("ListingReport", String.valueOf(repOpen2), null, "OPEN", "user:" + tenantHana, now.minus(12, ChronoUnit.HOURS));
+        long repOpen2 = ensureReport(stats, propPubOffice, tenantHana, "Monthly rent currency might be listed in USD by mistake.", "OPEN");
+        ensureModerationAudit(stats, "ListingReport", String.valueOf(repOpen2), null, "OPEN", "user:" + tenantHana, now.minus(12, ChronoUnit.HOURS));
 
-        long repRemoved = insertReport(propArchived, tenantYoussef, "Duplicate listing with mismatched address details.", "REMOVED");
-        insertModerationAudit("ListingReport", String.valueOf(repRemoved), null, "OPEN", "user:" + tenantYoussef, now.minus(8, ChronoUnit.DAYS));
-        insertModerationAudit("Property", String.valueOf(propArchived), "PUBLISHED", "ARCHIVED", "user:" + adminId, now.minus(7, ChronoUnit.DAYS));
-        insertModerationAudit("ListingReport", String.valueOf(repRemoved), "OPEN", "REMOVED", "user:" + adminId, now.minus(7, ChronoUnit.DAYS));
+        long repRemoved = ensureReport(stats, propArchived, tenantYoussef, "Duplicate listing with mismatched address details.", "REMOVED");
+        ensureModerationAudit(stats, "ListingReport", String.valueOf(repRemoved), null, "OPEN", "user:" + tenantYoussef, now.minus(8, ChronoUnit.DAYS));
+        ensureModerationAudit(stats, "Property", String.valueOf(propArchived), "PUBLISHED", "ARCHIVED", "user:" + adminId, now.minus(7, ChronoUnit.DAYS));
+        ensureModerationAudit(stats, "ListingReport", String.valueOf(repRemoved), "OPEN", "REMOVED", "user:" + adminId, now.minus(7, ChronoUnit.DAYS));
 
-        long repDismissed = insertReport(propPubKorba, tenantZiad, "Suspected duplicate posting, verified as distinct unit.", "DISMISSED");
-        insertModerationAudit("ListingReport", String.valueOf(repDismissed), null, "OPEN", "user:" + tenantZiad, now.minus(6, ChronoUnit.DAYS));
-        insertModerationAudit("ListingReport", String.valueOf(repDismissed), "OPEN", "DISMISSED", "user:" + adminId, now.minus(5, ChronoUnit.DAYS));
+        long repDismissed = ensureReport(stats, propPubKorba, tenantZiad, "Suspected duplicate posting, verified as distinct unit.", "DISMISSED");
+        ensureModerationAudit(stats, "ListingReport", String.valueOf(repDismissed), null, "OPEN", "user:" + tenantZiad, now.minus(6, ChronoUnit.DAYS));
+        ensureModerationAudit(stats, "ListingReport", String.valueOf(repDismissed), "OPEN", "DISMISSED", "user:" + adminId, now.minus(5, ChronoUnit.DAYS));
 
-        logDemoCheatSheet();
+        log.info("DemoShowcaseSeeder completed: inserted {} record(s), skipped {} existing record(s).",
+                stats.inserted, stats.skipped);
+        if (stats.inserted > 0) {
+            logDemoCheatSheet();
+        }
     }
 
-    private long insertUser(String username, String email, String hash, String phone, String roleName) {
-        Long id = jdbc.queryForObject("""
-                INSERT INTO users (username, email, password_hash, phone, auth_provider, enabled, is_seeded_admin)
-                VALUES (?, ?, ?, ?, 'LOCAL', TRUE, FALSE)
-                RETURNING id
-                """, Long.class, username, email, hash, phone);
+    private record ContractRef(long id, LocalDate startDate) {}
+
+    private static final class SeedStats {
+        int inserted;
+        int skipped;
+
+        void inserted() {
+            inserted++;
+        }
+
+        void skipped() {
+            skipped++;
+        }
+    }
+
+    private static Instant dayHour(LocalDate today, long dayOffset, int hourUtc) {
+        return today.plusDays(dayOffset).atTime(hourUtc, 0).toInstant(ZoneOffset.UTC);
+    }
+
+    private long ensureUser(SeedStats stats, String username, String email, String hash, String phone, String roleName) {
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM users WHERE username = ? OR email = ? ORDER BY id LIMIT 1",
+                Long.class, username, email);
+        long id;
+        if (!existing.isEmpty()) {
+            id = existing.getFirst();
+            stats.skipped();
+        } else {
+            id = jdbc.queryForObject("""
+                    INSERT INTO users (username, email, password_hash, phone, auth_provider, enabled, is_seeded_admin)
+                    VALUES (?, ?, ?, ?, 'LOCAL', TRUE, FALSE)
+                    RETURNING id
+                    """, Long.class, username, email, hash, phone);
+            stats.inserted();
+        }
         jdbc.update("""
                 INSERT INTO user_roles (user_id, role_id)
                 SELECT ?, r.id FROM roles r WHERE r.name = ?
@@ -460,18 +479,30 @@ public class DemoShowcaseSeeder {
         return id;
     }
 
-    private void ensureAgentProfile(long agentId) {
-        jdbc.update("""
+    private void ensureAgentProfile(SeedStats stats, long agentId) {
+        int rows = jdbc.update("""
                 INSERT INTO agent_profile (user_id, avg_rating, review_count)
                 VALUES (?, NULL, 0)
                 ON CONFLICT (user_id) DO NOTHING
                 """, agentId);
+        if (rows > 0) {
+            stats.inserted();
+        } else {
+            stats.skipped();
+        }
     }
 
-    private long insertProperty(long ownerId, Long agentId, String title, String desc, String purpose,
+    private long ensureProperty(SeedStats stats, long ownerId, Long agentId, String title, String desc, String purpose,
                                 long typeId, long locationId, BigDecimal price, String currency,
                                 int beds, int baths, BigDecimal areaSqm, String status) {
-        return jdbc.queryForObject("""
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM property WHERE owner_id = ? AND title = ? ORDER BY id LIMIT 1",
+                Long.class, ownerId, title);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        long id = jdbc.queryForObject("""
                 INSERT INTO property (
                     owner_id, agent_id, title, description, purpose, property_type_id, location_id,
                     price, currency, bedrooms, bathrooms, area_sqm, status
@@ -479,53 +510,155 @@ public class DemoShowcaseSeeder {
                 RETURNING id
                 """, Long.class, ownerId, agentId, title, desc, purpose, typeId, locationId,
                 price, currency, beds, baths, areaSqm, status);
+        stats.inserted();
+        return id;
     }
 
-    private void insertPropertyImage(long propertyId, DemoShowcaseImageGenerator.GeneratedImage img,
-                                     int displayOrder, boolean primary) {
+    private void ensurePropertyAmenity(SeedStats stats, long propertyId, long amenityId) {
+        int rows = jdbc.update(
+                "INSERT INTO property_amenity (property_id, amenity_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                propertyId, amenityId);
+        if (rows > 0) {
+            stats.inserted();
+        } else {
+            stats.skipped();
+        }
+    }
+
+    private void ensurePropertyImage(SeedStats stats, long propertyId, String seedSlug, String title, String badge,
+                                     int paletteIndex, int displayOrder, boolean primary) {
+        String fullKey = DemoShowcaseImageGenerator.fullKey(seedSlug);
+        Boolean exists = jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM property_image WHERE property_id = ? AND storage_path = ?)",
+                Boolean.class, propertyId, fullKey);
+        if (Boolean.TRUE.equals(exists)) {
+            if (imageGenerator.isLocalStorage()) {
+                imageGenerator.ensureImage(seedSlug, title, badge, paletteIndex);
+            }
+            stats.skipped();
+            return;
+        }
+        DemoShowcaseImageGenerator.GeneratedImage img = imageGenerator.ensureImage(seedSlug, title, badge, paletteIndex);
         jdbc.update("""
                 INSERT INTO property_image (
                     property_id, storage_path, thumbnail_path, mime_type, file_size, display_order, is_primary, archived
                 ) VALUES (?, ?, ?, 'image/jpeg', ?, ?, ?, FALSE)
                 """, propertyId, img.fullKey(), img.thumbKey(), img.fileSize(), displayOrder, primary);
+        stats.inserted();
     }
 
-    private long insertViewingSlot(long propertyId, long createdBy, Instant start, Instant end) {
-        return jdbc.queryForObject("""
-                INSERT INTO viewing_slot (property_id, created_by, start_time, end_time)
-                VALUES (?, ?, ?, ?)
-                RETURNING id
-                """, Long.class, propertyId, createdBy, Timestamp.from(start), Timestamp.from(end));
+    private void ensureOpenViewingSlot(SeedStats stats, long propertyId, long createdBy,
+                                       int requiredOpenCount, Instant preferredStart) {
+        Long openCount = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM viewing_slot s
+                WHERE s.property_id = ?
+                  AND s.created_by = ?
+                  AND NOT EXISTS (SELECT 1 FROM viewing v WHERE v.slot_id = s.id)
+                """, Long.class, propertyId, createdBy);
+        if (openCount != null && openCount >= requiredOpenCount) {
+            stats.skipped();
+            return;
+        }
+        insertNonOverlappingViewingSlot(propertyId, createdBy, preferredStart);
+        stats.inserted();
     }
 
-    private long insertViewing(long slotId, long propertyId, long buyerId, String status, String notes) {
-        return jdbc.queryForObject("""
+    private long ensureBookedViewing(SeedStats stats, long propertyId, long slotCreatedBy, Instant preferredStart,
+                                     long buyerId, String status, String notes) {
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM viewing WHERE property_id = ? AND buyer_id = ? AND notes = ? ORDER BY id LIMIT 1",
+                Long.class, propertyId, buyerId, notes);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        long slotId = insertNonOverlappingViewingSlot(propertyId, slotCreatedBy, preferredStart);
+        stats.inserted();
+        long viewingId = jdbc.queryForObject("""
                 INSERT INTO viewing (slot_id, property_id, buyer_id, status, notes)
                 VALUES (?, ?, ?, ?, ?)
                 RETURNING id
                 """, Long.class, slotId, propertyId, buyerId, status, notes);
+        stats.inserted();
+        return viewingId;
     }
 
-    private long insertOffer(long propertyId, long buyerId, BigDecimal amount, String currency,
+    private long insertNonOverlappingViewingSlot(long propertyId, long createdBy, Instant preferredStart) {
+        Instant candidateStart = preferredStart;
+        for (int attempt = 0; attempt < 96; attempt++) {
+            Instant candidateEnd = candidateStart.plus(1, ChronoUnit.HOURS);
+            Boolean overlaps = jdbc.queryForObject("""
+                    SELECT EXISTS (
+                        SELECT 1 FROM viewing_slot
+                        WHERE property_id = ?
+                          AND tstzrange(start_time, end_time, '[)') && tstzrange(?, ?, '[)')
+                    )
+                    """, Boolean.class, propertyId, Timestamp.from(candidateStart), Timestamp.from(candidateEnd));
+            if (!Boolean.TRUE.equals(overlaps)) {
+                return jdbc.queryForObject("""
+                        INSERT INTO viewing_slot (property_id, created_by, start_time, end_time)
+                        VALUES (?, ?, ?, ?)
+                        RETURNING id
+                        """, Long.class, propertyId, createdBy, Timestamp.from(candidateStart), Timestamp.from(candidateEnd));
+            }
+            candidateStart = candidateStart.plus(1, ChronoUnit.HOURS);
+        }
+        throw new IllegalStateException("Could not find a non-overlapping viewing slot for property " + propertyId);
+    }
+
+    private long ensureOffer(SeedStats stats, long propertyId, long buyerId, BigDecimal amount, String currency,
                              String message, String status, Instant expiresAt) {
-        return jdbc.queryForObject("""
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM offer WHERE property_id = ? AND buyer_id = ? AND message = ? ORDER BY id LIMIT 1",
+                Long.class, propertyId, buyerId, message);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        if ("PENDING".equals(status) || "COUNTERED".equals(status)) {
+            List<Long> active = jdbc.queryForList("""
+                    SELECT id FROM offer
+                    WHERE property_id = ? AND buyer_id = ?
+                      AND status IN ('PENDING', 'COUNTERED')
+                      AND archived = FALSE
+                    ORDER BY id LIMIT 1
+                    """, Long.class, propertyId, buyerId);
+            if (!active.isEmpty()) {
+                stats.skipped();
+                return active.getFirst();
+            }
+        }
+        long id = jdbc.queryForObject("""
                 INSERT INTO offer (property_id, buyer_id, amount, currency, message, status, expires_at, archived)
                 VALUES (?, ?, ?, ?, ?, ?, ?, FALSE)
                 RETURNING id
                 """, Long.class, propertyId, buyerId, amount, currency, message, status, Timestamp.from(expiresAt));
+        stats.inserted();
+        return id;
     }
 
-    private long insertContract(long offerId, long propertyId, long ownerId, long tenantId,
-                                LocalDate start, LocalDate end, BigDecimal rent, String currency, String status) {
-        return jdbc.queryForObject("""
+    private ContractRef ensureContract(SeedStats stats, long offerId, long propertyId, long ownerId, long tenantId,
+                                       LocalDate start, LocalDate end, BigDecimal rent, String currency, String status) {
+        List<ContractRef> existing = jdbc.query(
+                "SELECT id, start_date FROM contract WHERE offer_id = ? ORDER BY id LIMIT 1",
+                (rs, rowNum) -> new ContractRef(rs.getLong("id"), rs.getDate("start_date").toLocalDate()),
+                offerId);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        long id = jdbc.queryForObject("""
                 INSERT INTO contract (offer_id, property_id, owner_id, tenant_id, start_date, end_date, monthly_rent, currency, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """, Long.class, offerId, propertyId, ownerId, tenantId, Date.valueOf(start), Date.valueOf(end),
                 rent, currency, status);
+        stats.inserted();
+        return new ContractRef(id, start);
     }
 
-    private void seedMonthlyPayments(long contractId, LocalDate firstMonth, BigDecimal rent, String currency, Instant now) {
+    private void ensureMonthlyPayments(SeedStats stats, long contractId, LocalDate firstMonth,
+                                       BigDecimal rent, String currency, Instant now) {
         for (int m = 0; m < 6; m++) {
             LocalDate periodStart = firstMonth.plusMonths(m);
             LocalDate periodEnd = periodStart.plusMonths(1).minusDays(1);
@@ -540,18 +673,33 @@ public class DemoShowcaseSeeder {
             } else {
                 status = "PENDING";
             }
-            jdbc.update("""
+            int rows = jdbc.update("""
                     INSERT INTO payment (contract_id, period_start, period_end, due_date, amount, currency, status, paid_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (contract_id, period_start) DO NOTHING
                     """, contractId, Date.valueOf(periodStart), Date.valueOf(periodEnd), Date.valueOf(dueDate),
                     rent, currency, status, paidAt);
+            if (rows > 0) {
+                stats.inserted();
+            } else {
+                stats.skipped();
+            }
         }
     }
 
-    private long insertTicket(long propertyId, long contractId, long tenantId, Long staffId,
+    private long ensureTicket(SeedStats stats, long propertyId, long contractId, long tenantId, Long staffId,
                               String category, String priority, String status,
                               String title, String description, String preferredVisit) {
-        return jdbc.queryForObject("""
+        List<Long> existing = jdbc.queryForList("""
+                SELECT id FROM maintenance_ticket
+                WHERE property_id = ? AND contract_id = ? AND tenant_id = ? AND title = ?
+                ORDER BY id LIMIT 1
+                """, Long.class, propertyId, contractId, tenantId, title);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        long id = jdbc.queryForObject("""
                 INSERT INTO maintenance_ticket (
                     property_id, contract_id, tenant_id, assigned_staff_id,
                     category, priority, status, title, description, preferred_visit_time
@@ -559,27 +707,65 @@ public class DemoShowcaseSeeder {
                 RETURNING id
                 """, Long.class, propertyId, contractId, tenantId, staffId,
                 category, priority, status, title, description, preferredVisit);
+        stats.inserted();
+        return id;
     }
 
-    private void insertTicketHistory(long ticketId, String prev, String next, Long staffId, String changedBy, Instant at) {
+    private void ensureTicketHistory(SeedStats stats, long ticketId, String prev, String next,
+                                     Long staffId, String changedBy, Instant at) {
+        Boolean exists = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM maintenance_ticket_history
+                    WHERE ticket_id = ?
+                      AND previous_status IS NOT DISTINCT FROM ?
+                      AND new_status = ?
+                )
+                """, Boolean.class, ticketId, prev, next);
+        if (Boolean.TRUE.equals(exists)) {
+            stats.skipped();
+            return;
+        }
         jdbc.update("""
                 INSERT INTO maintenance_ticket_history (ticket_id, previous_status, new_status, assigned_staff_id, changed_by, occurred_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """, ticketId, prev, next, staffId, changedBy, Timestamp.from(at));
+        stats.inserted();
     }
 
-    private void insertLead(long propertyId, Long visitorId, String status) {
+    private void ensureLead(SeedStats stats, long propertyId, Long visitorId, String status) {
+        Boolean exists = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM lead
+                    WHERE property_id = ?
+                      AND interested_user_id IS NOT DISTINCT FROM ?
+                      AND channel = 'WHATSAPP'
+                )
+                """, Boolean.class, propertyId, visitorId);
+        if (Boolean.TRUE.equals(exists)) {
+            stats.skipped();
+            return;
+        }
         jdbc.update("""
                 INSERT INTO lead (property_id, interested_user_id, channel, status)
                 VALUES (?, ?, 'WHATSAPP', ?)
                 """, propertyId, visitorId, status);
+        stats.inserted();
     }
 
-    private void insertReview(long reviewerId, long agentId, Long viewingId, Long contractId, int rating, String comment) {
+    private void ensureReview(SeedStats stats, long reviewerId, long agentId, Long viewingId, Long contractId,
+                              int rating, String comment) {
+        Boolean exists = viewingId != null
+                ? jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM review WHERE viewing_id = ?)", Boolean.class, viewingId)
+                : jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM review WHERE contract_id = ?)", Boolean.class, contractId);
+        if (Boolean.TRUE.equals(exists)) {
+            stats.skipped();
+            return;
+        }
         jdbc.update("""
                 INSERT INTO review (reviewer_id, agent_id, viewing_id, contract_id, rating, comment)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """, reviewerId, agentId, viewingId, contractId, rating, comment);
+        stats.inserted();
     }
 
     private void recomputeAgentRatings(long... agentIds) {
@@ -593,79 +779,162 @@ public class DemoShowcaseSeeder {
         }
     }
 
-    private long insertRoommateProfile(long tenantId, long cityId, String min, String max, String currency,
-                                       LocalDate moveIn, String bio, boolean active) {
-        return jdbc.queryForObject("""
+    private long ensureRoommateProfile(SeedStats stats, long tenantId, long cityId, String min, String max,
+                                       String currency, LocalDate moveIn, String bio, boolean active) {
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM roommate_profile WHERE tenant_id = ? LIMIT 1",
+                Long.class, tenantId);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        long id = jdbc.queryForObject("""
                 INSERT INTO roommate_profile (tenant_id, city_id, budget_min, budget_max, budget_currency, move_in_date, bio, active)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """, Long.class, tenantId, cityId, new BigDecimal(min), new BigDecimal(max), currency,
                 Date.valueOf(moveIn), bio, active);
+        stats.inserted();
+        return id;
     }
 
-    private void insertRoommateTags(long profileId, String... tags) {
+    private void ensureRoommateTags(SeedStats stats, long profileId, String... tags) {
         for (String tag : tags) {
-            jdbc.update("INSERT INTO roommate_profile_tag (profile_id, tag) VALUES (?, ?) ON CONFLICT DO NOTHING",
+            int rows = jdbc.update(
+                    "INSERT INTO roommate_profile_tag (profile_id, tag) VALUES (?, ?) ON CONFLICT DO NOTHING",
                     profileId, tag);
+            if (rows > 0) {
+                stats.inserted();
+            } else {
+                stats.skipped();
+            }
         }
     }
 
-    private void seedConversation(long userA, long userB, Instant firstMsgAt,
-                                  List<Map.Entry<Long, String>> messages, boolean leaveUnreadForUserA) {
+    private void ensureConversation(SeedStats stats, long userA, long userB, Instant firstMsgAt,
+                                    List<Map.Entry<Long, String>> messages, boolean leaveUnreadForUserA) {
         long low = Math.min(userA, userB);
         long high = Math.max(userA, userB);
-        long convoId = jdbc.queryForObject("""
-                INSERT INTO roommate_conversation (participant_low_id, participant_high_id, last_message_at)
-                VALUES (?, ?, ?)
-                RETURNING id
-                """, Long.class, low, high, Timestamp.from(firstMsgAt));
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM roommate_conversation WHERE participant_low_id = ? AND participant_high_id = ? LIMIT 1",
+                Long.class, low, high);
+        boolean convoCreated = false;
+        long convoId;
+        if (!existing.isEmpty()) {
+            convoId = existing.getFirst();
+            stats.skipped();
+        } else {
+            convoId = jdbc.queryForObject("""
+                    INSERT INTO roommate_conversation (participant_low_id, participant_high_id, last_message_at)
+                    VALUES (?, ?, ?)
+                    RETURNING id
+                    """, Long.class, low, high, Timestamp.from(firstMsgAt));
+            convoCreated = true;
+            stats.inserted();
+        }
 
         Long firstMsgId = null;
         Long lastMsgId = null;
         Instant lastAt = firstMsgAt;
+        boolean insertedAnyMessage = false;
         for (int i = 0; i < messages.size(); i++) {
             Map.Entry<Long, String> entry = messages.get(i);
             lastAt = firstMsgAt.plus(i * 15L, ChronoUnit.MINUTES);
-            long msgId = jdbc.queryForObject("""
-                    INSERT INTO roommate_message (conversation_id, sender_id, body, sent_at)
-                    VALUES (?, ?, ?, ?)
-                    RETURNING id
-                    """, Long.class, convoId, entry.getKey(), entry.getValue(), Timestamp.from(lastAt));
+            List<Long> existingMsg = jdbc.queryForList("""
+                    SELECT id FROM roommate_message
+                    WHERE conversation_id = ? AND sender_id = ? AND body = ?
+                    ORDER BY id LIMIT 1
+                    """, Long.class, convoId, entry.getKey(), entry.getValue());
+            long msgId;
+            if (!existingMsg.isEmpty()) {
+                msgId = existingMsg.getFirst();
+                stats.skipped();
+            } else {
+                msgId = jdbc.queryForObject("""
+                        INSERT INTO roommate_message (conversation_id, sender_id, body, sent_at)
+                        VALUES (?, ?, ?, ?)
+                        RETURNING id
+                        """, Long.class, convoId, entry.getKey(), entry.getValue(), Timestamp.from(lastAt));
+                insertedAnyMessage = true;
+                stats.inserted();
+            }
             if (firstMsgId == null) {
                 firstMsgId = msgId;
             }
             lastMsgId = msgId;
         }
 
-        // Leave latest incoming messages unread for userA while marking userB caught up
-        Long lowRead = (userA == low && leaveUnreadForUserA) ? (messages.size() > 1 ? firstMsgId : null) : lastMsgId;
-        Long highRead = (userA == high && leaveUnreadForUserA) ? (messages.size() > 1 ? firstMsgId : null) : lastMsgId;
-        jdbc.update("""
-                UPDATE roommate_conversation
-                SET last_message_at = ?, last_read_low_message_id = ?, last_read_high_message_id = ?
-                WHERE id = ?
-                """, Timestamp.from(lastAt), lowRead, highRead, convoId);
+        if (convoCreated) {
+            // Leave latest incoming messages unread for userA while marking userB caught up
+            Long lowRead = (userA == low && leaveUnreadForUserA) ? (messages.size() > 1 ? firstMsgId : null) : lastMsgId;
+            Long highRead = (userA == high && leaveUnreadForUserA) ? (messages.size() > 1 ? firstMsgId : null) : lastMsgId;
+            jdbc.update("""
+                    UPDATE roommate_conversation
+                    SET last_message_at = ?, last_read_low_message_id = ?, last_read_high_message_id = ?
+                    WHERE id = ?
+                    """, Timestamp.from(lastAt), lowRead, highRead, convoId);
+        } else if (insertedAnyMessage) {
+            jdbc.update("""
+                    UPDATE roommate_conversation
+                    SET last_message_at = GREATEST(last_message_at, ?)
+                    WHERE id = ?
+                    """, Timestamp.from(lastAt), convoId);
+        }
     }
 
-    private long insertReport(long propertyId, long reporterId, String reason, String status) {
-        return jdbc.queryForObject("""
+    private long ensureReport(SeedStats stats, long propertyId, long reporterId, String reason, String status) {
+        List<Long> existing = jdbc.queryForList(
+                "SELECT id FROM listing_report WHERE property_id = ? AND reporter_id = ? AND reason = ? ORDER BY id LIMIT 1",
+                Long.class, propertyId, reporterId, reason);
+        if (!existing.isEmpty()) {
+            stats.skipped();
+            return existing.getFirst();
+        }
+        if ("OPEN".equals(status)) {
+            List<Long> existingOpen = jdbc.queryForList("""
+                    SELECT id FROM listing_report
+                    WHERE property_id = ? AND reporter_id = ? AND status = 'OPEN'
+                    ORDER BY id LIMIT 1
+                    """, Long.class, propertyId, reporterId);
+            if (!existingOpen.isEmpty()) {
+                stats.skipped();
+                return existingOpen.getFirst();
+            }
+        }
+        long id = jdbc.queryForObject("""
                 INSERT INTO listing_report (property_id, reporter_id, reason, status)
                 VALUES (?, ?, ?, ?)
                 RETURNING id
                 """, Long.class, propertyId, reporterId, reason, status);
+        stats.inserted();
+        return id;
     }
 
-    private void insertModerationAudit(String entityType, String entityId, String prev, String next,
+    private void ensureModerationAudit(SeedStats stats, String entityType, String entityId, String prev, String next,
                                        String changedBy, Instant at) {
+        Boolean exists = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM moderation_audit
+                    WHERE entity_type = ?
+                      AND entity_id = ?
+                      AND previous_status IS NOT DISTINCT FROM ?
+                      AND new_status = ?
+                )
+                """, Boolean.class, entityType, entityId, prev, next);
+        if (Boolean.TRUE.equals(exists)) {
+            stats.skipped();
+            return;
+        }
         jdbc.update("""
                 INSERT INTO moderation_audit (entity_type, entity_id, previous_status, new_status, changed_by, occurred_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """, entityType, entityId, prev, next, changedBy, Timestamp.from(at));
+        stats.inserted();
     }
 
     private static void logDemoCheatSheet() {
         log.info("""
-                ================ SAKAN DEV DEMO ACCOUNTS (Password: Password123!) ================
+                ================ SAKAN SHOWCASE ACCOUNTS (Password: Password123!) ================
                   OWNERS            : owner_ahmed, owner_salma
                   AGENTS            : agent_karim (4.8+★), agent_nadia, agent_omar
                   BUYER / TENANTS   : tenant_youssef (active lease, unreviewed viewing, unread msgs),

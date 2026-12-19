@@ -39,6 +39,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      APP_DEMO_SHOWCASE_ENABLED: ${APP_DEMO_SHOWCASE_ENABLED:-true}
       IMAGE_STORAGE_ROOT: /app/uploads
     ports:
       - "${API_PORT:-8080}:8080"
