@@ -1,4 +1,6 @@
 app:
+  demo:
+    showcase-enabled: false
   security:
     login-rate-limit:
       max-attempts: 1000

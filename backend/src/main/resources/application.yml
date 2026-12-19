@@ -82,6 +82,8 @@ app:
     username: ${ADMIN_USERNAME:}
     password: ${ADMIN_PASSWORD:}
     email: ${ADMIN_EMAIL:}
+  demo:
+    showcase-enabled: ${APP_DEMO_SHOWCASE_ENABLED:true}
   jwt:
     secret: ${JWT_SECRET}   # no default on purpose: the app must fail fast without it
     expiration: 24h
