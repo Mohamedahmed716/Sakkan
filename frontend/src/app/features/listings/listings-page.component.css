@@ -1,0 +1,159 @@
+.explore-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 44px 24px 96px;
+}
+
+.results-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.results-head h2 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.results-head p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.chip button {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.chip button:hover {
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.error-box {
+  padding: 64px 20px;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: 22px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.error-box b {
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--text);
+}
+
+.retry-btn {
+  height: 44px;
+  padding: 0 22px;
+  margin-top: 8px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.skeleton-card {
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.skeleton-media {
+  aspect-ratio: 4 / 3;
+  background: var(--hover);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.skeleton-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-line {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--hover);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.skeleton-line.lg {
+  width: 55%;
+  height: 24px;
+}
+
+.skeleton-line.md {
+  width: 85%;
+}
+
+.skeleton-line.sm {
+  width: 45%;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1180px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
